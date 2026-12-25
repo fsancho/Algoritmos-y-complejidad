@@ -1,0 +1,392 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# El doble de datos
+
+En [Adivinar un número](../Adivinar_un_Numero/index.html) contamos preguntas, una a una. Con problemas mayores nadie quiere saber si un programa hace $4950$ comparaciones o $4951$. Interesa otra cosa: **qué le pasará cuando los datos crezcan**. En este capítulo aprendemos a decirlo con una sola letra, y también a desconfiar de ella.
+
+## El problema
+
+!!!note: Los correos repetidos
+   Un programa busca si hay alguna dirección repetida en una lista de correos. Lo has probado con $10\,000$ direcciones, y tarda un segundo. Mañana habrá que usarlo con un **millón**. **¿Cuánto tardará?**
+
+La lista será cien veces más larga. Lo natural es contestar que cien segundos, menos de dos minutos. Se puede esperar.
+
+## La idea
+
+Aquí hay un programa que tarda un segundo con mil datos. No sabemos qué hace, solo cómo **crece** su coste. Elige una manera de crecer y ve doblando los datos.
+
+:::pieza doble
+
+Con mil datos, los seis programas tardan lo mismo. Probándolos solo con mil datos no se distinguirían. Tres dobles más tarde, uno sigue en un segundo largo, otro va por el minuto, otro por los ocho minutos y medio, y el último no acabará nunca.
+
+Hay una pregunta que los distingue enseguida: **¿por cuánto se multiplica el tiempo al doblar los datos?** Con $n^2$, siempre por cuatro. Da igual que partamos de mil o de un millón, y da igual que el ordenador sea rápido o lento.
+
+!!!observacion: La idea
+   Cuánto tarda un programa depende del ordenador, del lenguaje y de lo bien que esté escrito. **Cómo responde al doble de datos**, no: eso es cosa del algoritmo. Y es lo que decide si mañana servirá.
+
+## Experimentar
+
+La manera más directa de buscar repetidos es comparar cada dirección con todas las demás. Otra es **ordenar** la lista antes: entonces las iguales quedan juntas, y basta con comparar cada una con la siguiente.
+
+!!!code: Pruébalo: contar comparaciones al doblar
+   Listas sin repetidos, que es el peor caso: no se puede parar antes de tiempo. La columna «×» es cuánto se ha multiplicado el coste respecto a la fila anterior.
+
+   ~~~~ Julia live
+   include("Repetidos.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(2)
+   function tabla(algoritmo, operacion, tamanos)
+       antes = NaN
+       for n in tamanos
+           lista = shuffle(1:n)
+           coste = veces(op -> algoritmo(lista, op), operacion)
+           @printf("%8d %14d    × %.2f\n", n, coste, coste / antes)
+           antes = coste
+       end
+   end
+
+   println("       n   comparaciones  (por parejas)")
+   tabla((l, op) -> repetidos_por_parejas(l; igual = op), ==,
+         1000 .* 2 .^ (0:4))
+   println("       n   comparaciones  (ordenando)")
+   tabla((l, op) -> repetidos_ordenando(l; menor = op), <,
+         1000 .* 2 .^ (0:4))
+   ~~~~
+
+Por parejas, cuatro veces más cada vez. Ordenando, un poco más del doble. Son dos maneras de crecer distintas, y se reconocen sin saber qué hace el programa.
+
+¿Pasa lo mismo con un cronómetro? Los números de abajo son de un ordenador concreto y en un momento concreto. En el tuyo serán otros. Mira solo la última columna.
+
+!!!code: Pruébalo: lo mismo, con un cronómetro
+   El tiempo del método por parejas, el mejor de cinco intentos.
+
+   ~~~~ Julia live
+   antes = NaN
+   for n in 4000 .* 2 .^ (0:3)
+       lista = shuffle(1:n)
+       repetidos_por_parejas(lista)               # la primera vez compila
+       t = minimum(@elapsed(repetidos_por_parejas(lista)) for _ in 1:5)
+       @printf("%8d %10.4f s    × %.2f\n", n, t, t / antes)
+       antes = t
+   end
+   ~~~~
+
+Con las listas más largas, también cerca de cuatro. (Con las cortas, el cronómetro baila más.) El ordenador pone los segundos y el algoritmo pone el cuatro. ¿Cómo se dice eso con precisión? ¿Y qué partes de la cuenta se pueden tirar sin que cambie?
+
+## La teoría
+
+### Olvidar lo que no importa
+
+El método por parejas hace $\frac{n(n-1)}{2} = \frac{1}{2}n^2 - \frac{1}{2}n$ comparaciones. Con un millón de datos, el primer término vale quinientos mil millones, y el segundo, medio millón: no se nota. Y el $\frac{1}{2}$ importa poco si no sabemos cuánto tarda una comparación. Lo que queda es $n^2$. Esa manera de quedarse con lo que importa tiene una notación, que popularizó en informática {@knuth1976}.
+
+!!!def:#o-grande O, Ω y Θ
+   Sean $f$ y $g$ dos funciones positivas del tamaño $n$.
+
+   - $f$ es $O(g)$ si, a partir de cierto tamaño, no pasa de un múltiplo de $g$: hay constantes $c > 0$ y $n_0$ con $f(n) \le c\,g(n)$ para todo $n \ge n_0$.
+   - $f$ es $\Omega(g)$ si, a partir de cierto tamaño, no baja de un múltiplo de $g$; es decir, si $g$ es $O(f)$.
+   - $f$ es $\Theta(g)$ si es las dos cosas a la vez.
+
+En palabras: $O$ es «como mucho, así»; $\Omega$, «al menos, así»; $\Theta$, «así». La constante $c$ olvida el ordenador, y el $n_0$, los casos pequeños.
+
+!!!proposicion:#reglas Cómo se usan
+   1. Las constantes que multiplican no cuentan: $7n^2$ es $\Theta(n^2)$.
+   2. En una suma manda el mayor: si $f$ es $O(g)$, entonces $f + g$ es $\Theta(g)$. En particular, un polinomio de grado $k$ con el primer coeficiente positivo es $\Theta(n^k)$.
+   3. Repetir $f(n)$ veces algo que cuesta $O(g(n))$ cuesta $O(f(n)\,g(n))$.
+
+!!!demo: Demostración
+   Para la primera, $7n^2 \le 7 \cdot n^2$ y $n^2 \le 1 \cdot 7n^2$: es las dos cosas. Para la segunda, si $f(n) \le c\,g(n)$ desde $n_0$, entonces $g(n) \le f(n) + g(n) \le (c + 1)\,g(n)$. En un polinomio, cada término de grado menor que $k$ es $O(n^k)$, y los negativos, para $n$ grande, no llegan a restar entre todos la mitad del primero, porque divididos por $n^k$ tienden a cero. La tercera es multiplicar las dos cotas.
+
+Dos bucles, uno dentro de otro, que recorren los datos: $O(n^2)$. Uno detrás de otro: $O(n)$. Así se lee el coste de la mayoría de los programas, sin escribir ni una fórmula.
+
+### La prueba del doble
+
+!!!proposicion:#doble Qué pasa al doblar
+   Al pasar de $n$ a $2n$ datos, cuando $n$ es grande,
+
+   - si $T(n)$ se parece a $c\,n^k$, el coste se multiplica por $2^k$;
+   - si se parece a $c\,n \log_2 n$, por un número cada vez más cerca de $2$ (si es exactamente eso, por algo más de $2$);
+   - si se parece a $c\,\log_2 n$, no se multiplica: se le suma $c$;
+   - si se parece a $c\,2^n$, se multiplica por $2^n$.
+
+   («Se parece» quiere decir que el cociente entre los dos tiende a $1$. En el caso del logaritmo pedimos más: que la diferencia entre los dos tienda a una constante.)
+
+!!!demo: Demostración
+   $\frac{c\,(2n)^k}{c\,n^k} = 2^k$. Como $\log_2(2n) = \log_2 n + 1$, el segundo cociente es $2\left(1 + \frac{1}{\log_2 n}\right)$, y la tercera diferencia, $c$. Y $\frac{2^{2n}}{2^n} = 2^n$.
+
+La constante $c$ se va en todos los casos. Por eso la prueba funciona con cualquier ordenador, y con un programa del que no se tiene el código.
+
+### Una escalera con peldaños enormes
+
+Las maneras de crecer más habituales forman una escalera. Lo importante es que entre dos peldaños no hay constante que valga: el de arriba acaba ganando **siempre**.
+
+!!!teorema:#escalera La escalera
+   Para cualquier $k > 0$ y cualquier $b > 1$, cuando $n$ crece,
+
+   $$\frac{\log_2 n}{n^k} \to 0 \qquad \text{y} \qquad \frac{n^k}{b^n} \to 0$$
+
+!!!demo: Demostración
+   Para la segunda, miramos cuánto cambia el cociente al sumar uno: se multiplica por $\frac{1}{b}\left(\frac{n+1}{n}\right)^k$, que tiende a $\frac{1}{b} < 1$. Desde cierto $n$, cada paso lo multiplica por un número menor que $r = \frac{1 + 1/b}{2} < 1$. Eso tiende a cero.
+
+   La primera es la misma vista de lado. Si $m = \log_2 n$, el cociente es $\frac{m}{(2^k)^m}$, una potencia de $m$ entre una exponencial de $m$.
+
+Cualquier exponencial, aunque sea $1.001^n$, acaba por encima de cualquier potencia, aunque sea $n^{1000}$. Puede tardar mucho en hacerlo. Pero lo hace.
+
+### ¿Se podía hacer mejor?
+
+Comparar todas las parejas parece un derroche. Con una sola clase de preguntas, no lo es.
+
+!!!proposicion:#parejas Si solo se pregunta si son iguales
+   Un método que solo pueda preguntar «¿son iguales estos dos?» necesita, en el peor caso, las $\frac{n(n-1)}{2}$ preguntas.
+
+!!!demo: Demostración
+   Otra vez el adversario: contesta siempre que no. Si queda una pareja sin comparar, no se puede asegurar nada. Las respuestas son compatibles con que todos sean distintos y también con que esos dos sean iguales y todos los demás, distintos.
+
+La mejora del segundo método no viene de usar mejor la misma pregunta. Viene de hacer **otra**: «¿va este antes que aquel?». Saber algo más de los datos, aquí que se pueden ordenar, abre una puerta que estaba cerrada.
+
+## Verificar
+
+### Lo que la teoría predice
+
+En una gráfica con las dos escalas logarítmicas, $c\,n^k$ es una **recta** de pendiente $k$. Es la prueba del doble hecha dibujo.
+
+!!!code: Pruébalo: rectas y pendientes
+   Los puntos son las comparaciones contadas; las líneas, $\frac{n^2}{2}$ y $n \log_2 n$.
+
+   ~~~~ Julia live
+   Random.seed!(5)
+   tamanos = 2 .^ (4:13)
+   parejas = [veces(op -> repetidos_por_parejas(shuffle(1:n); igual = op),
+                    ==) for n in tamanos]
+   orden = [veces(op -> repetidos_ordenando(shuffle(1:n); menor = op), <)
+            for n in tamanos]
+
+   plot(; xscale = :log10, yscale = :log10, xlabel = "n",
+        ylabel = "comparaciones", legend = :topleft)
+   scatter!(tamanos, parejas; label = "por parejas")
+   scatter!(tamanos, orden; label = "ordenando")
+   plot!(tamanos, tamanos .^ 2 ./ 2; color = :black, label = "n² / 2")
+   plot!(tamanos, tamanos .* log2.(tamanos); color = :firebrick,
+         label = "n log₂ n")
+   ~~~~
+
+### Romper una hipótesis: datos pequeños
+
+«A partir de cierto tamaño.» ¿Y antes? Imaginemos un método que hace $n^2$ operaciones y otro, más listo pero más complicado, que hace $40\, n \log_2 n$.
+
+!!!code: Pruébalo: cuándo gana el listo
+   El primer tamaño desde el que el segundo método cuesta menos, según la constante que lleve delante.
+
+   ~~~~ Julia live
+   for c in (2, 10, 40, 1000)
+       cruce = findlast(n -> n^2 <= c * n * log2(n), 1:100_000) + 1
+       println("si la constante es ", lpad(c, 4),
+               ", gana desde n = ", cruce)
+   end
+   ~~~~
+
+Con una constante de $40$, por debajo de $336$ datos el método «malo» es el bueno. La notación $O$ no miente: habla de otra cosa. Por eso los programas que ordenan de verdad usan un método sencillo para los trozos pequeños. Y por eso hay algoritmos con un $O$ magnífico que nadie ha usado nunca, porque su $n_0$ es mayor que cualquier dato que exista.
+
+### Romper otra: todas las operaciones cuestan igual
+
+Contar operaciones supone que todas valen lo mismo. Vamos a sumar los números de una matriz de dos maneras: bajando por las columnas o recorriendo las filas. Son **exactamente** las mismas sumas.
+
+!!!code: Pruébalo: las mismas sumas en otro orden
+   ~~~~ Julia live
+   function por_columnas(A)
+       s = 0.0
+       for j in axes(A, 2), i in axes(A, 1)
+           s += A[i, j]
+       end
+       return s
+   end
+   function por_filas(A)
+       s = 0.0
+       for i in axes(A, 1), j in axes(A, 2)
+           s += A[i, j]
+       end
+       return s
+   end
+
+   A = rand(4000, 4000)
+   por_columnas(A); por_filas(A)
+   t1 = minimum(@elapsed(por_columnas(A)) for _ in 1:5)
+   t2 = minimum(@elapsed(por_filas(A)) for _ in 1:5)
+   println("por filas tarda ", round(t2 / t1; digits = 1), " veces más")
+   ~~~~
+
+El mismo número de sumas, y varias veces más de tiempo. Julia guarda las matrices por columnas, y un ordenador lee mucho más deprisa lo que está **junto** en la memoria. Aun así, las dos funciones son $\Theta(n^2)$: al doblar el lado, las dos tardan unas cuatro veces más. Esa diferencia es una constante, de las que la $O$ olvida y quien programa no.
+
+## Resultados
+
+¿De qué tamaño es el mayor problema que se resuelve en **un segundo**, con mil millones de operaciones por segundo? ¿Y con un ordenador mil veces más rápido?
+
+!!!code: Pruébalo: lo que cabe en un segundo
+   ~~~~ Julia live
+   include("Busqueda.jl")
+   costes = ["n log₂ n" => n -> n * log2(n), "n²" => n -> n^2,
+             "n³" => n -> n^3, "2ⁿ" => n -> 2.0^n,
+             "n!" => n -> prod(1.0:min(n, 170))]
+   cabe(T, limite) = primera(n -> T(big(n)) > limite, 10^12) - 1
+
+   println("              un segundo   mil veces más rápido")
+   for (nombre, T) in costes
+       println(rpad(nombre, 9), lpad(cabe(T, 1e9), 15),
+               lpad(cabe(T, 1e12), 20))
+   end
+   ~~~~
+
+| Coste | Al doblar $n$ | Cabe en un segundo | Con un ordenador mil veces mejor |
+|---|:---:|:---:|:---:|
+| $\log_2 n$ | $+1$ | todo | todo |
+| $n$ | $\times 2$ | mil millones | $\times 1000$ |
+| $n \log_2 n$ | $\times 2$ y pico | $39$ millones | $\times 700$ |
+| $n^2$ | $\times 4$ | $31\,622$ | $\times 32$ |
+| $n^3$ | $\times 8$ | $1000$ | $\times 10$ |
+| $2^n$ | $\times 2^n$ | $29$ | $+10$ |
+| $n!$ | | $12$ | $+2$ |
+
+Las dos últimas filas son otro mundo. Con un coste exponencial, un ordenador **mil veces mejor** solo permite añadir diez datos. No es un problema de máquinas. La [última parte del libro](../Facil_de_Comprobar/index.html) trata de los problemas que parecen vivir ahí.
+
+## De vuelta a los correos
+
+La respuesta depende de qué haga el programa, y hay una manera de averiguarlo sin abrirlo: probarlo con $20\,000$ direcciones. Si tarda dos segundos, con un millón tardará cien. Si tarda **cuatro**, compara por parejas. Entonces, con cien veces más datos tardará $100^2 = 10\,000$ segundos: casi **tres horas**.
+
+El arreglo no es comprar un ordenador mejor. Es ordenar antes.
+
+Queda una pregunta en el aire. Hemos usado que ordenar cuesta $n \log_2 n$, y lo hemos visto en una tabla, pero no sabemos por qué. Ni si se puede menos. Es lo que toca en [Ordenar una baraja](../Ordenar_una_Baraja/index.html).
+
+## Más allá de los correos
+
+### El mejor tramo
+
+Una lista tiene las ganancias y las pérdidas de cada día. ¿Qué tramo de días seguidos suma más? Hay $\frac{n(n+1)}{2}$ tramos. Sumar cada uno desde cero cuesta $\Theta(n^3)$. Pero el tramo del día $3$ al $8$ es el del $3$ al $7$ con un número más: guardando la suma, $\Theta(n^2)$. Y aún se puede pensar mejor.
+
+!!!proposicion:#tramo Una sola pasada
+   El mejor tramo que acaba en el día $j$ es el mejor que acaba en el día $j - 1$, alargado con el día $j$, si aquel suma más que cero; y si no, es el día $j$ solo.
+
+!!!demo: Demostración
+   Un tramo que acaba en $j$ es el día $j$ solo, o un tramo que acaba en $j - 1$ más el día $j$. De los segundos, el mejor es el que alarga al mejor. Y vale la pena frente a empezar de nuevo si lo que trae es positivo.
+
+Así, cada día se resuelve con una suma, y basta con recordar el mayor de todos: $\Theta(n)$.
+
+!!!code: Pruébalo: tres maneras de hacer lo mismo
+   Las tres dan la misma respuesta. Se cuentan las sumas.
+
+   ~~~~ Julia live
+   Random.seed!(7)
+   println("    n        n³           n²         n    ¿coinciden?")
+   for n in (10, 100, 400)
+       dias = rand(-10:10, n)
+       sumas = [veces(m -> f(dias; mas = m), +) for f in
+                (tramo_cubico, tramo_cuadratico, tramo_lineal)]
+       iguales = tramo_cubico(dias) == tramo_cuadratico(dias) ==
+                 tramo_lineal(dias)
+       @printf("%5d %10d %11d %9d    %s\n", n, sumas..., iguales)
+   end
+   ~~~~
+
+De diez millones de sumas a menos de cuatrocientas. La idea que hay debajo, no volver a calcular lo que ya se sabe, tendrá un capítulo entero, [No calcular dos veces](../No_Calcular_Dos_Veces/index.html).
+
+### El inventor del ajedrez
+
+Cuenta la leyenda que quien inventó el ajedrez pidió como premio un grano de trigo por la primera casilla, dos por la segunda, cuatro por la tercera, y así hasta la $64$. Son $2^{64} - 1$ granos, unos dieciocho trillones: más trigo del que se cosecha en el mundo en siglos. El rey se había fijado en las primeras casillas. Es el error de los cien segundos, con otra ropa: juzgar un crecimiento por cómo empieza.
+
+## Qué ganamos
+
+!!!note: Lo que dio el experimento
+   Una prueba que cualquiera puede hacer, la del doble, y que sirve sin entender el programa. Y dos avisos: con pocos datos puede ganar el método malo, y el orden en que se lee la memoria también cuenta.
+
+!!!note: Lo que dio la teoría
+   - **Un idioma.** $\Theta(n^2)$ dice lo que importa y calla lo que cambia de un ordenador a otro.
+   - **Una escalera.** Entre logaritmos, potencias y exponenciales no hay constante que salve la distancia.
+   - **Un porqué.** Con solo «¿son iguales?», comparar todas las parejas es inevitable. Para mejorar hay que preguntar otra cosa.
+   - **Un límite de la notación.** Olvida las constantes, y las constantes a veces deciden.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **antes de preguntar cuánto tarda, pregunta por cuánto se multiplica al doblar los datos**.
+
+## Ejercicios
+
+!!!ejercicio:#ej-exponente El exponente escondido
+   Sabes que un coste se parece a $c\,n^k$. Escribe una función que reciba el coste `T` y un tamaño `n`, y estime el exponente $k$ con la prueba del doble.
+
+   ~~~~ Julia live ejercicio
+   function exponente(T, n)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   exponente(n -> 5n^2, 100) ≈ 2
+   exponente(n -> n^3 / 7, 50) ≈ 3
+   abs(exponente(n -> n * (n - 1) / 2, 10_000) - 2) < 0.001
+   exponente(n -> 3sqrt(n), 64) ≈ 0.5
+   ~~~~
+
+   ~~~~ Julia solucion
+   exponente(T, n) = log2(T(2n) / T(n))
+   ~~~~
+
+!!!ejercicio:#ej-ganancia Comprar barato y vender caro
+   Una lista tiene el precio de una acción cada día. ¿Cuál es la mayor ganancia posible comprando un día y vendiendo otro **posterior**? (Si siempre baja, $0$.) Mirar todas las parejas es $\Theta(n^2)$. Hazlo en una sola pasada.
+
+   ~~~~ Julia live ejercicio
+   function mayor_ganancia(precios)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   mayor_ganancia([7, 1, 5, 3, 6, 4]) == 5
+   mayor_ganancia([5, 4, 3, 2]) == 0
+   mayor_ganancia([2, 9, 1, 5]) == 7           # el mínimo no siempre sirve
+   mayor_ganancia(1:10^6) == 10^6 - 1          # con una sola pasada, un instante
+   ~~~~
+
+   ~~~~ Julia solucion
+   function mayor_ganancia(precios)
+       minimo, mejor = precios[1], 0
+       for p in precios
+           mejor = max(mejor, p - minimo)
+           minimo = min(minimo, p)
+       end
+       return mejor
+   end
+   ~~~~
+
+!!!ejercicio:#ej-anterior El cruce
+   Dos algoritmos cuestan `A(n)` y `B(n)`. El segundo acaba siendo mejor. Escribe una función que dé el primer tamaño **desde el que** `B` cuesta siempre menos que `A`, mirando hasta `tope`.
+
+   ~~~~ Julia live ejercicio
+   function desde_cuando(A, B, tope)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   desde_cuando(n -> n^2, n -> 10n, 1000) == 11
+   desde_cuando(n -> n^2, n -> 10n + 24, 1000) == 13
+   desde_cuando(n -> 2.0^n, n -> n^10, 1000) == 59
+   ~~~~
+
+   ~~~~ Julia solucion
+   function desde_cuando(A, B, tope)
+       n = tope
+       while n >= 1 && B(n) < A(n)
+           n -= 1
+       end
+       return n + 1
+   end
+   ~~~~
+
+!!!ejercicio:#ej-ordenar Ponlas en orden
+   Ordena de menor a mayor crecimiento: $n^{1.5}$, $\;2^{\log_2 n}$, $\;n \log_2 n$, $\;\log_2(n^3)$, $\;1000$, $\;1.01^n$, $\;(\log_2 n)^5$. Además de $1000$, que es $\Theta(1)$, hay dos que son $\Theta$ de algo más sencillo. ¿Cuáles?
+
+!!!ejercicio:#ej-armonico Un bucle engañoso
+   En un programa, el bucle de dentro da $n$ vueltas la primera vez, $\frac{n}{2}$ la segunda, $\frac{n}{3}$ la tercera… hasta $\frac{n}{n}$. Parece $\Theta(n^2)$. Cuenta las vueltas con un programa, haz la prueba del doble, y explica el resultado comparando la suma con un área.
+
+!!!ejercicio:#ej-logaritmos ¿En qué base?
+   Se suele escribir $O(\log n)$ sin decir la base. ¿Por qué no importa? ¿Pasa lo mismo con $2^n$ y $3^n$? Busca una constante $c$ con $3^n \le c \cdot 2^n$ para todo $n$, o demuestra que no la hay.
+
+## Referencias
+
+<div class="referencias" data-lecturas="cormen2022,sedgewick2011"></div>

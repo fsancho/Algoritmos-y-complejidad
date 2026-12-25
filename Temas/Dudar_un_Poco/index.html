@@ -1,0 +1,345 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Dudar un poco
+
+En los dos capítulos anteriores hemos cedido [en la calidad](../Casi_lo_Mejor/index.html) y [en el tiempo](../Buscar_sin_Mirarlo_Todo/index.html). Queda por ceder otra cosa: **la certeza**. Un método que se equivoca una vez de cada cuatro parece inútil. En este capítulo veremos que es casi tan bueno como uno que no se equivoca nunca, y que cada vez que compras algo por internet te fías de uno.
+
+## El problema
+
+!!!note: Un número primo muy grande
+   Para cifrar un mensaje hacen falta dos números primos, cada uno de unas $300$ cifras, que nadie más conozca. **¿De dónde se sacan?** Y si alguien te da uno, ¿cómo compruebas que es primo?
+
+Un número mayor que $1$ es **primo** si solo se puede dividir entre $1$ y él mismo. Para comprobarlo, probamos divisores hasta su raíz cuadrada. Con $300$ cifras, la raíz tiene $150$. Son más divisiones que átomos hay en el universo.
+
+Fíjate en cómo medimos: el tamaño del dato no es el número, sino **sus cifras**. Probar divisores es exponencial en las cifras.
+
+## La idea
+
+Para saber si alguien ha mentido no siempre hay que averiguar la verdad. A veces basta con preguntar a un testigo.
+
+En la pieza, cada casilla es un número menor que $n$, y a cada uno se le puede hacer una pregunta sobre $n$, que se responde con una cuenta rápida. Las casillas de color **delatan** que $n$ no es primo. Las grises callan.
+
+:::pieza testigos
+
+Pulsa «Preguntar a uno al azar» varias veces. Después cambia de número. Con el $97$ callan todos: es primo. Con los demás hablan más de tres de cada cuatro.
+
+!!!observacion: La idea
+   Si los testigos son **muchos**, no hay que saber dónde están: se pregunta a unos cuantos al azar. Uno que hable zanja la cuestión. Si callan veinte seguidos, o el número es primo, o hemos tenido una mala suerte increíble.
+
+El testigo no dice qué divide a $n$. Sabemos que no es primo y seguimos sin conocer ningún divisor. Esta diferencia sostiene buena parte de la criptografía.
+
+## Experimentar
+
+¿Qué se le pregunta a un testigo? La primera idea viene de Fermat, en el siglo XVII: si $n$ es primo y $a$ no es múltiplo de $n$, el resto de $a^{n-1}$ al dividir entre $n$ es **siempre** $1$. Si a alguien le sale otra cosa, $n$ no es primo.
+
+La cuenta parece enorme, pero es la [potencia rápida](../Multiplicar_con_Menos/index.html): tantos pasos como cifras.
+
+!!!code: Pruébalo: contar testigos
+   Qué parte de los números menores que $n$ lo delatan, con la prueba de Fermat y con otra algo más astuta, que explicamos enseguida.
+
+   ~~~~ Julia live
+   include("Primos.jl")
+   using Random, Statistics, Plots, Printf
+
+   parte(prueba, n) = mean(prueba(a, n) for a in 2:n-2)
+   println("     n   ¿primo?    Fermat   Miller-Rabin")
+   for n in (91, 97, 341, 561, 1009, 1105, 2465, 8911)
+       @printf("%6d   %-6s %7.1f %% %10.1f %%\n", n,
+               primo_dividiendo(n) ? "sí" : "no",
+               100 * parte(delata_fermat, n), 100 * parte(delata, n))
+   end
+   ~~~~
+
+Los primos no tienen ningún testigo, con ninguna de las dos pruebas. Entre los compuestos, la de Fermat falla mucho más de lo que nos gustaría con algunos, como el $561$, el $1105$ o el $2465$. La otra no baja del $75$ %.
+
+¿Casualidad de estos ocho números?
+
+!!!code: Pruébalo: el compuesto con menos testigos
+   Todos los impares compuestos hasta $3000$.
+
+   ~~~~ Julia live
+   compuestos = [n for n in 9:2:3000 if !primo_dividiendo(n)]
+   p = [parte(delata, n) for n in compuestos]
+   println("el que menos: ", compuestos[argmin(p)], ", con un ",
+           round(100 * minimum(p); digits = 1), " %")
+   scatter(compuestos, 100 .* p; markersize = 2, label = "",
+           markerstrokewidth = 0,
+           xlabel = "n compuesto", ylabel = "% de testigos")
+   hline!([75]; label = "75 %", color = :red, legend = :bottomright)
+   ~~~~
+
+Casi todos rozan el $100$ %. Ninguno baja del $75$. Parece que hay una pared.
+
+## La teoría
+
+!!!def:#montecarlo Algoritmo con error por un lado
+   Un algoritmo con azar tiene **error por un lado** si una de sus dos respuestas es siempre correcta y, **para cualquier dato**, la probabilidad de que responda mal es menor o igual que un cierto $p < 1$. (Solo puede responder mal cuando da la otra respuesta.)
+
+El azar está en el algoritmo, no en el dato. En [Un pivote al azar](../Un_Pivote_al_Azar/index.html), el azar afectaba al tiempo y nunca al resultado. Ahora el tiempo es fijo, y lo que puede fallar es el resultado.
+
+### La prueba
+
+La mejora de Miller y de Rabin se apoya en otra propiedad: si $n$ es primo, los únicos números menores que $n$ cuyo cuadrado deja resto $1$ son el $1$ y el $n - 1$. (Si $x^2 - 1 = (x-1)(x+1)$ es múltiplo de un primo, lo es uno de los dos factores.)
+
+!!!alg:#miller-rabin Miller y Rabin
+   Sea $n > 3$ impar. Se escribe $n - 1 = 2^s d$, con $d$ impar, y se elige $a$ al azar entre $2$ y $n - 2$.
+
+   1. Se calcula $x$, el resto de $a^d$ entre $n$. Si es $1$ o $n - 1$, $a$ **calla**.
+   2. Se eleva al cuadrado hasta $s - 1$ veces. Si alguna vez sale $n - 1$, $a$ **calla**.
+   3. En otro caso, $a$ **delata** a $n$: es compuesto.
+
+!!!teorema:#seguro Quien delata no se equivoca
+   Si algún $a$ delata a $n$, entonces $n$ es compuesto.
+
+!!!demo: Demostración
+   Supongamos que $n$ es primo. Miramos la lista de restos de $a^d, a^{2d}, a^{4d}, \dots, a^{2^s d}$. Cada uno es el cuadrado del anterior, y el último es el de $a^{n-1}$, que es $1$ por el teorema de Fermat. Si el primero ya es $1$, $a$ calla en el paso 1. Si no, hay un primer $1$ en la lista. El anterior no es $1$ y su cuadrado sí. Como $n$ es primo, el anterior es $n - 1$, y $a$ calla en el paso 1 o en el 2. Ningún $a$ delata a un primo.
+
+!!!teorema:#tres-cuartos La pared del 75 %
+   Si $n$ es impar y compuesto, al menos **tres de cada cuatro** números entre $1$ y $n - 1$ lo delatan.
+
+La demostración necesita más teoría de números de la que usamos aquí; está en {@rabin1980}. La prueba había nacido unos años antes, sin azar, en el trabajo de {@miller1976}.
+
+### Repetir
+
+!!!teorema:#amplificar Repetir aplasta el error
+   Si un algoritmo con error por un lado falla con probabilidad $p$ como mucho, al repetirlo $k$ veces de forma independiente todas las respuestas son erróneas con probabilidad $p^k$ como mucho.
+
+!!!demo: Demostración
+   Como las repeticiones son independientes, sus probabilidades se multiplican. Y si una sola de las veces sale la respuesta que nunca se equivoca, ya sabemos la verdad.
+
+Con $p = \frac{1}{4}$ y $k = 20$ son $4^{-20}$, menos de una entre un billón. Con $k = 50$, menos de una entre $10^{30}$. Es muchísimo más probable que un rayo cósmico cambie un dato en la memoria del ordenador mientras hace la cuenta. A partir de cierto punto, el azar es la parte **más** fiable de la máquina.
+
+!!!proposicion:#coste El coste
+   Con números de $d$ cifras, cada pregunta cuesta $O(d)$ multiplicaciones de números de $d$ cifras. Con la multiplicación de la escuela, $O(d^3)$.
+
+Con $300$ cifras, milésimas de segundo.
+
+### Comprobar un producto
+
+La misma idea sirve donde menos se espera. Alguien nos entrega $C$ y dice que es el producto de dos matrices $A$ y $B$ de $n × n$. Rehacer la cuenta cuesta $O(n^3)$, o [algo menos](../Multiplicar_con_Menos/index.html). {@freivalds1979} propuso otra cosa: elegir un vector $x$ de ceros y unos al azar, y comparar $A(Bx)$ con $Cx$. Son tres productos de matriz por vector, $O(n^2)$.
+
+!!!teorema:#freivalds Freivalds
+   Si $C \neq AB$, la comparación lo descubre con probabilidad al menos $\frac{1}{2}$.
+
+!!!demo: Demostración
+   Sea $D = AB - C$, que tiene algún elemento $D_{ij} \neq 0$. Echamos a suertes primero todas las componentes de $x$ menos $x_j$. La componente $i$ de $Dx$ es una cantidad ya fijada, más $D_{ij}\,x_j$. Con $x_j = 0$ y con $x_j = 1$ da resultados distintos, así que como mucho uno de los dos es cero. Al menos la mitad de las veces, $Dx \neq 0$.
+
+## Verificar
+
+### Lo que los teoremas predicen
+
+!!!code: Pruébalo: fabricar un primo
+   Probamos impares al azar hasta que uno pasa veinte preguntas.
+
+   ~~~~ Julia live
+   Random.seed!(1)
+   primo_al_azar(10)
+   for cifras in (20, 50, 100, 300)
+       t = @elapsed (p, intentos) = primo_al_azar(cifras)
+       @printf("%3d cifras: %4d intentos, %.3f s\n", cifras, intentos, t)
+   end
+   println(primo_al_azar(60)[1])
+   ~~~~
+
+Los intentos son pocos porque los primos no son tan raros: cerca de un número de $d$ cifras, uno de cada $2.3\,d$ lo es, más o menos. (Es el **teorema de los números primos**.) Entre los impares, el doble.
+
+!!!code: Pruébalo: un error en un millón
+   Cambiamos **un** elemento de un producto de $1000 × 1000$.
+
+   ~~~~ Julia live
+   Random.seed!(5)
+   A, B = rand(-9:9, 1000, 1000), rand(-9:9, 1000, 1000)
+   t1 = @elapsed C = A * B
+   parece_el_producto(A, B, C; rondas = 1)
+   t2 = @elapsed bien = parece_el_producto(A, B, C)
+   mal = copy(C)
+   mal[123, 456] += 1
+   @printf("multiplicar: %.2f s    comprobar 20 veces: %.2f s\n", t1, t2)
+   println("la buena pasa: ", bien, "   la cambiada pasa: ",
+           parece_el_producto(A, B, mal))
+   veces = mean(!parece_el_producto(A, B, mal; rondas = 1) for _ in 1:400)
+   println("una sola ronda la descubre el ", round(Int, 100 * veces),
+           " % de las veces")
+   ~~~~
+
+### Romper una hipótesis: los que engañan a Fermat
+
+El teorema de amplificar pide un $p$ que valga **para cualquier dato**. La prueba de Fermat no lo tiene.
+
+!!!code: Pruébalo: repetir no arregla cualquier cosa
+   $n$ es un producto de tres primos elegido con mala idea.
+
+   ~~~~ Julia live
+   Random.seed!(3)
+   k = 1_000_006
+   while !all(parece_primo, (6k + 1, 12k + 1, 18k + 1))
+       global k += 1
+   end
+   n = big(6k + 1) * (12k + 1) * (18k + 1)
+   println(n, " = ", 6k + 1, " · ", 12k + 1, " · ", 18k + 1)
+   al_azar() = rand(2:n-2)
+   println("lo delatan, de 10000 preguntas:")
+   println("   con Fermat:           ",
+           count(_ -> delata_fermat(al_azar(), n), 1:10_000))
+   println("   con Miller y Rabin:   ",
+           count(_ -> delata(al_azar(), n), 1:10_000))
+   ~~~~
+
+Son los **números de Carmichael**: compuestos en los que, con la prueba de Fermat, callan **todos** los números que no comparten divisores con $n$. El $561$, el $1105$, el $2465$ y el $8911$ de la primera tabla lo son. Si los factores de $n$ son grandes, como aquí, eso son prácticamente todos, y repetir diez mil veces no sirve de nada. Hay infinitos [@alford1994]. La prueba de Miller y Rabin no tiene ninguno así: eso dice la pared del $75$ %.
+
+### Romper otra: un azar que no lo es
+
+¿Y si para ahorrar preguntamos siempre a los mismos testigos, el $2$, el $3$, el $5$ y el $7$?
+
+!!!code: Pruébalo: testigos conocidos
+   ~~~~ Julia live
+   n = 3_215_031_751
+   println("delatan los de siempre: ", [delata(a, n) for a in (2, 3, 5, 7)])
+   println("pero ", n, " = 151 · ", n ÷ 151)
+   println("con testigos al azar, parece primo: ", parece_primo(n))
+   ~~~~
+
+Si quien propone el número sabe a quién vas a preguntar, busca uno que engañe a esos. Es la lección de las [funciones de dispersión](../Encontrar_sin_Buscar/index.html): el azar protege mientras nadie lo pueda predecir. Por eso los programas serios ponen tanto cuidado en de dónde sacan sus números al azar.
+
+## Resultados
+
+| Pregunta | Sin dudar | Dudando un poco | Error en cada ronda |
+|---|:---:|:---:|:---:|
+| ¿Es primo, con $d$ cifras? | $10^{d/2}$, dividiendo | $O(d^3)$ | $\frac{1}{4}$ |
+| ¿Es $C = AB$, de $n × n$? | $O(n^3)$, multiplicando | $O(n^2)$ | $\frac{1}{2}$ |
+
+Los dos se equivocan **por un lado**: «es compuesto» y «no es el producto» son respuestas seguras.
+
+## De vuelta a los primos de 300 cifras
+
+Se elige un número impar al azar y se pregunta a unos testigos. Casi todos los compuestos caen con la primera pregunta. En unos cientos de intentos aparece uno al que nadie delata, y se le hacen veinte o treinta más. Así se han hecho los primos de las claves que usa tu navegador. Nadie ha **demostrado** que esos números concretos sean primos. No hace falta.
+
+## Más allá de los primos
+
+### ¿Hacía falta dudar?
+
+Durante décadas, los primos fueron el ejemplo favorito de problema que se resolvía rápido **con** azar y no se sabía resolver **sin** él. En 2002, Manindra Agrawal y dos estudiantes que acababan la carrera, Neeraj Kayal y Nitin Saxena, dieron un algoritmo polinómico sin azar [@agrawal2004]. Decidir si un número es primo está en P.
+
+En la práctica se sigue usando el de Miller y Rabin, porque es muchísimo más rápido. El nuevo respondía a otra pregunta.
+
+¿Se podrá quitar siempre el azar? Se cree que sí: que todo lo que se resuelve en tiempo polinómico dudando un poco se puede resolver sin dudar. Nadie lo ha demostrado.
+
+### Encontrar los divisores
+
+Saber que un número **no** es primo es fácil. Encontrar sus divisores, que se sepa, no. Multiplicar dos primos de $300$ cifras cuesta unas millonésimas de segundo. Deshacer la multiplicación no lo sabe hacer nadie en un tiempo razonable. Ese desnivel protege muchas comunicaciones. Y no está demostrado que exista: se confía en él porque llevamos décadas sin saber bajar.
+
+No se cree que sea NP-completo. Un ordenador cuántico suficientemente grande lo resolvería en tiempo polinómico. Por eso ya se están cambiando esos sistemas por otros.
+
+### Si puede fallar por los dos lados
+
+Hay algoritmos en los que ninguna respuesta es segura. Entonces se repite y se decide por **mayoría**. Si acierta con probabilidad $\frac{2}{3}$, con unos cientos de repeticiones la mayoría casi nunca se equivoca.
+
+!!!code: Pruébalo: por mayoría
+   ~~~~ Julia live
+   Random.seed!(4)
+   mayoria(k, acierta) = count(_ -> rand() < acierta, 1:k) > k / 2
+   ks = 1:20:201
+   falla(q) = [mean(!mayoria(k, q) for _ in 1:4000) for k in ks]
+   plot(ks, [falla(2/3) falla(0.55)]; marker = :circle,
+        label = ["acierta 2 de cada 3" "acierta el 55 %"],
+        xlabel = "repeticiones", ylabel = "veces que falla la mayoría")
+   ~~~~
+
+## Qué ganamos
+
+!!!note: Lo que dio el experimento
+   La pared del $75$ %, que se ve en una gráfica antes de enunciarla. Los números que engañan a Fermat. Y un primo de $300$ cifras hecho en casa.
+
+!!!note: Lo que dio la teoría
+   - **Una respuesta segura y otra casi.** Quien delata no se equivoca.
+   - **El error, a la carta.** Cada ronda lo divide entre cuatro.
+   - **La condición que importa.** El límite del error tiene que valer para cualquier dato, y el azar no se puede adivinar.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **si las pruebas están por todas partes, basta con mirar en unos pocos sitios al azar**.
+
+## Ejercicios
+
+!!!ejercicio:#ej-potencia Las últimas cifras
+   ¿Cuáles son las últimas `k` cifras de $a^n$? Devuélvelas como número. Con exponentes enormes, así que nada de calcular la potencia entera.
+
+   ~~~~ Julia live ejercicio
+   function ultimas_cifras(a, n, k)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   ultimas_cifras(2, 10, 2) == 24
+   ultimas_cifras(7, 4, 1) == 1
+   ultimas_cifras(3, 1000, 5) == parse(Int, string(big(3)^1000)[end-4:end])
+   ultimas_cifras(2, 10^18, 3) == 376
+   ~~~~
+
+   ~~~~ Julia solucion
+   ultimas_cifras(a, n, k) = potencia(a, n, 10^k)
+   ~~~~
+
+!!!ejercicio:#ej-siguiente El siguiente primo
+   Devuelve el primer primo **mayor** que `n`. Tiene que funcionar con números grandes.
+
+   ~~~~ Julia live ejercicio
+   function siguiente_primo(n)
+       return n   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   siguiente_primo(1) == 2
+   siguiente_primo(7) == 11
+   siguiente_primo(113) == 127
+   siguiente_primo(10^12) == 1_000_000_000_039
+   siguiente_primo(big(10)^30) == big(10)^30 + 57
+   ~~~~
+
+   ~~~~ Julia solucion
+   function siguiente_primo(n)
+       n += 1
+       while !parece_primo(n)
+           n += 1
+       end
+       return n
+   end
+   ~~~~
+
+!!!ejercicio:#ej-rondas ¿Cuántas rondas?
+   Un algoritmo con error por un lado falla en cada ronda con probabilidad `p` como mucho. ¿Cuál es el menor número de rondas que asegura un error de `error` como mucho?
+
+   ~~~~ Julia live ejercicio
+   function rondas(p, error)
+       return 1   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   rondas(0.5, 0.25) == 2
+   rondas(0.25, 1e-12) == 20
+   rondas(0.5, 1e-6) == 20
+   rondas(0.9, 0.01) == 44
+   ~~~~
+
+   ~~~~ Julia solucion
+   function rondas(p, error)
+       k = 1
+       while p^k > error
+           k += 1
+       end
+       return k
+   end
+   ~~~~
+
+!!!ejercicio:#ej-al-reves ¿Qué dice que callen todos?
+   Elegimos un impar al azar de $300$ cifras y le hacemos **una** pregunta. Nadie lo delata. ¿Podemos decir que «es primo con probabilidad $\frac{3}{4}$»? ¿Qué información falta? (La garantía habla de lo que pasa cuando el número **es** compuesto.)
+
+!!!ejercicio:#ej-fermat La mitad, al menos
+   Supón que $n$ es compuesto, y que algún $b$ sin divisores comunes con él lo delata con la prueba de Fermat. Demuestra que lo delata al menos la mitad de los números. (Si $a$ calla, ¿qué hace el resto de $a\,b$?) ¿Por qué no sirve para los de Carmichael?
+
+!!!ejercicio:#ej-polinomios Dos fórmulas distintas
+   Dos expresiones muy largas son polinomios de grado $d$ como mucho. ¿Son el mismo? Propón una comprobación que solo sustituya valores, y calcula su probabilidad de error si el valor se elige al azar entre $1$ y $100\,d$. (Dos polinomios distintos de grado $d$ coinciden en $d$ puntos como mucho.)
+
+## Referencias
+
+<div class="referencias" data-lecturas="arora2009,cormen2022"></div>

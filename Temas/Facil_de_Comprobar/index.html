@@ -1,0 +1,307 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Fácil de comprobar
+
+Hasta aquí, cada problema del libro ha acabado con un buen algoritmo. Se acabó la racha. Desde este capítulo vamos a tratar con problemas para los que **nadie** conoce uno. No porque sean raros: aparecen al hacer horarios, repartir cargas o diseñar chips. Lo que los distingue es una asimetría que todos conocemos. Encontrar la solución es muy difícil, y comprobar una que nos traen, muy fácil.
+
+## El problema
+
+!!!note: La herencia
+   Dos personas heredan $50$ objetos que no se pueden partir: un reloj, un piano, un cuadro… De cada uno se sabe el valor. Quieren repartirlos de modo que las dos reciban **exactamente lo mismo**. **¿Se puede? ¿Y cómo?**
+
+Si alguien nos trae un reparto, saber si es justo es sumar dos listas. ¿Y encontrarlo?
+
+## La idea
+
+Pruébalo con diez objetos. Pulsa en cada uno para pasarlo de una persona a otra.
+
+:::pieza sumas
+
+Con diez hay $512$ repartos, y suele haber pocos justos. Añade objetos: cada dos objetos más, los repartos se multiplican por **cuatro**. Con $50$ son más de quinientos billones.
+
+!!!observacion: La idea
+   Hay problemas en los que las soluciones se reconocen **a primera vista**, pero están escondidas en un pajar que crece sin freno. Que se reconozcan es una propiedad del problema. Que no sepamos encontrarlas, quizá también. O quizá es solo que no hemos pensado bastante.
+
+## Experimentar
+
+!!!code: Pruébalo: buscar y comprobar
+   Herencias con números de seis cifras. Contamos cuántos repartos hay que mirar para agotar las posibilidades, y cuántas sumas cuesta comprobar uno.
+
+   ~~~~ Julia live
+   include("Certificados.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(1)
+   println("objetos   comprobar   buscar (repartos)")
+   for n in 10:3:22
+       valores = rand(10^5:10^6, n)
+       isodd(sum(valores)) && (valores[1] += 1)   # que la suma sea par
+       mirados = veces(j -> repartir(valores; justo = j), reparto_justo)
+       @printf("%7d %11d %19d\n", n, n, mirados)
+   end
+   println("\ncon 50, a mil millones por segundo: ",
+           round(2^49 / 1e9 / 86400; digits = 1), " días")
+   println("con 80: ", round(Int, 2.0^79 / 1e9 / 86400 / 365.25 / 1e6),
+           " millones de años")
+   ~~~~
+
+Con pocos objetos y números tan grandes casi nunca hay un reparto justo, y este método los mira todos antes de decir que no. (Con muchos más objetos volvería a haberlos: lo que cuenta es lo grandes que son los números comparados con $2^n$.) Comprobar cuesta $n$. Buscar, $2^{n-1}$. En la [escalera](../El_Doble_de_Datos/index.html) de los costes, están en mundos distintos.
+
+¿Es así siempre? No del todo. Mira lo que pasa con objetos **baratos**.
+
+!!!code: Pruébalo: herencias modestas
+   Dieciséis objetos que valen como mucho cierta cantidad. ¿En qué proporción de las herencias (de suma par) hay un reparto justo, y cuántos hay que mirar hasta dar con uno?
+
+   ~~~~ Julia live
+   Random.seed!(2)
+   println("valor máximo   con reparto   mirados hasta encontrarlo")
+   for tope in (10, 1000, 100_000)
+       hay, mirados = 0, Int[]
+       while length(mirados) < 20
+           v = rand(1:tope, 16)
+           isodd(sum(v)) && continue
+           c = Contador(reparto_justo)
+           repartir(v; justo = c) === nothing || (hay += 1)
+           push!(mirados, c.veces)
+       end
+       @printf("%12d %10d de 20 %15d de media\n", tope, hay,
+               round(Int, mean(mirados)))
+   end
+   ~~~~
+
+Con valores pequeños hay repartos justos a montones, y se encuentra uno enseguida. Lo difícil no son los problemas grandes. Son **algunos** de los problemas grandes.
+
+## La teoría
+
+### Preguntas de sí o no
+
+Para comparar problemas muy distintos conviene darles la misma forma: una pregunta de **sí o no**. «¿Se puede repartir por igual?» «¿Hay una ruta de menos de $500$ km?» No se pierde casi nada. Quien sabe contestar deprisa si hay una ruta de menos de $k$ kilómetros, preguntando para varios valores de $k$ encuentra cuánto mide la mejor.
+
+El **tamaño** de los datos es lo que ocupan escritos: el número de símbolos. Para un número, sus **cifras**, no su valor. Ese detalle va a importar.
+
+!!!def:#p La clase P
+   **P** es el conjunto de las preguntas de sí o no que se contestan con un algoritmo cuyo coste es, como mucho, un **polinomio** en el tamaño de los datos: $O(n^k)$ para algún $k$ fijo.
+
+¿Por qué un polinomio? Un coste $n^{100}$ no sirve para nada. Pero la definición resulta muy cómoda: no depende del ordenador ni del lenguaje, y si un programa eficiente usa otro eficiente, el conjunto también lo es. {@edmonds1965} fue de los primeros en defender que esa era la frontera que había que mirar. En la práctica, los problemas naturales que están en P acaban teniendo exponentes pequeños. Todo lo de las cuatro partes anteriores está en P.
+
+### Las que se comprueban
+
+!!!def:#np La clase NP
+   **NP** es el conjunto de las preguntas de sí o no en las que, cuando la respuesta es **sí**, hay una prueba corta que se comprueba deprisa. Es decir: hay un comprobador de coste polinómico que recibe los datos y un **certificado** de tamaño polinómico, de modo que
+
+   - si la respuesta es sí, hay algún certificado que el comprobador acepta;
+   - si la respuesta es no, no acepta ninguno.
+
+En la herencia, el certificado es el reparto, y el comprobador, dos sumas. Para «¿hay una ruta de menos de $500$ km que pase por todas las ciudades?», el certificado es la ruta. Para «¿es compuesto este número?», un divisor.
+
+NP **no** significa «no polinómico». Quiere decir «polinómico no determinista», porque una máquina que adivinara el certificado acabaría enseguida. Es el nombre más desafortunado de la informática.
+
+!!!teorema:#entre Entre lo fácil y la fuerza bruta
+   Todo lo que está en P está en NP. Y todo lo que está en NP se puede resolver con un coste de $2^{q(n)}$, para algún polinomio $q$.
+
+!!!demo: Demostración
+   Si una pregunta se contesta deprisa, el comprobador puede no hacer caso del certificado y contestarla él mismo.
+
+   Para la segunda, si los certificados tienen como mucho $q(n)$ bits, hay menos de $2^{q(n) + 1}$. Se prueban todos. Cada comprobación cuesta un polinomio, que se absorbe agrandando un poco $q$.
+
+### La pregunta
+
+¿Es NP mayor que P? ¿O todo lo que se comprueba deprisa se puede también **encontrar** deprisa, y no nos hemos dado cuenta?
+
+Nadie lo sabe. Se llama el problema **P frente a NP**. Es uno de los siete por los que el Instituto Clay ofreció, en el año 2000, un millón de dólares cada uno. Solo se ha resuelto uno, y no es este. La mayoría de quienes lo estudian creen que son distintos: serían ya muchas décadas de buscar algoritmos para miles de problemas sin encontrar ninguno [@fortnow2009]. Pero creer no es demostrar. En la [multiplicación](../Multiplicar_con_Menos/index.html) también lo parecía.
+
+!!!observacion: Lo que está en juego
+   Si P fuera igual a NP, encontrar una demostración matemática sería casi tan fácil como leerla, y las claves que protegen los mensajes no servirían. Es difícil imaginar un mundo así. Eso tampoco es una demostración.
+
+## Verificar
+
+### Comprobadores para todo
+
+Repartir una herencia, pintar un mapa con tres colores, pasar una vez por cada lugar de una red: cada uno de estos problemas tiene un comprobador de pocas líneas. Para ninguno se conoce un buen método para encontrar lo que comprueba.
+
+!!!code: Pruébalo: pintar un mapa
+   Las provincias de Andalucía, con tres colores, sin que dos vecinas tengan el mismo. Alguien nos trae dos propuestas.
+
+   ~~~~ Julia live
+   provincias = ["Huelva", "Sevilla", "Cádiz", "Córdoba", "Málaga",
+                 "Jaén", "Granada", "Almería"]
+   vecinas = [(1, 2), (1, 3), (2, 3), (2, 4), (2, 5), (3, 5), (4, 5),
+              (4, 6), (4, 7), (5, 7), (6, 7), (7, 8)]
+   propuesta1 = [1, 2, 3, 3, 1, 1, 2, 3]
+   propuesta2 = [1, 2, 3, 1, 3, 1, 2, 3]
+   for p in (propuesta1, propuesta2)
+       mal = [provincias[[a, b]] for (a, b) in vecinas if p[a] == p[b]]
+       println(colorea_bien(vecinas, p), isempty(mal) ? "" :
+               "  chocan " * join(first(mal), " y "))
+   end
+   println("maneras de pintar: ", 3^8, ", y valen ",
+           count(c -> colorea_bien(vecinas, c),
+                 Iterators.product(ntuple(_ -> 1:3, 8)...)))
+   ~~~~
+
+### Romper una hipótesis: los números son pequeños
+
+Volvamos a la herencia. ¿De verdad hay que mirar todos los repartos? Con la idea de [No calcular dos veces](../No_Calcular_Dos_Veces/index.html), basta con apuntar qué **sumas** se pueden conseguir. Con dos objetos de $3$ y $5$: $0$, $3$, $5$ y $8$. Con cada objeto nuevo, a las que había se añaden las mismas más su valor. Si la suma de todo es $S$, no puede haber más de $S + 1$ sumas distintas, de $0$ a $S$. En total, $n \cdot S$ casillas como mucho.
+
+!!!code: Pruébalo: con una tabla
+   Herencias de $50$ objetos. Mirar **todos** los repartos de una costaría días; la tabla contesta sin mirarlos.
+
+   ~~~~ Julia live
+   Random.seed!(3)
+   println("valor máximo    casillas      segundos")
+   repartir_con_tabla([1, 1])
+   for tope in 10 .^ (2:6)
+       v = rand(1:tope, 50)
+       isodd(sum(v)) && (v[1] += 1)
+       t = @elapsed (_, casillas) = repartir_con_tabla(v)
+       @printf("%12d %12d %10.4f\n", tope, casillas, t)
+   end
+   ~~~~
+
+¡Con $50$ objetos, unos instantes! ¿Hemos demostrado que está en P? **No.** Mira cómo crece: cada vez que los valores tienen **una cifra más**, el coste se multiplica por diez. El tamaño de los datos son las cifras. Con valores de $20$ cifras, ni con todos los ordenadores del mundo. Es un coste exponencial, disfrazado. Se llama *pseudopolinómico*, y es una noticia excelente cuando los números son pequeños.
+
+### Romper otra: cuando la respuesta es no
+
+La definición de NP habla solo del **sí**. Si no hay reparto justo, ¿qué prueba corta podemos enseñar? Decir «los he mirado todos» no es una prueba: habría que repetirlo. Con un número compuesto se enseña un divisor. Con un horario imposible no se conoce, en general, nada parecido. Se cree que para muchos problemas de NP no hay certificados del no, y tampoco se ha podido demostrar.
+
+Cuando un problema tiene las dos clases de certificado, suele acabar en P. Pasó con el [flujo máximo](../El_Cuello_de_Botella/index.html): el flujo prueba que se puede llegar hasta ahí, y el corte, que no se puede pasar.
+
+## Resultados
+
+| Pregunta | Certificado del sí | ¿Está en P? |
+|---|---|:---:|
+| ¿Hay un camino de menos de $k$ km? | el camino | sí |
+| ¿Se pueden emparejar todos? | las parejas | sí |
+| ¿Es compuesto este número? | un divisor | sí, [desde 2002](../Dudar_un_Poco/index.html) |
+| ¿Hay reparto justo? | el reparto | no se sabe |
+| ¿Se puede pintar con tres colores? | los colores | no se sabe |
+| ¿Hay una ruta por todas las ciudades de menos de $k$ km? | la ruta | no se sabe |
+| ¿Gana quien mueve, desde una posición de ajedrez en un tablero de $n × n$? | no se conoce ninguno corto | no, [demostrado](../Mas_Alla_de_NP/index.html) |
+
+## De vuelta a la herencia
+
+Si los $50$ objetos están valorados en euros, sin céntimos, y ninguno pasa de unos miles, la tabla lo resuelve en milésimas de segundo. Si alguien los valora con muchísima precisión, el mismo problema se vuelve intratable con los métodos conocidos. Y de propina, seguramente no habrá ningún reparto exacto.
+
+En la vida real, además, a nadie le importan diez euros. Renunciar a la exactitud es otra manera de escapar, y tendrá [su capítulo](../Casi_lo_Mejor/index.html).
+
+## Más allá de la herencia
+
+### Usar la dificultad
+
+Que algo sea fácil de comprobar y difícil de encontrar puede ser justo lo que se necesita. Una firma digital es eso: cualquiera la comprueba, y solo quien tiene la clave puede hacerla. Uno de los sistemas de claves más extendidos se apoya en que multiplicar dos primos enormes es fácil, y separarlos otra vez, muy difícil. Factorizar está en NP. No se sabe si está en P.
+
+### Fuera de NP
+
+En la tabla hay una intrusa: la del ajedrez. No es que falte encontrar la solución: es que tampoco sabríamos **comprobarla**. La respuesta es una estrategia, con una jugada para cada una de las respuestas posibles, y no cabe en ningún sitio. Hay problemas más difíciles que los de NP. Los visitamos en [Más allá de NP](../Mas_Alla_de_NP/index.html).
+
+## Qué ganamos
+
+!!!note: Lo que dio el experimento
+   La distancia entre comprobar y buscar, y una sorpresa: con números pequeños el problema se deshace. Lo difícil no es el problema entero, sino una parte de él.
+
+!!!note: Lo que dio la teoría
+   - **Dos clases.** Lo que se encuentra deprisa, y lo que se comprueba deprisa.
+   - **Una pregunta abierta**, quizá la más importante de la informática.
+   - **Una manera de medir.** El tamaño de un número son sus cifras.
+   - **Una asimetría.** El sí se puede enseñar. El no, a menudo, no.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **comprobar una solución y encontrarla parecen dos trabajos muy distintos, y nadie ha demostrado que lo sean**.
+
+## Ejercicios
+
+!!!ejercicio:#ej-ruta Un comprobador de rutas
+   Escribe el comprobador de «¿hay una ruta que pase por todas las ciudades, vuelva al principio y mida como mucho $k$?». Recibe la matriz de distancias, la ruta propuesta y $k$. Cuidado con las propuestas tramposas.
+
+   ~~~~ Julia live ejercicio
+   function vale(D, ruta, k)
+       return true   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   vale([0 1 2; 1 0 3; 2 3 0], [1, 2, 3], 6) == true
+   vale([0 1 2; 1 0 3; 2 3 0], [1, 2, 3], 5) == false
+   vale([0 1 2; 1 0 3; 2 3 0], [1, 2], 6) == false          # falta una
+   vale([0 1 2; 1 0 3; 2 3 0], [1, 2, 1], 6) == false       # repite
+   ~~~~
+
+   ~~~~ Julia solucion
+   function vale(D, ruta, k)
+       n = size(D, 1)
+       sort(ruta) == 1:n || return false
+       return sum(D[ruta[i], ruta[mod1(i + 1, n)]] for i in 1:n) <= k
+   end
+   ~~~~
+
+!!!ejercicio:#ej-sumas Una suma concreta
+   ¿Se pueden elegir algunos números de una lista de **enteros positivos** para que sumen exactamente `s`? Hazlo con una tabla (o con un conjunto de sumas posibles).
+
+   ~~~~ Julia live ejercicio
+   function se_puede(l, s)
+       return false   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   se_puede([3, 34, 4, 12, 5, 2], 9) == true
+   se_puede([3, 34, 4, 12, 5, 2], 30) == false
+   se_puede([5, 5], 0) == true                    # no elegir ninguno
+   se_puede(fill(7, 60), 7 * 45) == true
+   se_puede(fill(7, 60), 100) == false
+   ~~~~
+
+   ~~~~ Julia solucion
+   function se_puede(l, s)
+       sumas = Set([0])
+       for x in l
+           union!(sumas, [y + x for y in sumas if y + x <= s])
+       end
+       return s in sumas
+   end
+   ~~~~
+
+!!!ejercicio:#ej-encontrar De saber si hay a encontrarlo
+   Te dan una función `hay(valores, s)` que contesta **sí o no** a la pregunta del ejercicio anterior. Úsala para **encontrar** los números, preguntando como mucho $n + 1$ veces.
+
+   ~~~~ Julia live ejercicio
+   function encontrar(l, s, hay)
+       return nothing   # tu código
+   end
+   hay(l, s) = s == 0 || any(i -> l[i] <= s &&
+                     hay(l[i+1:end], s - l[i]), eachindex(l))
+   ~~~~
+
+   ~~~~ Julia pruebas
+   encontrar([3, 34, 4], 30, hay) === nothing
+   sort(encontrar([3, 34, 4, 12, 5, 2], 9, hay)) in ([4, 5], [2, 3, 4])
+   sort(encontrar([8, 6, 7], 13, hay)) == [6, 7]
+   veces(h -> encontrar([3, 34, 4, 12, 5, 2], 9, h), hay) <= 7
+   ~~~~
+
+   ~~~~ Julia solucion
+   function encontrar(l, s, hay)
+       hay(l, s) || return nothing
+       elegidos = eltype(l)[]
+       for i in eachindex(l)
+           # si sin él no se puede, hace falta
+           hay(l[i+1:end], s) && continue
+           push!(elegidos, l[i])
+           s -= l[i]
+       end
+       return elegidos
+   end
+   hay(l, s) = s == 0 || any(i -> l[i] <= s &&
+                     hay(l[i+1:end], s - l[i]), eachindex(l))
+   ~~~~
+
+!!!ejercicio:#ej-certificados Busca el certificado
+   Para cada pregunta, di qué certificado convencería de que la respuesta es sí, y cuánto cuesta comprobarlo. ¿Alguna tiene también un certificado para el no? (a) ¿Hay un camino entre estos dos pueblos? (b) ¿Se puede colocar a los invitados en tres mesas sin que nadie coincida con quien no soporta? (c) ¿Tienen estos dos números un divisor común mayor que $1$?
+
+!!!ejercicio:#ej-unario Escribir los números con palotes
+   Si los valores de la herencia se escribieran con palotes, $5$ como «|||||», el método de la tabla tendría coste polinómico. ¿Por qué? ¿Ha cambiado el problema?
+
+!!!ejercicio:#ej-dos-colores Con dos colores
+   Decidir si un mapa se puede pintar con **tres** colores parece difícil. Demuestra que con **dos** es fácil: da un algoritmo de coste $O(n + m)$. ¿Qué certificado del no se puede enseñar cuando no se puede?
+
+## Referencias
+
+<div class="referencias" data-lecturas="arora2009,garey1979"></div>

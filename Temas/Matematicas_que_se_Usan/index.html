@@ -1,0 +1,135 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Matemáticas que se usan
+
+Este apéndice no se lee de corrido. Reúne lo que los capítulos dan por sabido, con una razón breve para cada cosa y el lugar del libro donde hace falta.
+
+## Logaritmos
+
+$\log_2 n$ es el número al que hay que elevar $2$ para obtener $n$. En este libro conviene leerlo de otra manera: **cuántas veces se puede partir $n$ por la mitad hasta llegar a $1$**.
+
+!!!proposicion:#logaritmos Cuatro propiedades
+   1. $\log_b (x y) = \log_b x + \log_b y$.
+   2. $\log_b (x^k) = k \log_b x$.
+   3. $\log_a n = \dfrac{\log_b n}{\log_b a}$: cambiar de base multiplica por una constante.
+   4. $a^{\log_b n} = n^{\log_b a}$.
+
+!!!demo: Demostración
+   **1** y **2** dicen que al multiplicar potencias se suman los exponentes. **3**: si $a^x = n$, tomando logaritmos en base $b$ queda $x \log_b a = \log_b n$. **4**: tomando logaritmos en base $b$, los dos lados dan $\log_b n \cdot \log_b a$.
+
+La tercera es la razón de que se escriba $O(\log n)$ sin decir la base. La cuarta aparece en [Multiplicar con menos](../Multiplicar_con_Menos/index.html), donde $3^{\log_2 n}$ se convierte en $n^{\log_2 3}$.
+
+Crece despacísimo:
+
+| $n$ | mil | un millón | mil millones | átomos del universo |
+|---|:---:|:---:|:---:|:---:|
+| $\log_2 n$ | $10$ | $20$ | $30$ | unos $266$ |
+
+$\lfloor x \rfloor$ es $x$ redondeado hacia abajo, y $\lceil x \rceil$, hacia arriba. Las cifras decimales de $n$ son $\lfloor \log_{10} n \rfloor + 1$.
+
+## Sumas
+
+!!!proposicion:#sumas Tres sumas
+   1. $1 + 2 + \cdots + n = \dfrac{n(n+1)}{2}$.
+   2. Si $r \neq 1$, $1 + r + r^2 + \cdots + r^{k} = \dfrac{r^{k+1} - 1}{r - 1}$.
+   3. $H_n = 1 + \dfrac12 + \dfrac13 + \cdots + \dfrac1n$ está entre $\ln n$ y $1 + \ln n$.
+
+!!!demo: Demostración
+   **1.** Se escribe la suma dos veces, una al derecho y otra al revés. Hay $n$ columnas, y cada una suma $n + 1$.
+
+   **2.** Si $s$ es la suma, $r s - s = r^{k+1} - 1$, porque lo demás se cancela.
+
+   **3.** Son rectángulos de anchura $1$ y altura $\frac{1}{k}$, comparados con el área bajo la curva $\frac{1}{x}$.
+
+La primera cuenta las **parejas**: hay $\frac{n(n-1)}{2}$ entre $n$ cosas ([El doble de datos](../El_Doble_de_Datos/index.html)). La tercera está en [Un pivote al azar](../Un_Pivote_al_Azar/index.html).
+
+La segunda dice algo que se usa sin parar. En una suma en la que cada término es el doble del anterior, **el último pesa más que todos los demás juntos**: $1 + 2 + 4 + \cdots + 2^k = 2^{k+1} - 1$. Por eso doblar una tabla sale barato ([Encontrar sin buscar](../Encontrar_sin_Buscar/index.html)).
+
+## Contar posibilidades
+
+- Los **subconjuntos** de $n$ cosas son $2^n$: cada una está o no está.
+- Los **órdenes** de $n$ cosas son $n! = n (n-1) \cdots 2 \cdot 1$.
+- Las maneras de **elegir** $k$ entre $n$ son $\binom{n}{k} = \dfrac{n!}{k!\,(n-k)!}$.
+
+!!!proposicion:#factorial El tamaño de un factorial
+   $\left(\dfrac{n}{2}\right)^{n/2} \leq n! \leq n^n$, y por tanto $\log_2 n! = \Theta(n \log n)$.
+
+!!!demo: Demostración
+   Los $n$ factores son como mucho $n$. Y al menos la mitad de ellos son $\frac{n}{2}$ o más. Tomando logaritmos, $\log_2 n!$ queda entre $\frac{n}{2} \log_2 \frac{n}{2}$ y $n \log_2 n$.
+
+Es el límite de [Ordenar una baraja](../Ordenar_una_Baraja/index.html).
+
+!!!code: Pruébalo: cuatro maneras de crecer
+   ~~~~ Julia live
+   using Printf
+   println("   n     n²        n³          2^n           n!")
+   for n in (5, 10, 20, 40)
+       @printf("%4d %6d %9d %12.3g %12.3g\n", n, n^2, n^3,
+               2.0^n, factorial(big(n)))
+   end
+   ~~~~
+
+## Demostrar que algo pasa siempre
+
+### Inducción
+
+Para demostrar algo para todos los $n$, basta con dos cosas: que vale para el primero, y que **si vale para los anteriores, vale para el siguiente**. Es la forma natural de razonar sobre métodos que se llaman a sí mismos: si ordena bien las dos mitades, y mezcla bien, ordena bien.
+
+### Invariantes
+
+Es la inducción aplicada a un bucle. Un **invariante** es algo que es verdad antes de empezar, y que cada vuelta conserva. Al terminar sigue siendo verdad y, junto con el motivo por el que el bucle se ha parado, dice que el resultado es correcto. En [Adivinar un número](../Adivinar_un_Numero/index.html): «si está, está entre estos dos».
+
+### Reducción al absurdo
+
+Se supone lo contrario y se llega a algo imposible. Muchos límites inferiores van así: «supongamos que alguien lo hace con menos…».
+
+### Intercambio
+
+Es la manera de demostrar que una regla voraz acierta: se toma una solución perfecta cualquiera, y se la va cambiando, sin empeorarla, hasta que es la nuestra ([Coger lo mejor ahora](../Coger_lo_Mejor_Ahora/index.html)).
+
+## Redes
+
+Una red, o **grafo**, tiene **lugares** (vértices) y **tramos** (aristas) que los unen de dos en dos. Suelen llamarse $n$ y $m$ a sus cantidades.
+
+- Un **camino** es una serie de tramos seguidos. Si vuelve al principio sin repetir, es un **ciclo**.
+- La red es **conexa** si hay camino entre cada dos lugares.
+- Un **árbol** es una red conexa sin ciclos.
+- Si los tramos tienen sentido único, la red es **dirigida**. Si tienen un número (una distancia, un precio), es **ponderada**.
+
+!!!teorema:#arboles Los tramos de un árbol
+   Un árbol con $n$ lugares tiene exactamente $n - 1$ tramos.
+
+!!!demo: Demostración
+   Quitamos todos los tramos y los volvemos a poner de uno en uno. Al principio hay $n$ trozos sueltos. Cada tramo une dos trozos distintos: si uniera dos lugares del mismo trozo, cerraría un ciclo. Para acabar con un solo trozo hacen falta $n - 1$.
+
+Una red entre $n$ lugares tiene como mucho $\frac{n(n-1)}{2}$ tramos. Las de verdad suelen tener muchísimos menos, y por eso importa distinguir $O(m)$ de $O(n^2)$ ([El camino más corto](../El_Camino_mas_Corto/index.html)).
+
+## Restos
+
+$a \bmod m$ es el resto de dividir $a$ entre $m$. Se puede sumar y multiplicar **quedándose siempre con los restos**, y el resultado final es el mismo. Así se calculan potencias enormes con números pequeños.
+
+!!!proposicion:#restos Con un primo se puede dividir
+   Si $p$ es primo y $a$ no es múltiplo de $p$, los restos de $a, 2a, 3a, \dots, (p-1)a$ son todos distintos, y ninguno es $0$. Por eso, para cada $b$ hay exactamente un $x$ entre $0$ y $p - 1$ tal que $a\,x$ y $b$ dejan el mismo resto entre $p$. (Se escribe $a x \equiv b \pmod p$.)
+
+!!!demo: Demostración
+   Si $i a$ y $j a$ dejaran el mismo resto, $p$ dividiría a $(i - j)\,a$. Como es primo, dividiría a uno de los dos. A $a$ no, y $i - j$ es más pequeño que $p$. Así que $i = j$. Con $j = 0$, el mismo razonamiento dice que ninguno es $0$.
+
+De ahí sale el **teorema de Fermat**. Los restos de $a, 2a, \dots, (p-1)a$ son los números $1, 2, \dots, p-1$ en otro orden. Multiplicándolos todos, $a^{p-1} (p-1)!$ y $(p-1)!$ dejan el mismo resto, y se puede simplificar: $a^{p-1}$ deja resto $1$. Se usa en [Dudar un poco](../Dudar_un_Poco/index.html), y la proposición, en [Encontrar sin buscar](../Encontrar_sin_Buscar/index.html).
+
+## Un poco de probabilidad
+
+- La **esperanza** $E[X]$ es la media de lo que sale, pesada con sus probabilidades.
+- La esperanza de una suma es la suma de las esperanzas, **siempre**, aunque las cantidades dependan unas de otras. Es la herramienta de [Un pivote al azar](../Un_Pivote_al_Azar/index.html).
+- La esperanza de «$1$ si ocurre, $0$ si no» es la probabilidad de que ocurra. Con esto se cuentan cosas: se suma una de esas por cada pareja, o por cada clave.
+- Si algo ocurre con probabilidad $p$ en cada intento, y los intentos son independientes, hacen falta de media $\frac{1}{p}$ intentos.
+- La probabilidad de que ocurra **alguna** de varias cosas no pasa de la suma de sus probabilidades.
+- Las probabilidades de sucesos **independientes** se multiplican. Por eso repetir hace tan pequeño el error en [Dudar un poco](../Dudar_un_Poco/index.html).
+
+## Tamaños
+
+| Se escribe | Se lee | Quiere decir |
+|---|---|---|
+| $f = O(g)$ | crece como mucho como $g$ | $f(n) \leq c\,g(n)$ desde algún $n$ |
+| $f = \Omega(g)$ | crece al menos como $g$ | $f(n) \geq c\,g(n)$ desde algún $n$ |
+| $f = \Theta(g)$ | crecen igual | las dos cosas |
+
+Están explicadas en [El doble de datos](../El_Doble_de_Datos/index.html). Y dos hechos que se usan a menudo: cualquier potencia de $\log n$ crece menos que cualquier potencia de $n$, y cualquier potencia de $n$ crece menos que $c^n$, si $c > 1$.

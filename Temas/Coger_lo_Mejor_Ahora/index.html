@@ -1,0 +1,310 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Coger lo mejor ahora
+
+En [No calcular dos veces](../No_Calcular_Dos_Veces/index.html) lo tuvimos todo en cuenta antes de decidir. Muchas veces la gente no trabaja así: toma lo que parece mejor en ese momento y no vuelve a mirar atrás. Es rapidísimo, y casi siempre está **mal**. Este capítulo trata de cuándo está bien, y de cómo saberlo.
+
+## El problema
+
+!!!note: Una sala y muchas charlas
+   En unas jornadas hay una sola sala, y han pedido usarla para una docena de charlas. Cada una tiene su hora de empezar y su hora de acabar, y no se pueden mover. Dos que se solapan no pueden darse las dos. **¿Cómo elegir para que se den las más posibles?**
+
+Con doce charlas hay $2^{12} = 4096$ elecciones, y se podrían mirar todas. Con cincuenta, más de mil billones. Nadie que organice unas jornadas hace eso. Usa alguna **regla**.
+
+## La idea
+
+Se nos ocurren varias. Dar primero la que antes empieza, para no perder tiempo. O la más corta, que estorba menos. Prueba a mano, y después con las reglas. Pulsa en una charla para elegirla.
+
+:::pieza charlas
+
+Mira los tres días. La que antes empieza a veces es larguísima y lo bloquea todo. La más corta puede caer justo encima del final de una y del principio de otra: se da una y se pierden dos. Queda la tercera regla: **la que antes acaba**.
+
+!!!observacion: La idea
+   Lo que importa de una charla es **cuánto tiempo deja libre después**. La que antes acaba es la que más deja. Cualquier otra elección para empezar deja menos, o lo mismo.
+
+Suena convincente. Pero las otras dos también sonaban convincentes.
+
+## Experimentar
+
+Vamos a enfrentar las reglas entre sí en muchos días al azar. Para saber cuál es la mejor elección posible usamos una tabla, como en el capítulo anterior: es más lenta, pero no se equivoca.
+
+!!!code: Pruébalo: tres reglas, mil días
+   En cada día, $20$ charlas de entre media hora y tres horas. ¿En qué porcentaje de los días consigue cada regla el máximo?
+
+   ~~~~ Julia live
+   include("Avaricia.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(1)
+   function un_dia(n)
+       return map(1:n) do _
+           c = rand(9:0.25:18)
+           (c, c + rand(0.5:0.25:3))
+       end
+   end
+   dias = [un_dia(20) for _ in 1:1000]
+   optimo = [el_mejor_valor(d, ones(Int, 20)) for d in dias]
+   reglas = ["antes empieza" => empieza, "más corta" => dura,
+             "antes acaba" => acaba]
+   for (nombre, regla) in reglas
+       dadas = [length(por_regla(d, regla)) for d in dias]
+       @printf("%-14s  acierta el %5.1f %%   de media, %.2f charlas\n",
+               nombre, 100 * mean(dadas .== optimo), mean(dadas))
+   end
+   println("la mejor posible, de media: ", mean(optimo))
+   ~~~~
+
+Mil de mil. Las otras dos fallan a menudo, aunque la más corta se queda cerca. Mil aciertos dan mucha confianza, pero no son una razón. ¿Y si el día mil uno falla?
+
+## La teoría
+
+!!!def:#voraz Algoritmo voraz
+   Un algoritmo es **voraz** si construye la solución paso a paso, en cada paso toma lo que una regla dice que es mejor en ese momento, y nunca deshace lo que ha elegido.
+
+!!!alg:#charlas Elegir las charlas
+   1. Se ordenan por la hora a la que **acaban**.
+   2. Se recorren en ese orden, y se toma cada una que no se solape con las ya elegidas.
+
+### El argumento del intercambio
+
+!!!teorema:#acaba La que antes acaba
+   Este algoritmo elige siempre el mayor número posible de charlas que no se solapan.
+
+!!!demo: Demostración
+   Sean $a_1, a_2, \ldots, a_k$ las que elige el algoritmo, por orden, y $b_1, b_2, \ldots, b_m$ una elección **lo mejor posible**, también por orden. Vamos a convertir la segunda en la primera sin que pierda nada.
+
+   La charla $a_1$ es la que antes acaba de todas, así que acaba no más tarde que $b_1$. Si cambiamos $b_1$ por $a_1$, no se solapa con $b_2$ ni con las siguientes. Sigue habiendo $m$ charlas.
+
+   Ahora las dos empiezan igual. Entre las que caben después de $a_1$, el algoritmo toma la que antes acaba. Por el mismo motivo podemos cambiar $b_2$ por $a_2$. Y así, una tras otra.
+
+   Al final, la elección mejor posible empieza por $a_1, \ldots, a_k$. ¿Puede tener alguna más? No: si cupiera otra después de $a_k$, el algoritmo la habría tomado. Por tanto $m = k$.
+
+Se llama **argumento del intercambio**, y sirve para casi todos los algoritmos voraces. No dice que lo nuestro sea lo único bueno. Dice que cualquier solución buena se puede ir cambiando por la nuestra **sin empeorar**.
+
+!!!proposicion:#coste-voraz Lo que cuesta
+   Con $n$ charlas, el algoritmo cuesta $O(n \log n)$.
+
+!!!demo: Demostración
+   Ordenarlas cuesta $O(n \log n)$. Al recorrerlas por orden de final, basta con comparar cada una con **la última elegida**: si no se solapa con ella, no se solapa con ninguna. Es una comparación por charla.
+
+### El cambio
+
+En el capítulo anterior quedó una pregunta. Para dar el cambio, casi todo el mundo da primero la moneda más grande que quepa. Es un algoritmo voraz. ¿Da siempre el menor número de monedas?
+
+!!!teorema:#monedas Si cada moneda divide a la siguiente
+   Si cada moneda vale un múltiplo de la anterior y la menor vale $1$, dar siempre la más grande que quepa usa el menor número posible de monedas.
+
+!!!demo: Demostración
+   Tomamos una manera con las menos monedas posibles. Si una moneda vale $r$ veces la anterior, de la anterior no puede haber $r$ o más: se cambiarían $r$ de ellas por una de la grande, y habría menos.
+
+   Entonces, entre todas las monedas menores que una dada, de valor $M$, suman **menos que $M$**. Se ve de menor a mayor: si las menores que la moneda $m$ suman menos que $m$, y de $m$ hay como mucho $\frac{M}{m} - 1$, el total es menor que $m + \left(\frac{M}{m} - 1\right) m = M$. Así que, si $M$ es la **mayor** moneda que cabe, la mejor manera tiene que llevarla: las mayores no caben, y con las menores no se llega. Es lo que hace el algoritmo.
+
+Con $1$, $5$, $10$ y $50$ el teorema vale. Con el euro **no**: hay monedas de $2$ y de $5$. ¿Funciona entonces por casualidad? Se puede comprobar. Se sabe que si la regla falla con alguna cantidad, falla ya con una menor que la suma de las dos monedas más grandes [@kozen1994]. Basta con mirar unas pocas.
+
+## Verificar
+
+### Lo que el teorema predice
+
+!!!code: Pruébalo: qué monedas permiten no pensar
+   Comparamos la regla con la mejor manera posible, calculada con la tabla del capítulo anterior, hasta la suma de las dos monedas más grandes.
+
+   ~~~~ Julia live
+   include("Edicion.jl")
+   function primer_fallo(monedas)
+       tope = sum(sort(monedas)[end-1:end])
+       menos = menos_monedas(tope, monedas)
+       return findfirst(c -> length(cambio_avaro(c, monedas)) > menos[c+1],
+                        1:tope)
+   end
+   sistemas = ["euro (céntimos)" => [1, 2, 5, 10, 20, 50],
+               "dólar" => [1, 5, 10, 25],
+               "Inglaterra, antes de 1971" => [1, 3, 6, 12, 24, 30],
+               "el país imaginario" => [1, 15, 25]]
+   for (nombre, monedas) in sistemas
+       f = primer_fallo(monedas)
+       println(rpad(nombre, 27), f === nothing ? "nunca falla" :
+               "falla con $f: $(cambio_avaro(f, monedas))")
+   end
+   ~~~~
+
+Las monedas de hoy están pensadas para que se pueda dar el cambio sin pensar. Las inglesas de antes de 1971, no del todo: para $48$ peniques, la regla daba una moneda de $30$, una de $12$ y una de $6$, y bastaban dos de $24$.
+
+### Romper una hipótesis: las charlas valen distinto
+
+El teorema cuenta charlas. Supongamos que interesa el **público**: cada una espera a un número distinto de personas, y se quiere el mayor total.
+
+!!!code: Pruébalo: cuando cada una vale lo suyo
+   Los mismos mil días, con un público de $10$ a $200$ personas por charla. Qué parte del máximo consigue cada regla.
+
+   ~~~~ Julia live
+   Random.seed!(2)
+   function publico(d, valor, regla)
+       elegidas = Tuple{Float64, Float64}[]
+       total = 0
+       for i in sortperm(eachindex(d); by = i -> regla(d[i], valor[i]))
+           if !any(e -> se_solapan(d[i], e), elegidas)
+               push!(elegidas, d[i]); total += valor[i]
+           end
+       end
+       return total
+   end
+   valores = [rand(10:200, 20) for _ in dias]
+   maximo = el_mejor_valor.(dias, valores)
+   for (nombre, regla) in ("la que antes acaba" => (c, v) -> acaba(c),
+                           "la de más público" => (c, v) -> -v,
+                           "más público por hora" => (c, v) -> -v / dura(c))
+       p = publico.(dias, valores, Ref(regla)) ./ maximo
+       @printf("%-22s de media, el %4.1f %%;  peor día, el %4.1f %%\n",
+               nombre, 100 * mean(p), 100 * minimum(p))
+   end
+   ~~~~
+
+Ninguna acierta siempre. El intercambio se rompe: al cambiar $b_1$ por $a_1$ se conserva el **número** de charlas, pero se puede perder público. Aquí no se conoce ninguna regla de este tipo que valga, y hay que volver a la tabla. La función `el_mejor_valor` es justo eso: programación dinámica, con la pregunta «¿cuál es el mayor público con las $k$ primeras en acabar?».
+
+### Romper otra: dos salas
+
+¿Y si hay **dos** salas? Una idea es llenar la primera lo mejor posible, y con lo que sobre, la segunda. No siempre funciona. Lo mejor para la primera sala puede llevarse charlas que habrían encajado mejor repartidas. En los ejercicios hay una regla que sí funciona.
+
+## Resultados
+
+| Problema | Regla | ¿Acierta siempre? |
+|---|---|:---:|
+| Una sala, el mayor número | la que antes acaba | sí |
+| | la más corta | no |
+| | la que antes empieza | no |
+| Una sala, el mayor público | la de más público | no |
+| | con una tabla | sí |
+| Dar el cambio | la moneda más grande | depende de las monedas |
+| Unir pueblos por poco dinero | el tramo más barato | sí, [lo veremos](../Unir_Todos_los_Pueblos/index.html) |
+
+## De vuelta a la sala
+
+La respuesta cabe en una frase que se puede dar por teléfono: **ordénalas por la hora a la que acaban y coge todas las que quepan**. Con doce charlas o con diez mil. Y con la tranquilidad de que nadie podrá presentarse con un programa mejor.
+
+Lo difícil no era la regla. Era saber que esa, y no las otras dos, igual de sensatas, es la buena.
+
+## Más allá de la sala
+
+### Cuántas salas hacen falta
+
+Otra pregunta: si se quieren dar **todas**, ¿cuántas salas hay que alquilar? Al menos tantas como charlas haya a la vez en el momento más cargado. Y con esas basta.
+
+!!!proposicion:#salas Las salas justas
+   El menor número de salas para dar todas las charlas es el mayor número de charlas que coinciden en un mismo momento.
+
+!!!demo: Demostración
+   Con menos no se puede: las que coinciden necesitan salas distintas. Para ver que basta, se recorren las charlas por orden de **comienzo**, y cada una va a cualquier sala que esté libre. Si al llegar a una hubiera que abrir la sala número $k$, las otras $k - 1$ estarían ocupadas a esa hora. Serían $k$ charlas a la vez.
+
+Fíjate en que aquí la regla buena mira el **comienzo**. No hay una regla para todo. Cada problema necesita la suya, y su demostración.
+
+### Escribir con menos letras
+
+En 1951, un estudiante llamado David Huffman tenía que elegir entre hacer el examen final o un trabajo: encontrar la manera más corta de codificar un texto con ceros y unos. La encontró. Es un algoritmo voraz de una línea: junta una y otra vez los **dos símbolos menos frecuentes**. Está dentro de los archivos ZIP y de las fotos JPEG. En la práctica del capítulo se programa.
+
+## Qué ganamos
+
+!!!note: Lo que dio el experimento
+   Descartó dos reglas razonables en un segundo. Es para lo que mejor sirve un experimento con algoritmos voraces: **un** ejemplo en contra basta para tirar una regla.
+
+!!!note: Lo que dio la teoría
+   - **Una certeza**, para la tercera regla, que mil aciertos no daban.
+   - **Un método.** Tomar una solución perfecta y cambiarla poco a poco por la nuestra.
+   - **Una frontera.** En cuanto las charlas valen distinto, el intercambio deja de funcionar, y se ve en qué paso.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **una regla sensata no es una regla correcta; pide que te enseñen el intercambio**.
+
+## Ejercicios
+
+!!!ejercicio:#ej-salas Cuántas salas
+   Escribe una función que calcule el menor número de salas para dar todas las charlas. Si una acaba justo cuando empieza otra, pueden compartir sala.
+
+   ~~~~ Julia live ejercicio
+   function salas(charlas)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   salas([(9, 11), (10, 12), (11, 13)]) == 2
+   salas([(9, 10), (10, 11), (11, 12)]) == 1
+   salas([(9, 12), (9, 12), (9, 12), (12, 13)]) == 3
+   salas([(k, k + 1.5) for k in 1:1000]) == 2
+   ~~~~
+
+   ~~~~ Julia solucion
+   function salas(charlas)
+       # al empezar se suma una y al acabar se resta (primero, los finales)
+       momentos = sort([[(c[1], 1) for c in charlas];
+                        [(c[2], -1) for c in charlas]])
+       ahora = maximo = 0
+       for (_, cambio) in momentos
+           ahora += cambio
+           maximo = max(maximo, ahora)
+       end
+       return maximo
+   end
+   ~~~~
+
+!!!ejercicio:#ej-esperar La cola
+   Varias personas esperan en una ventanilla, y de cada una se sabe cuánto tardará. ¿En qué orden hay que atenderlas para que la suma de lo que espera cada una (hasta que empiezan a atenderla) sea la menor posible? Escribe una función que devuelva esa suma.
+
+   ~~~~ Julia live ejercicio
+   function espera_total(tiempos)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   espera_total([5, 1, 3]) == 5
+   espera_total([2, 2, 2]) == 6
+   espera_total([10, 1]) == 1
+   espera_total(100:-1:1) == 166650
+   ~~~~
+
+   ~~~~ Julia solucion
+   function espera_total(tiempos)
+       t = sort(collect(tiempos))          # primero, quien menos tarda
+       return sum(cumsum(t)[1:end-1])
+   end
+   ~~~~
+
+!!!ejercicio:#ej-puntos Los clavos
+   Hay varios tablones en una pared, cada uno de una altura a otra. Un clavo a cierta altura sujeta todos los tablones que pasan por ella (también si la tocan con un extremo). ¿Cuál es el menor número de clavos que los sujeta a todos?
+
+   ~~~~ Julia live ejercicio
+   function clavos(tablones)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   clavos([(1, 4), (2, 5), (3, 6)]) == 1
+   clavos([(1, 2), (3, 4), (5, 6)]) == 3
+   clavos([(1, 10), (2, 3), (4, 5), (3, 4)]) == 2
+   clavos([(k, k + 2) for k in 1:9]) == 3
+   ~~~~
+
+   ~~~~ Julia solucion
+   function clavos(tablones)
+       ultimo, total = -Inf, 0
+       for (a, b) in sort(tablones; by = last)
+           if a > ultimo               # el último clavo no lo sujeta
+               ultimo = b
+               total += 1
+           end
+       end
+       return total
+   end
+   ~~~~
+
+!!!ejercicio:#ej-corta La más corta no está tan mal
+   Demuestra que la regla de la más corta consigue siempre **al menos la mitad** del máximo. (Pista: cada charla que elige, ¿con cuántas de las de la mejor elección se puede solapar?)
+
+!!!ejercicio:#ej-dos-salas Dos salas
+   Encuentra un ejemplo en el que llenar la primera sala con «la que antes acaba» y después la segunda del mismo modo no sea lo mejor. (Bastan cuatro charlas.) Prueba también esta regla: recorrer las charlas por orden de final, y poner cada una en la sala libre que **más tarde** se haya quedado libre.
+
+!!!ejercicio:#ej-mochila Un puñado de cada saco
+   En una mochila caben $W$ kilos, y hay sacos de especias de precios distintos. Si se puede coger una parte de un saco, ¿qué regla es la mejor? Demuéstralo. Busca un ejemplo en que esa regla falle si los sacos se tienen que coger enteros.
+
+## Referencias
+
+<div class="referencias" data-lecturas="kleinberg2005,erickson2019"></div>

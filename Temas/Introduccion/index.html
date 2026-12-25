@@ -1,0 +1,181 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Introducción
+
+Sobre la mesa hay catorce cartas, cada una con un número, ordenadas de menor a mayor. ¿Hay **dos que sumen cien**? Antes de tocar nada, piensa cómo las buscarías.
+
+:::pieza parejas
+
+Prueba con «Todas con todas». Después, con las mismas cartas, «Por los extremos».
+
+## Un libro entero, en pequeño
+
+La primera manera es la que se le ocurre a cualquiera: probar todas las parejas. Es correcta. Si hay una pareja, la encuentra, y si no la hay, lo sabe.
+
+La segunda suma la carta más pequeña y la más grande. Si **falta**, retira la pequeña. Si **sobra**, retira la grande. Y sigue con las que quedan. Hace muchas menos sumas. ¿Cuántas menos? Contemos.
+
+!!!code: Pruébalo: cuántas sumas
+   Cartas con números pares, y una meta impar: no hay ninguna pareja, y hay que asegurarse.
+
+   ~~~~ Julia live
+   include("Contar.jl")
+   using Random, Printf
+
+   function todas_con_todas(cartas, meta, suma)
+       n = length(cartas)
+       for i in 1:n-1, j in i+1:n
+           suma(cartas[i], cartas[j]) == meta && return (i, j)
+       end
+       return nothing
+   end
+
+   function por_los_extremos(cartas, meta, suma)
+       i, j = 1, length(cartas)
+       while i < j
+           s = suma(cartas[i], cartas[j])
+           s == meta && return (i, j)
+           s < meta ? (i += 1) : (j -= 1)
+       end
+       return nothing
+   end
+
+   Random.seed!(1)
+   println("cartas   todas con todas   por los extremos")
+   for n in (14, 100, 1000, 10_000)
+       cartas = sort(2 .* randperm(5n)[1:n])
+       @printf("%6d %17d %18d\n", n,
+               veces(suma -> todas_con_todas(cartas, 10n + 1, suma), +),
+               veces(suma -> por_los_extremos(cartas, 10n + 1, suma), +))
+   end
+   ~~~~
+
+Con diez veces más cartas, una hace **cien** veces más sumas y la otra solo diez. Con un millón de cartas, la primera necesitaría medio billón de sumas, y la segunda, un millón. Un ordenador nuevo no arregla esa diferencia.
+
+Ya sabemos **qué** pasa. Pero mira otra vez el segundo método: retira cartas sin haberlas probado con todas las demás. ¿Cómo sabemos que no se deja ninguna pareja? Probar con muchas barajas no basta. Podría fallar en la siguiente. Hace falta una **razón**:
+
+!!!demo: No se deja ninguna
+   Si la menor y la mayor suman menos de cien, la menor suma menos de cien con **cualquiera**, porque la mayor es lo mejor que le podía tocar. No forma parte de ninguna pareja, y se puede retirar. Si suman más de cien, le pasa lo mismo a la mayor. Nunca se retira una carta que sirva.
+
+De regalo, la razón dice también el coste. Cada suma retira una carta, así que con $n$ cartas se hacen como mucho $n - 1$ sumas.
+
+Quedan preguntas. Las cartas ya estaban ordenadas: ¿cuánto cuesta ordenarlas? ¿Se puede hacer con menos de $n - 1$ sumas? ¿Y si las cartas llevaran números de muchas cifras, y hubiera que encontrar no dos, sino **unas cuantas** que sumen una cantidad dada? La última parece casi igual que la primera, y está en otro mundo: nadie conoce un método que sea rápido siempre.
+
+Acabas de recorrer el libro en pequeño: **un problema, una idea, un experimento y una razón**.
+
+## Qué te vas a encontrar
+
+Este es un libro de algoritmos y de complejidad, con sus definiciones, sus teoremas y sus demostraciones. Un **algoritmo** es un método que se puede seguir sin pensar. La **complejidad** estudia cuánto cuesta un problema: no con el método que conocemos, sino con el mejor posible.
+
+Muchos cursos separan las dos cosas: primero un catálogo de métodos, y años después la teoría de lo difícil. Aquí van juntas, porque se explican la una a la otra. En casi todos los capítulos hay un método **y** una razón por la que no se puede hacer mucho mejor, o la confesión de que nadie lo sabe.
+
+Cada capítulo parte de un problema que se entiende sin saber nada. Se experimenta con él, y la teoría llega cuando ya **hace falta**.
+
+### Por qué experimentar
+
+- **Contar es fácil.** El coste de un algoritmo se puede medir, y una tabla de cinco líneas enseña más que una fórmula que no se ha visto venir.
+- **Obliga a precisar.** Un método que parecía claro deja de serlo al programarlo.
+- **Encuentra los casos malos.** Los que nadie había pensado, y que estropean una idea estupenda.
+
+### Por qué demostrar
+
+- **Un experimento no dice «siempre».** Que un programa acierte un millón de veces no quiere decir que acierte. Encontrarás algunos que fallan muy de vez en cuando.
+- **Un experimento no puede decir «nadie».** Que no encontremos un método mejor no prueba que no lo haya. Para eso hace falta un teorema, y hay varios preciosos.
+- **Dice de qué depende.** Cada hipótesis es una advertencia. En este libro se rompen a propósito, para ver qué ocurre.
+
+Ninguna de las dos cosas sobra.
+
+## La ruta de cada capítulo
+
+Todos los capítulos siguen el mismo camino.
+
+| Parada | Qué hay |
+|---|---|
+| **El problema** | Un encargo concreto, sin vocabulario técnico. Vale la pena intentarlo antes de seguir. |
+| **La idea** | Una figura para jugar, que funciona sin instalar nada, y la idea central en unas líneas. |
+| **Experimentar** | Programas cortos que cuentan. Terminan con una pregunta que ellos no pueden contestar. |
+| **La teoría** | El algoritmo, por qué es correcto y cuánto cuesta. A veces, por qué no puede haber otro mejor. |
+| **Verificar** | La teoría contra el experimento. Después se **rompe una hipótesis**, y se mira qué deja de valer. |
+| **Resultados** | Una tabla. Es lo que hay que consultar al volver. |
+| **De vuelta** | La respuesta al encargo. |
+| **Más allá** | Otros problemas que eran el mismo, y lo que no se sabe. |
+| **Qué ganamos** | Qué dio el experimento, qué dio la teoría, y la única idea que hay que recordar. |
+
+Después vienen seis ejercicios, tres de los cuales se corrigen solos, y las referencias.
+
+## Qué hay en cada parte, y por qué está
+
+Los dieciséis capítulos cuentan una sola historia: cómo hacer menos trabajo, y hasta dónde se puede.
+
+### Contar el trabajo
+
+*Adivinar un número, el doble de datos, ordenar una baraja.*
+
+Antes de ahorrar hay que saber **medir**. ¿Qué se cuenta? ¿Qué quiere decir que un método es mejor que otro, si uno gana con pocos datos y el otro con muchos? Aquí nacen la notación $O$ y el primer límite inferior: la demostración de que **nadie** puede adivinar un número con menos preguntas. Está al principio porque es el tipo de resultado que da sentido a todo lo demás.
+
+### Partir y repartir
+
+*Multiplicar con menos, un pivote al azar, encontrar sin buscar.*
+
+La idea más productiva de todas: partir un problema en trozos, resolverlos y juntar. Sirve hasta para mejorar algo que parecía intocable, la multiplicación de la escuela. Después entra el **azar**, que no está en los datos, sino en el método, y que protege de los casos malos mejor que cualquier regla fija.
+
+### Decidir por partes
+
+*No calcular dos veces, coger lo mejor ahora.*
+
+Muchos problemas piden una serie de decisiones. Hay dos maneras opuestas de tomarlas. Una las explora todas, y **recuerda** lo ya resuelto. La otra elige lo que mejor pinta y no mira atrás. La segunda es más rápida y se equivoca a menudo. Por eso ese capítulo trata, sobre todo, de cómo **demostrar** que esta vez no se equivoca.
+
+### Redes
+
+*El camino más corto, unir todos los pueblos, el cuello de botella.*
+
+Carreteras, cables, tuberías, amistades: medio mundo es una red. Las tres preguntas clásicas sobre ellas se resuelven bien, y cada una con una de las ideas anteriores. La última trae algo nuevo: una pareja de problemas opuestos con la **misma** respuesta, de modo que cada uno demuestra que el otro está bien.
+
+### Cuando cuesta demasiado
+
+*Fácil de comprobar, el mismo problema disfrazado, casi lo mejor, buscar sin mirarlo todo, dudar un poco.*
+
+Hay problemas en los que nada de lo anterior funciona. Son miles, y resultan ser **el mismo**. Primero se explica qué tienen en común, y de paso, la pregunta abierta más famosa de la informática. Luego vienen tres capítulos muy prácticos, porque los problemas difíciles también hay que resolverlos. En cada uno se cede en una cosa: en la calidad, en el tiempo o en la certeza.
+
+### Los apéndices
+
+Son de consulta: [las matemáticas que se usan](../Matematicas_que_se_Usan/index.html), con el lugar donde hacen falta; [contar y medir en Julia](../Contar_y_Medir_en_Julia/index.html), para cambiar los experimentos; y [más allá de P y NP](../Mas_Alla_de_NP/index.html), para quien quiera seguir subiendo.
+
+## Qué no hay, y por qué
+
+- **Un catálogo.** Hay cientos de algoritmos buenos que no están. Hemos elegido los que enseñan una idea que sirve para otros.
+- **Trucos de programación.** Los programas están escritos para que se entiendan, no para batir récords. Cuando un detalle cambia mucho el coste, se dice.
+- **Máquinas de Turing.** Hacen falta para los cimientos. Aquí un «paso» es una operación sencilla de un ordenador corriente, y donde eso no basta, se avisa.
+- **Resultados sin demostrar** presentados como si lo estuvieran. Si algo solo se enuncia, el texto lo dice, y dónde encontrar el resto.
+
+## Qué hace falta saber
+
+Poco. Manejar fórmulas sencillas, saber qué es un logaritmo (y si no, está en [el apéndice](../Matematicas_que_se_Usan/index.html)) y tener paciencia con algún razonamiento por inducción. Para tres capítulos, un poco de probabilidad: saber qué es una probabilidad y qué es una media.
+
+Programar ayuda, y no es imprescindible. Los bloques de código se pueden leer como quien lee una receta, y ejecutar sin cambiarlos.
+
+## Cómo leerlo
+
+**La primera vez, en orden.** Cada capítulo usa los anteriores y casi nunca los siguientes. Cuando anuncia algo que vendrá, no hace falta para seguir.
+
+**Intenta el encargo.** Dedica cinco minutos a pensar tu propio método antes de leer el del libro. Aunque sea malo. Sobre todo si es malo: se entiende mucho mejor lo que mejora.
+
+**Toca el código.** Los bloques enseñan un resultado guardado. Con [el servidor del libro](../../Julia/empieza.html) en tu ordenador se pueden cambiar y volver a ejecutar.
+
+**No te saltes «Romper una hipótesis».** Es donde se entiende para qué sirve cada condición.
+
+Hay también caminos más cortos:
+
+| Si buscas… | Lee |
+|---|---|
+| Lo esencial | [Adivinar](../Adivinar_un_Numero/index.html), [el doble de datos](../El_Doble_de_Datos/index.html), [ordenar](../Ordenar_una_Baraja/index.html), [no calcular dos veces](../No_Calcular_Dos_Veces/index.html), [fácil de comprobar](../Facil_de_Comprobar/index.html) y [el mismo problema](../El_Mismo_Problema_Disfrazado/index.html) |
+| Entender qué es P y NP | [El doble de datos](../El_Doble_de_Datos/index.html), [fácil de comprobar](../Facil_de_Comprobar/index.html), [el mismo problema](../El_Mismo_Problema_Disfrazado/index.html) y [el último apéndice](../Mas_Alla_de_NP/index.html) |
+| Resolver algo difícil mañana | [Casi lo mejor](../Casi_lo_Mejor/index.html), [buscar sin mirarlo todo](../Buscar_sin_Mirarlo_Todo/index.html) y [dudar un poco](../Dudar_un_Poco/index.html) |
+| Azar que ayuda | [Un pivote al azar](../Un_Pivote_al_Azar/index.html), [encontrar sin buscar](../Encontrar_sin_Buscar/index.html) y [dudar un poco](../Dudar_un_Poco/index.html) |
+| Redes | [El camino más corto](../El_Camino_mas_Corto/index.html), [unir los pueblos](../Unir_Todos_los_Pueblos/index.html) y [el cuello de botella](../El_Cuello_de_Botella/index.html) |
+
+Si en uno de esos caminos algo no te suena, el [mapa de conceptos](../../Mapa/index.html) dice dónde se explica y qué hay que saber antes.
+
+## Una última cosa
+
+Los algoritmos de este libro ya están programados, y muy bien, en cualquier lenguaje. Casi nunca tendrás que escribirlos. Lo que nos gustaría que quedara es una costumbre: ante cualquier tarea, preguntarse **qué pasará cuando haya diez veces más**, qué trabajo se está repitiendo, y si alguien ha demostrado que no se puede hacer mejor.
+
+Empecemos por el principio, [adivinando un número](../Adivinar_un_Numero/index.html).

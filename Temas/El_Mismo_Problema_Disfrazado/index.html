@@ -1,0 +1,364 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# El mismo problema, disfrazado
+
+En [Fácil de comprobar](../Facil_de_Comprobar/index.html) vimos varios problemas que nadie sabe resolver deprisa. Podría parecer que son varios fracasos distintos. En este capítulo descubrimos que son **uno solo**. Hay miles de problemas, de campos que no tienen nada que ver, y todos son el mismo con otra ropa. Quien resuelva uno los resuelve todos.
+
+## El problema
+
+!!!note: Tres encargos
+   - Una **fiesta**: invitar a cuantas más personas mejor, sin que coincidan dos que se llevan mal.
+   - Un **museo**: poner los menos vigilantes posibles en las salas, de modo que cada pasillo tenga uno en alguno de sus extremos.
+   - Una **red social**: encontrar el grupo más grande en el que todos se conocen entre sí.
+
+   **¿Cuál es el más difícil?**
+
+## La idea
+
+Los tres se dibujan igual: unos lugares y unas líneas. Elige lugares y cambia de historia con los botones.
+
+:::pieza disfraz
+
+Elige un grupo para la fiesta que no tenga roces. Ahora pasa al museo **sin tocar nada**: los que se han quedado sin invitación son unos vigilantes perfectos. Pasa a las amistades: los invitados son un grupo en el que todos se conocen.
+
+!!!observacion: La idea
+   No hemos resuelto ninguno de los tres. Hemos hecho algo distinto: demostrar que **da igual cuál se resuelva**. Un buen método para uno serviría para los otros dos con solo cambiar los nombres.
+
+## Experimentar
+
+!!!code: Pruébalo: tres problemas y una búsqueda
+   En redes al azar resolvemos cada problema por su cuenta, probándolo todo, y miramos los resultados.
+
+   ~~~~ Julia live
+   include("Reducciones.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(1)
+   grupos(n) = ([i for i in 1:n if (k >> (i - 1)) & 1 == 1]
+                for k in 0:2^n-1)
+   red_al_azar(n, p) = [(a, b) for a in 1:n for b in a+1:n if rand() < p]
+   n = 11
+   println("invitados   vigilantes   se conocen (red contraria)")
+   for p in (0.2, 0.3, 0.5, 0.7)
+       r = red_al_azar(n, p)
+       fiesta = maximum(length(g) for g in grupos(n) if sin_unir(r, g))
+       museo = minimum(length(g) for g in grupos(n) if vigila(r, g))
+       contraria = al_reves(n, r)
+       amigos = maximum(length(g) for g in grupos(n)
+                        if todos_con_todos(contraria, g))
+       @printf("%9d %12d %12d\n", fiesta, museo, amigos)
+   end
+   ~~~~
+
+La primera columna y la tercera son iguales. La primera y la segunda suman siempre $11$, el número de lugares.
+
+Vamos con un disfraz más atrevido. ¿Qué tiene que ver **pintar un mapa** con la lógica?
+
+!!!code: Pruébalo: un mapa hecho fórmula
+   Convertimos «¿se puede pintar con tres colores?» en una lista de condiciones con variables que solo pueden ser verdaderas o falsas. Resolvemos **la fórmula**, y leemos en ella los colores.
+
+   ~~~~ Julia live
+   lugares = ["Portugal", "España", "Francia", "Italia", "Suiza"]
+   vecinos = [(1, 2), (2, 3), (3, 4), (3, 5), (4, 5)]
+   formula = de_colores_a_formula(5, vecinos, 3)
+   println(length(formula), " condiciones. Las tres primeras: ",
+           formula[1:3], "\nla última: ", formula[end])
+   v = una_solucion(formula, 15)
+   for (i, lugar) in enumerate(lugares)
+       c = findfirst(v[3i-2:3i])
+       println(rpad(lugar, 9), ["rojo", "verde", "azul"][c])
+   end
+   println("¿y con dos colores? ",
+           una_solucion(de_colores_a_formula(5, vecinos, 2), 10))
+   ~~~~
+
+El programa que ha pintado el mapa no sabe nada de mapas ni de colores. Solo sabe cumplir condiciones.
+
+## La teoría
+
+### Tres trajes
+
+!!!teorema:#tres La fiesta, el museo y las amistades
+   En una red, sea $G$ un grupo de lugares. Es lo mismo decir que
+
+   - en $G$ no hay dos lugares unidos;
+   - fuera de $G$ hay, para cada unión, al menos uno de sus extremos;
+   - en la red **contraria**, donde se unen los que no lo estaban, los de $G$ están todos unidos entre sí.
+
+!!!demo: Demostración
+   Que no haya una unión con los dos extremos dentro de $G$ es lo mismo que decir que toda unión tiene alguno fuera. Y es lo mismo que decir que todas las parejas de $G$ son de las que se unen en la contraria.
+
+Las matemáticas los llaman *conjunto independiente*, *cobertura por vértices* y *clique*. Tres nombres, tres literaturas y un solo problema.
+
+### Reducir
+
+!!!def:#reduccion Reducción
+   El problema $A$ **se reduce** al problema $B$ si hay una traducción que convierte cada caso de $A$ en un caso de $B$ **con la misma respuesta**, y que se hace con coste polinómico. Se escribe $A \le B$.
+
+!!!proposicion:#hereda Lo que se hereda
+   Supongamos que $A \le B$.
+
+   - Si $B$ está en P, $A$ también.
+   - Si $A$ no está en P, $B$ tampoco.
+   - Si además $B \le C$, entonces $A \le C$.
+
+!!!demo: Demostración
+   Para resolver $A$ se traduce el caso a $B$ y se resuelve allí. La traducción no puede ser más larga que el tiempo que se tarda en escribirla, un polinomio, y un polinomio de un polinomio es un polinomio. La segunda es la primera dicha al revés. Para la tercera se hacen dos traducciones seguidas.
+
+El símbolo $\le$ se lee «no es más difícil que». Fíjate en la dirección, que confunde a todo el mundo alguna vez: para demostrar que un problema es **difícil**, hay que traducir a él **otro que ya se sabe que lo es**.
+
+### El primero de todos
+
+!!!def:#completo NP-completo
+   Un problema de NP es **NP-completo** si todos los de NP se reducen a él.
+
+Serían los más difíciles de NP. ¿Existe alguno? Parece mucho pedir: habría que traducir a él **todos** los problemas de NP, incluidos los que nadie ha pensado aún. En 1971 se encontró uno.
+
+El problema **SAT** pregunta si una fórmula se puede cumplir. La fórmula es una lista de condiciones que se tienen que cumplir **todas**. Cada condición es una lista de variables, algunas negadas, de las que tiene que cumplirse **alguna**. Si cada condición tiene tres como mucho, se llama 3-SAT.
+
+!!!teorema:#cook Cook y Levin
+   SAT es NP-completo. También 3-SAT.
+
+La demostración completa es larga [@cook1971], pero la idea se puede contar. Un problema de NP tiene un comprobador, que es un programa. La ejecución de un programa se puede escribir en una tabla: en cada fila, el contenido de la memoria en un instante. Cada casilla depende de unas pocas de la fila anterior, y esa dependencia son unas pocas condiciones. El certificado queda como variables sin fijar. La fórmula dice: «hay unos valores con los que esta tabla es una ejecución correcta que acaba aceptando». Preguntar si se puede cumplir es preguntar si hay certificado.
+
+En el fondo, las condiciones lógicas pueden describir cualquier programa. En eso consiste un ordenador.
+
+### El efecto dominó
+
+Con uno basta. A partir de ahí, solo hay que traducir.
+
+!!!teorema:#fiesta-dificil La fiesta es NP-completa
+   «¿Hay un grupo de $k$ lugares sin unir entre sí?» es un problema NP-completo.
+
+!!!demo: Demostración
+   Está en NP: el certificado es el grupo. Vamos a traducir 3-SAT a él.
+
+   Dada una fórmula con $k$ condiciones, ponemos un lugar por cada variable de cada condición. Unimos entre sí los de una **misma condición**, y unimos cada $x$ con cada $\text{no } x$. Preguntamos si hay $k$ lugares sin unir.
+
+   Si la fórmula se puede cumplir, elegimos en cada condición una variable que se cumpla. Son $k$ lugares. No hay dos de la misma condición, y no puede haber una $x$ y una $\text{no } x$, porque las dos no se cumplen a la vez. No hay ninguno unido.
+
+   Al revés, si hay $k$ lugares sin unir, hay exactamente uno en cada condición. Damos a sus variables el valor que piden, sin contradicción, porque no hay ninguna $x$ con ninguna $\text{no } x$. Las demás, el que se quiera. Todas las condiciones se cumplen.
+
+Y por el teorema de los tres trajes, el museo y las amistades también son NP-completos. En 1972, {@karp1972} publicó una lista de **veintiún** problemas, encadenados así. Había de redes, de repartos, de horarios. Entre ellos, el de nuestra herencia. El catálogo de {@garey1979} ya recogía cientos, y hoy se conocen miles.
+
+!!!observacion: Lo que significa
+   Si alguien encuentra un método eficiente para **uno** de ellos, lo hay para todos, y P es igual a NP. Que miles de personas, en campos que no se hablan entre sí, hayan fracasado cada una con el suyo resulta ser el mismo fracaso repetido miles de veces. Es la mejor razón que tenemos para creer que no lo hay.
+
+## Verificar
+
+### La traducción, puesta a prueba
+
+!!!code: Pruébalo: de la lógica a la fiesta y vuelta
+   Fórmulas al azar con $5$ variables. Resolvemos cada una por sí misma y a través de la red. Después, a partir del grupo de invitados, recuperamos los valores de las variables.
+
+   ~~~~ Julia live
+   Random.seed!(2)
+   al_azar(n, m) = [randperm(n)[1:3] .* rand([-1, 1], 3) for _ in 1:m]
+   function leer(formula, grupo, n)
+       letras = [l for c in formula for l in c]
+       valor = falses(n)
+       foreach(v -> valor[abs(letras[v])] = letras[v] > 0, grupo)
+       return valor
+   end
+   coinciden = correctas = posibles = 0
+   for _ in 1:100
+       f = al_azar(5, 20)
+       grupo = sin_roces(de_formula_a_red(f)..., length(f))
+       coinciden += (grupo === nothing) == (una_solucion(f, 5) === nothing)
+       if grupo !== nothing
+           posibles += 1
+           correctas += cumple(f, leer(f, grupo, 5))
+       end
+   end
+   println("misma respuesta en ", coinciden, " de 100")
+   println("de ", posibles, " grupos salen ", correctas,
+           " soluciones de la fórmula")
+   ~~~~
+
+### Romper una hipótesis: tres por condición
+
+¿Y si cada condición tiene solo **dos** variables? «$x$ o $y$» es lo mismo que «si no $x$, entonces $y$; y si no $y$, entonces $x$». Cada condición es un par de flechas. Si se supone que $x$ es verdadera, se siguen las flechas y se ve si se llega a una contradicción. Si se llega, $x$ tiene que ser falsa. Si no, se deja puesto todo lo deducido, y no hay que volver a tocarlo: ninguna flecha sale de lo ya puesto hacia lo que falta, así que las condiciones que quedan solo hablan de variables aún libres. No hay que probar combinaciones. 2-SAT está en **P**.
+
+!!!code: Pruébalo: seguir las flechas
+   Con dos variables por condición, doscientas mil variables no son un problema.
+
+   ~~~~ Julia live
+   function dos_sat(formula, n)
+       flechas = [Int[] for _ in 1:2n]        # 1:n, verdaderas; n+1:2n, falsas
+       lugar(l) = l > 0 ? l : n - l
+       for (a, b) in formula
+           push!(flechas[lugar(-a)], lugar(b))
+           push!(flechas[lugar(-b)], lugar(a))
+       end
+       valor = zeros(Int, n)                  # 0: aún no se sabe
+       function suponer(l)                    # y todo lo que se deduzca
+           puestos = Int[]
+           cola = [lugar(l)]
+           for u in cola
+               v, s = u <= n ? (u, 1) : (u - n, -1)
+               valor[v] == s && continue
+               if valor[v] == -s
+                   foreach(x -> valor[x] = 0, puestos)
+                   return false
+               end
+               valor[v] = s
+               push!(puestos, v)
+               append!(cola, flechas[u])
+           end
+           return true
+       end
+       return all(v -> valor[v] != 0 || suponer(v) || suponer(-v), 1:n)
+   end
+   for n in (1000, 200_000)
+       f = [[rand(1:n), rand(1:n)] .* rand([-1, 1], 2) for _ in 1:n*4÷5]
+       t = @elapsed r = dos_sat(f, n)
+       println(n, " variables: ", r ? "se puede" : "no se puede", ", en ",
+               round(t; digits = 3), " s")
+   end
+   ~~~~
+
+De dos a tres, y se pasa de lo inmediato a lo que nadie sabe hacer. La frontera es así de fina, y casi nunca se ve venir.
+
+### Romper otra: traducir al revés
+
+«El [camino más corto](../El_Camino_mas_Corto/index.html) se puede escribir como una fórmula lógica, y SAT es NP-completo, así que el camino más corto es difícil.» ¿Dónde está el error? En la dirección. Eso demuestra que el camino no es **más** difícil que SAT, que ya se sabía. Cualquier problema fácil se puede traducir a uno difícil. Para demostrar que algo es difícil hay que traducir **hacia** él.
+
+## Resultados
+
+Problemas casi iguales, a los dos lados de la frontera:
+
+| En P | NP-completo |
+|---|---|
+| Pintar con **dos** colores | Pintar con **tres** |
+| Condiciones de **dos** variables | Condiciones de **tres** |
+| El camino más **corto** | El camino más **largo**, sin repetir |
+| Pasar por todas las **calles** una vez | Pasar por todas las **esquinas** una vez |
+| Unir los pueblos | Unir los pueblos, con **postes** en algunos de los sitios señalados |
+| Formar **parejas** | Formar **tríos** |
+| Repartir una herencia que se puede **partir** | Repartir objetos **enteros** |
+
+## De vuelta a los tres encargos
+
+¿Cuál es el más difícil? **Ninguno**, o los tres. Son el mismo, y es NP-completo.
+
+Saberlo es muy útil, aunque parezca una derrota. Quien recibe uno de estos encargos deja de buscar el método perfecto, y no porque se rinda. Puede enseñar la traducción y decir: «si yo supiera hacer esto deprisa, sabría hacer también estas otras mil cosas que nadie sabe hacer». Y dedicarse a otra pregunta: qué se puede hacer **a pesar de todo**. Es lo que veremos en los tres capítulos que quedan.
+
+## Más allá de los disfraces
+
+### Usar el traductor a favor
+
+Una traducción a SAT no solo sirve para asustar. Hay programas para SAT excelentes, afinados durante décadas, que resuelven fórmulas con **millones** de variables de las que salen en la práctica. Muchas veces la mejor manera de hacer un horario es traducirlo a una fórmula y dárselo a uno de ellos. Veremos en qué se basan en [Buscar sin mirarlo todo](../Buscar_sin_Mirarlo_Todo/index.html).
+
+### Ni una cosa ni la otra
+
+¿Es todo o fácil o NP-completo? Si P y NP son distintos, no: {@ladner1975} demostró que tiene que haber problemas **en medio**. Los candidatos más famosos son pocos. Uno es factorizar un número. Otro, decidir si dos redes son la misma dibujada de otra manera.
+
+## Qué ganamos
+
+!!!note: Lo que dio el experimento
+   Dos columnas iguales y otra que siempre suma lo mismo. Y la confianza en que la traducción de la lógica a la fiesta funciona en los dos sentidos.
+
+!!!note: Lo que dio la teoría
+   - **Una manera de comparar** problemas que no sabemos resolver.
+   - **Un problema que los contiene a todos.** La lógica puede describir cualquier comprobación.
+   - **Una razón para dejar de buscar** el método perfecto, y para empezar a buscar otra cosa.
+   - **Una frontera muy fina**, entre dos y tres.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **si no sabes resolver tu problema, averigua de quién es el disfraz**.
+
+## Ejercicios
+
+!!!ejercicio:#ej-traducir Del museo a la fiesta
+   Te dan `fiesta(n, parejas)`, que devuelve el mayor grupo sin roces. Escribe `museo(n, parejas)`, que devuelva las salas en que hay que poner a los vigilantes, los menos posibles.
+
+   ~~~~ Julia live ejercicio
+   fiesta(n, r) = first(filter(!isnothing,
+                               [sin_roces(n, r, k) for k in n:-1:0]))
+   function museo(n, parejas)
+       return Int[]   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   museo(3, [(1, 2), (1, 3)]) == [1]
+   isempty(museo(4, []))
+   length(museo(5, [(1, 2), (2, 3), (3, 4), (4, 5), (5, 1)])) == 3
+   vigila([(1, 2), (3, 4), (2, 3)], museo(4, [(1, 2), (3, 4), (2, 3)]))
+   ~~~~
+
+   ~~~~ Julia solucion
+   fiesta(n, r) = first(filter(!isnothing,
+                               [sin_roces(n, r, k) for k in n:-1:0]))
+   museo(n, parejas) = setdiff(1:n, fiesta(n, parejas))
+   ~~~~
+
+!!!ejercicio:#ej-turnos Turnos hechos fórmula
+   Hay que asignar a cada persona el turno de mañana (verdadero) o el de tarde (falso). Algunas parejas tienen que ir **juntas** y otras **separadas**. Escribe la fórmula.
+
+   ~~~~ Julia live ejercicio
+   function turnos(juntas, separadas)
+       return Vector{Int}[]   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   una_solucion(turnos([(1, 2)], [(2, 3)]), 3) in ([true, true, false], [false, false, true])
+   una_solucion(turnos([], [(1, 2), (2, 3), (3, 1)]), 3) === nothing
+   una_solucion(turnos([(1, 2), (2, 3)], [(1, 3)]), 3) === nothing
+   ~~~~
+
+   ~~~~ Julia solucion
+   function turnos(juntas, separadas)
+       f = Vector{Int}[]
+       for (a, b) in juntas
+           push!(f, [-a, b], [a, -b])       # si una, la otra
+       end
+       for (a, b) in separadas
+           push!(f, [a, b], [-a, -b])       # alguna sí y alguna no
+       end
+       return f
+   end
+   ~~~~
+
+!!!ejercicio:#ej-tres De muchas a tres
+   Una condición con más de tres variables se puede cambiar por varias de tres, añadiendo variables nuevas: «$a$ o $b$ o $c$ o $d$» se puede cumplir justo cuando se pueden cumplir a la vez «$a$ o $b$ o $z$» y «no $z$ o $c$ o $d$». Escribe la función que lo hace con toda una fórmula de $n$ variables. Devuelve la fórmula y el nuevo número de variables.
+
+   ~~~~ Julia live ejercicio
+   function a_tres(formula, n)
+       return formula, n   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   a_tres([[1, 2, 3]], 3) == ([[1, 2, 3]], 3)
+   all(c -> length(c) <= 3, a_tres([[1, 2, 3, 4, 5, 6]], 6)[1])
+   una_solucion(a_tres([[1, 2, 3, 4], [-1], [-2], [-3]], 4)...)[4] == true
+   una_solucion(a_tres([[1, 2, 3, 4], [-1], [-2], [-3], [-4]], 4)...) === nothing
+   ~~~~
+
+   ~~~~ Julia solucion
+   function a_tres(formula, n)
+       nueva = Vector{Int}[]
+       for c in formula
+           while length(c) > 3
+               n += 1
+               push!(nueva, [c[1], c[2], n])
+               c = [-n; c[3:end]]
+           end
+           push!(nueva, c)
+       end
+       return nueva, n
+   end
+   ~~~~
+
+!!!ejercicio:#ej-reparto De la suma al reparto
+   Demuestra que «¿hay en esta lista unos números que sumen $s$?» se reduce a «¿hay un reparto justo?». (Pista: añade a la lista **un** número bien elegido, o dos.)
+
+!!!ejercicio:#ej-cuatro-colores De tres a cuatro colores
+   Demuestra que pintar con **cuatro** colores una red cualquiera es NP-completo, sabiendo que lo es con tres. (Pista: añade un lugar.) ¿Por qué no contradice que todos los **mapas** se puedan pintar con cuatro?
+
+!!!ejercicio:#ej-arbol Una fiesta en un árbol
+   Si la red es un **árbol**, encontrar el mayor grupo sin roces es fácil. Diseña un algoritmo. (Pista: siempre hay un grupo máximo que incluye a una hoja.)
+
+## Referencias
+
+<div class="referencias" data-lecturas="arora2009,fortnow2009"></div>

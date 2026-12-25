@@ -1,0 +1,354 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Adivinar un número
+
+Este libro trata de una pregunta: **cuánto trabajo cuesta encontrar una respuesta**. Empezamos con un juego de niños, porque en él ya está casi todo. Hay una manera torpe de jugar y una buena. Se puede contar cuánto mejora la buena. Y se puede demostrar algo que parece imposible de saber: que nadie, por mucho que piense, encontrará nunca una mejor.
+
+## El problema
+
+!!!note: Uno entre mil
+   Alguien piensa un número del $1$ al $1000$. Puedes hacerle preguntas, y solo contesta «sí» o «no». **¿Cuántas preguntas necesitas para estar seguro de encontrarlo? ¿Y si fuera del $1$ al millón?**
+
+Antes de seguir, apuesta. Mucha gente dice cien, o cincuenta. Y casi todo el mundo piensa que con un millón harían falta muchísimas más.
+
+## La idea
+
+Juega. Pulsa en la barra para preguntar si el número es mayor que el de ese lugar. Lo azul son los números que todavía son posibles.
+
+:::pieza adivina
+
+Preguntar cerca de un extremo es una apuesta arriesgada: con suerte se descartan muchos, y sin ella, casi ninguno. Preguntar por la **mitad** no depende de la suerte. Diga lo que diga la otra persona, la mitad de los números desaparece.
+
+Ahora activa «Hacer trampa». La máquina ya no ha pensado ningún número. Espera tu pregunta y contesta lo que te deje más lejos, con cuidado de no contradecirse. ¿Consigues ganarle en menos de diez?
+
+!!!observacion: La idea
+   Cada respuesta parte los números posibles en dos grupos: los que dirían «sí» y los que dirían «no». Si se pregunta por la mitad, quede el grupo que quede, **se ha tirado la mitad**. Y si se pregunta de otra manera, uno de los dos grupos tiene más de la mitad, y nadie garantiza que no sea ese el que queda.
+
+La primera frase dice cómo jugar bien. La segunda, por qué no se puede jugar mejor. Este capítulo consiste en convertirlas en dos teoremas.
+
+## Experimentar
+
+El juego es el mismo que buscar una palabra en un diccionario, o un nombre en una lista ordenada. Es también buscar el primer lugar donde algo **cambia**: «¿es ya mayor o igual que…?». Con esa forma lo programamos. La pregunta es una función, `cumple`, y nos interesa saber cuántas veces se la llama.
+
+!!!code: Pruébalo: de uno en uno o por la mitad
+   `primera(cumple, n)` pregunta siempre por la mitad; `primera_de_uno_en_uno`, por el $1$, el $2$, el $3$… `veces` cuenta las preguntas. Para cada tamaño se prueban mil números secretos.
+
+   ~~~~ Julia live
+   include("Busqueda.jl")
+   using Random, Statistics, Printf
+
+   Random.seed!(1)
+   println("         n   de uno en uno (media)   por la mitad (máximo)")
+   for n in (10, 100, 1000, 10_000, 1_000_000)
+       secretos = rand(1:n, 1000)
+       lento = [veces(p -> primera_de_uno_en_uno(p, n), k -> k >= s)
+                for s in secretos]
+       listo = [veces(p -> primera(p, n), k -> k >= s) for s in secretos]
+       @printf("%10d %23.1f %23d\n", n, mean(lento), maximum(listo))
+   end
+   ~~~~
+
+De uno en uno, con mil veces más números hacen falta mil veces más preguntas. Por la mitad, al pasar de mil a un millón solo se añaden **diez**. Veinte preguntas para encontrar un número entre un millón.
+
+¿Y si se pregunta por otro lugar? Pongamos a jugar varias maneras de preguntar contra la máquina tramposa.
+
+!!!code: Pruébalo: maneras de preguntar contra un tramposo
+   Una estrategia recibe el primero y el último de los números posibles, y dice por cuál preguntar.
+
+   ~~~~ Julia live
+   mitad(a, b)       = (a + b) ÷ 2
+   un_tercio(a, b)   = a + (b - a) ÷ 3
+   un_decimo(a, b)   = a + (b - a) ÷ 10
+   el_siguiente(a, b) = a
+
+   for estrategia in (mitad, un_tercio, un_decimo, el_siguiente)
+       cuentas = [preguntas_del_adversario(estrategia, n)
+                  for n in (100, 1000, 10_000)]
+       println(rpad(estrategia, 14), " n = 100, 1000, 10000: ",
+               join(cuentas, ", "))
+   end
+   ~~~~
+
+Un tercio o un décimo no son un desastre: crecen también muy despacio. Pero ninguna gana a la mitad. ¿Es que no se nos ha ocurrido una mejor, o es que **no la hay**? Ningún experimento puede contestar a eso, porque habría que probar todas las estrategias posibles.
+
+## La teoría
+
+### Qué se cuenta
+
+Para comparar maneras de resolver un problema hay que decidir qué se cuenta. Aquí, las preguntas. En otros capítulos serán comparaciones, multiplicaciones o casillas que se miran. Y hay que decidir también en qué caso, porque con suerte se puede acertar a la primera.
+
+!!!def:#coste Coste en el peor caso
+   El **coste** de un algoritmo con unos datos es el número de operaciones que hace, de las que se ha decidido contar. Su **coste en el peor caso** es una función del tamaño: $T(n)$ es el mayor coste entre todos los datos de tamaño $n$.
+
+El peor caso es una garantía: pase lo que pase, no costará más. Por eso es el que se usa casi siempre, y la máquina tramposa es su retrato: se encarga de que el caso que toque sea el peor.
+
+### La búsqueda binaria
+
+!!!alg:#binaria Búsqueda binaria
+   **Datos**: una condición sobre los números de $1$ a $n$ que, si la cumple uno, la cumplen también todos los que le siguen.
+   **Resultado**: el primero que la cumple ($n + 1$ si no lo hace ninguno).
+
+   1. `desde` $= 1$ y `hasta` $= n + 1$.
+   2. Mientras `desde` $<$ `hasta`: se pregunta por `medio`, el lugar central entre los dos. Si se cumple, `hasta` pasa a ser `medio`; si no, `desde` pasa a ser `medio` $+ 1$.
+   3. La respuesta es `desde`.
+
+Es un algoritmo de cuatro líneas, y es famoso por lo fácil que es escribirlo **mal**: uno de más, uno de menos, o un bucle que no acaba. ¿Cómo se puede estar seguro de que está bien? No basta con probarlo unas cuantas veces. La herramienta es buscar algo que sea cierto antes de empezar y que **ningún paso estropee**.
+
+!!!def:#invariante Invariante
+   Un **invariante** de un bucle es una afirmación que es cierta antes de la primera vuelta y que, si es cierta al empezar una vuelta, lo sigue siendo al acabarla. Por inducción, es cierta cuando el bucle termina.
+
+El de la búsqueda binaria se puede decir con un dibujo: a la izquierda de `desde`, todo son noes; desde `hasta`, todo son síes; en medio, no se sabe.
+
+!!!teorema:#correcta La búsqueda binaria acierta, y pronto
+   La búsqueda binaria encuentra la respuesta con, como mucho, $\lceil \log_2 (n+1) \rceil$ preguntas.
+
+!!!demo: Demostración
+   **Acierta.** El invariante: los números menores que `desde` no cumplen la condición, y los que son mayores o iguales que `hasta`, si los hay, la cumplen. Al principio no hay ninguno de los unos ni de los otros, así que es cierto. En cada vuelta, si `medio` la cumple, también la cumplen todos los que le siguen, y se puede bajar `hasta` a `medio`. Si no la cumple, tampoco los anteriores, y se puede subir `desde` a `medio` $+ 1$. Al terminar, `desde` $=$ `hasta`: antes no la cumple ninguno, y desde ahí, todos. Es el primero.
+
+   **Termina, y pronto.** La respuesta puede ser cualquiera de los números entre `desde` y `hasta`, los dos incluidos. Si son $m$, `medio` los parte en un grupo de $\lceil \frac{m}{2} \rceil$ y otro de $\lfloor \frac{m}{2} \rfloor$. Empezamos con $m = n + 1$. Si $m \le 2^q$, tras una pregunta quedan como mucho $2^{q-1}$, y tras $q$ preguntas, uno. Basta con que $2^q \ge n + 1$, es decir, $q = \lceil \log_2(n+1) \rceil$.
+
+El **logaritmo** en base $2$ de un número es eso: cuántas veces hay que partirlo por la mitad para llegar a $1$. Es el número de pasos siempre que cada uno tira una parte fija de lo que queda. Y crece con una lentitud asombrosa: el logaritmo del número de átomos del universo no llega a $300$.
+
+En el juego sabemos que el número existe, así que las respuestas posibles son $n$ y no $n + 1$: bastan $\lceil \log_2 n \rceil$ preguntas. Para mil, diez, porque $2^{10} = 1024$.
+
+### Nadie puede hacerlo con menos
+
+Ahora, la segunda mitad de la idea. No hablamos de un algoritmo, sino de **todos**, también de los que nadie ha inventado. Lo único que sabemos de ellos es que hacen preguntas de sí o no. Es suficiente.
+
+!!!teorema:#cota Hacen falta $\log_2 n$ preguntas
+   Cualquier método que encuentre con seguridad un número entre $n$, haciendo preguntas de sí o no, necesita en el peor caso al menos $\lceil \log_2 n \rceil$.
+
+!!!demo: Demostración
+   Jugamos contra el método con la máquina tramposa. En cada momento hay un conjunto de números compatibles con todo lo contestado. Al principio son $n$. Ante cada pregunta, los que dirían «sí» y los que dirían «no» se reparten ese conjunto, y uno de los dos grupos tiene al menos la mitad. La máquina contesta lo que dice **ese** grupo. No se contradice nunca, porque siempre queda al menos un número que habría contestado lo mismo.
+
+   Tras $q$ preguntas quedan, como mínimo, $\frac{n}{2^q}$ números. Mientras queden dos o más, el método no puede estar seguro: si dice uno, la máquina enseña el otro. Para terminar necesita $\frac{n}{2^q} \le 1$, o sea, $q \ge \log_2 n$.
+
+A esta manera de razonar se la llama **argumento del adversario**. Fíjate en lo que no pide: no dice que las preguntas sean «¿es mayor que…?». Vale también para «¿es par?», «¿es primo?» o «¿tiene una letra *t* al escribirlo?». Ninguna pregunta de sí o no, por ingeniosa que sea, da más de una respuesta de sí o no.
+
+Cuando el coste de un algoritmo coincide con una cota que vale para todos, el problema está **cerrado**. Pasa pocas veces. En casi todos los capítulos quedará un hueco entre lo mejor que se sabe hacer y lo que se puede demostrar que hace falta.
+
+## Verificar
+
+### Lo que el teorema predice
+
+!!!code: Pruébalo: el teorema, número a número
+   Para cada $n$ hasta $2000$ se prueban **todas** las respuestas posibles, y se compara el máximo de preguntas con $\lceil \log_2(n+1) \rceil$.
+
+   ~~~~ Julia live
+   peor_caso(n) = maximum(veces(p -> primera(p, n), k -> k >= s)
+                          for s in 1:n+1)
+   formula(n) = ceil(Int, log2(n + 1))
+
+   println("¿coinciden siempre? ", all(peor_caso(n) == formula(n)
+                                       for n in 1:2000))
+   println("¿y el tramposo? ",
+           all(preguntas_del_adversario(mitad, n) == ceil(Int, log2(n))
+               for n in 1:2000))
+   ~~~~
+
+No falla ni una vez. El teorema decía «como mucho», y resulta que el peor caso alcanza siempre la cota.
+
+### Romper una hipótesis: una lista desordenada
+
+La búsqueda binaria pide que la condición no se cumpla hasta un lugar, y que desde él se cumpla siempre. En una lista, eso es estar **ordenada**. ¿Qué pasa si no lo está?
+
+!!!code: Pruébalo: buscar en una lista mal ordenada
+   Se desordena un poco una lista de mil números, intercambiando algunas parejas al azar, y se buscan todos con la búsqueda binaria.
+
+   ~~~~ Julia live
+   Random.seed!(3)
+   function desordenar(n, intercambios)
+       lista = collect(1:n)
+       for _ in 1:intercambios
+           i, j = rand(1:n, 2)
+           lista[i], lista[j] = lista[j], lista[i]
+       end
+       return lista
+   end
+
+   for cambios in (0, 1, 10, 100, 1000)
+       lista = desordenar(1000, cambios)
+       encontrados = count(x -> buscar(lista, x) !== nothing, 1:1000)
+       println(lpad(cambios, 5), " intercambios: encuentra ",
+               encontrados, " de 1000")
+   end
+   ~~~~
+
+El programa no avisa. No da ningún error. Dice que no están unos números que **sí** están. El paso que se cae es el del invariante: que `medio` no cumpla la condición ya no permite descartar los anteriores.
+
+Es una lección que se repetirá. Un algoritmo rápido lo es porque **aprovecha algo** que sabe de los datos. Si eso no es cierto, no va más despacio: se equivoca.
+
+### Romper otra: números que no caben
+
+Hay una hipótesis tan escondida que casi nadie la ve. Hemos calculado el lugar central como `desde + (hasta - desde) ÷ 2`. ¿Por qué no `(desde + hasta) ÷ 2`, que es más natural?
+
+!!!code: Pruébalo: la mitad de 100 y 120
+   Los enteros de un ordenador tienen un tamaño máximo. Con enteros de $8$ bits, el mayor es $127$.
+
+   ~~~~ Julia live
+   desde, hasta = Int8(100), Int8(120)
+   println("(desde + hasta) ÷ 2         = ", (desde + hasta) ÷ Int8(2))
+   println("desde + (hasta - desde) ÷ 2 = ",
+           desde + (hasta - desde) ÷ Int8(2))
+   ~~~~
+
+La suma no cabe y se vuelve negativa. Con enteros de $32$ bits ocurre lo mismo a partir de mil millones de elementos. La búsqueda binaria de la biblioteca de Java tuvo este fallo durante casi diez años, sin que nadie lo notara [@bloch2006]. El teorema hablaba de números enteros; el programa usaba otra cosa que se les parece.
+
+## Resultados
+
+| | Preguntas, en el peor caso | $n = 1000$ | $n = 1\,000\,000$ |
+|---|:---:|:---:|:---:|
+| De uno en uno | $n - 1$ | $999$ | $999\,999$ |
+| Por la mitad | $\lceil \log_2 n \rceil$ | $10$ | $20$ |
+| Cualquier método posible | al menos $\lceil \log_2 n \rceil$ | al menos $10$ | al menos $20$ |
+| Primer lugar que cumple algo, o ninguno | $\lceil \log_2 (n+1) \rceil$ | $10$ | $20$ |
+
+## De vuelta al juego
+
+Con **diez** preguntas se encuentra un número entre mil, y con **veinte**, uno entre un millón. Basta con preguntar siempre por la mitad de lo que queda, y no hay ninguna manera de garantizarlo con menos.
+
+Lo notable es la segunda parte. Hemos dicho algo sobre infinitos métodos que no conocemos, y lo hemos hecho sin estudiarlos: mirando cuánta información puede dar una respuesta.
+
+Hay algo que no hemos contado. Para buscar así, la lista tiene que estar **ordenada**, y ordenarla también cuesta. ¿Compensa? Depende de cuánto cueste ordenar, y eso necesita su propio capítulo, [Ordenar una baraja](../Ordenar_una_Baraja/index.html). Antes hay que aprender a comparar costes sin perderse en los detalles: es lo que hace [El doble de datos](../El_Doble_de_Datos/index.html).
+
+## Más allá del juego
+
+### Cuando no hay un último número
+
+¿Y si el número puede ser cualquiera, sin límite? No hay mitad de infinito. Se pregunta si es mayor que $1$, que $2$, que $4$, que $8$… doblando cada vez. Cuando la respuesta sea «no», ya hay un límite, y se sigue como siempre.
+
+!!!code: Pruébalo: un número sin límite
+   `primera_sin_limite` dobla hasta pasarse, y luego busca por la mitad.
+
+   ~~~~ Julia live
+   function primera_sin_limite(cumple)
+       tope = 1
+       while !cumple(tope)
+           tope *= 2
+       end
+       return primera(cumple, tope)
+   end
+
+   for secreto in (5, 1000, 10^6, 10^12)
+       q = veces(primera_sin_limite, k -> k >= secreto)
+       println("el ", secreto, ": ", q, " preguntas, y 2·log₂ = ",
+               round(2log2(secreto); digits = 1))
+   end
+   ~~~~
+
+Cuesta más o menos el doble que si se conociera el límite. Es un precio muy bajo por no saber nada.
+
+### La raíz de dos
+
+La condición puede ser cualquiera que pase de «no» a «sí» una sola vez. Por ejemplo, que se tenga $x^2 \ge 2$. Preguntando por la mitad del intervalo de $1$ a $2$, cada pregunta da un **bit** más de $\sqrt 2$. Con cincuenta preguntas se tienen quince cifras. Así se resuelven ecuaciones que no tienen fórmula: es el **método de la bisección**.
+
+Y no hace falta que sean números. Quien programa y descubre que algo que funcionaba ha dejado de funcionar tiene una lista de mil versiones del programa. La primera funciona, la última no. Diez pruebas bastan para encontrar el cambio que lo estropeó.
+
+### Dos bombillas y cien pisos
+
+Una bombilla aguanta si cae desde poca altura y se rompe si cae desde mucha. Quieres saber desde qué piso, de cien, empieza a romperse. Con bombillas de sobra, es el juego de siempre: siete caídas. Pero solo tienes **dos**.
+
+Si la primera se rompe en el piso $50$, con la segunda hay que ir de uno en uno: no puedes arriesgarla. Hasta $50$ caídas. Preguntar por la mitad ya no es lo mejor, porque las dos respuestas **no cuestan lo mismo**.
+
+!!!proposicion:#bombillas Dos bombillas
+   Con dos bombillas y $q$ caídas se puede decidir entre $\frac{q(q+1)}{2}$ pisos, y no entre más. Para cien pisos hacen falta $14$.
+
+!!!demo: Demostración
+   Si la primera bombilla se rompe en la caída número $j$, quedan $q - j$ caídas y una sola bombilla, que tiene que ir de uno en uno. Por eso, entre la caída anterior y esta puede haber como mucho $q - j$ pisos sin probar: la caída $j$ avanza, como mucho, $q - j + 1$ pisos. En total, $q + (q-1) + \cdots + 1 = \frac{q(q+1)}{2}$. Y dando esos saltos se consigue. Con $q = 13$ salen $91$ pisos; con $q = 14$, $105$.
+
+La primera cae desde el piso $14$, luego desde el $27$, el $39$, el $50$… cada vez con un salto más corto, para compensar lo que ya se ha gastado. El coste crece como $\sqrt{2n}$, mucho más que el logaritmo. Un cambio pequeño en las reglas cambia el problema.
+
+## Qué ganamos
+
+!!!note: Lo que dio el experimento
+   Ver que al multiplicar por mil los números solo se añaden diez preguntas. Descubrir que otras maneras de preguntar tampoco son malas. Y pillar al programa mintiendo con una lista desordenada.
+
+!!!note: Lo que dio la teoría
+   - **Seguridad.** El invariante demuestra que el programa acierta con todos los datos, y no solo con los que se han probado.
+   - **Un límite.** El adversario demuestra que nadie lo hará con menos. Ningún experimento podía decirlo.
+   - **Una función.** El logaritmo es el número de pasos cuando cada uno tira una parte fija de lo que queda.
+   - **Una advertencia.** La rapidez sale de algo que se sabe de los datos, y hay que asegurarse de que es cierto.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **una respuesta de sí o no, en el peor caso, no descarta más de la mitad**. Con eso se sabe cómo preguntar, y también cuándo dejar de buscar una manera mejor.
+
+## Ejercicios
+
+!!!ejercicio:#ej-cuantas Cuántas veces está
+   En una lista **ordenada**, un valor puede estar repetido muchas veces. Escribe una función que diga cuántas, sin recorrerlas. Puedes usar `primera`.
+
+   ~~~~ Julia live ejercicio
+   function cuantas_veces(lista, x)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   cuantas_veces([1, 2, 2, 2, 5, 7], 2) == 3
+   cuantas_veces([1, 2, 2, 2, 5, 7], 7) == 1
+   cuantas_veces([1, 2, 2, 2, 5, 7], 4) == 0
+   cuantas_veces(fill(3, 10^6), 3) == 10^6
+   ~~~~
+
+   ~~~~ Julia solucion
+   function cuantas_veces(lista, x)
+       n = length(lista)
+       empieza = primera(k -> lista[k] >= x, n)
+       acaba = primera(k -> lista[k] > x, n)
+       return acaba - empieza
+   end
+   ~~~~
+
+!!!ejercicio:#ej-raiz La raíz entera
+   Escribe una función que dé el mayor entero cuyo cuadrado no pasa de `n`, sin usar raíces ni decimales.
+
+   ~~~~ Julia live ejercicio
+   function raiz_entera(n)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   raiz_entera(16) == 4
+   raiz_entera(17) == 4
+   raiz_entera(1) == 1
+   raiz_entera(big(10)^40) == big(10)^20      # con números enormes, también
+   ~~~~
+
+   ~~~~ Julia solucion
+   raiz_entera(n) = primera(k -> k^2 > n, n) - 1
+   ~~~~
+
+!!!ejercicio:#ej-bombillas Más bombillas
+   Generaliza la [[#bombillas]]: ¿entre cuántos pisos se puede decidir con `b` bombillas y `q` caídas? Piensa qué pasa después de la primera caída, en los dos casos.
+
+   ~~~~ Julia live ejercicio
+   function pisos(b, q)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   pisos(1, 10) == 10                          # de uno en uno
+   pisos(2, 14) == 105
+   pisos(3, 9) == 129                          # con tres, cien pisos en 9
+   pisos(20, 10) == 1023                       # de sobra: 2^10 - 1
+   ~~~~
+
+   ~~~~ Julia solucion
+   function pisos(b, q)
+       (b == 0 || q == 0) && return 0
+       return pisos(b - 1, q - 1) + 1 + pisos(b, q - 1)
+   end
+   ~~~~
+
+!!!ejercicio:#ej-minimo El fondo del valle
+   Una lista de números distintos baja hasta un mínimo y luego sube. ¿Cómo se encuentra el mínimo con unas $\log_2 n$ comparaciones? ¿Qué condición pasa de «no» a «sí» una sola vez? ¿Funciona si hay números repetidos?
+
+!!!ejercicio:#ej-tres Tres respuestas
+   Tienes nueve monedas iguales por fuera, y una pesa menos. Con una balanza de dos platillos, ¿cuántas pesadas bastan para encontrarla? Una balanza contesta de **tres** maneras. Adapta el argumento del adversario y demuestra que no se puede con menos. ¿Y con mil monedas?
+
+!!!ejercicio:#ej-mentira Quien contesta puede mentir
+   La otra persona puede mentir **una** vez, o ninguna. Repetir cada pregunta tres veces y quedarse con la mayoría cuesta $30$ para mil números. Encuentra una manera más barata. Pista: basta con repetir hasta que dos respuestas coincidan, y la mentira solo se gasta una vez.
+
+## Referencias
+
+<div class="referencias" data-lecturas="cormen2022,sedgewick2011,erickson2019"></div>

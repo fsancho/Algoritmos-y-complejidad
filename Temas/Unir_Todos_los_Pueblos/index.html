@@ -1,0 +1,340 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Unir todos los pueblos
+
+En [El camino más corto](../El_Camino_mas_Corto/index.html) queríamos ir de un sitio a otro. Ahora no vamos a ninguna parte: queremos que **todos** los sitios queden conectados, gastando lo menos posible. Es el problema en el que ser avaricioso funciona mejor. Tan bien, que casi cualquier manera sensata de serlo acierta.
+
+## El problema
+
+!!!note: La fibra óptica
+   Doce pueblos quieren tener fibra. Se sabe lo que costaría el cable entre cada dos. Basta con que desde cada pueblo se pueda llegar a los demás, aunque sea pasando por otros. **¿Qué tramos hay que tender para gastar lo menos posible?**
+
+En 1926, Otakar Borůvka recibió un encargo así, el de electrificar Moravia, y encontró la primera solución [@nesetril2001]. No había ordenadores, y la palabra algoritmo casi no se usaba.
+
+¿Podemos probarlo todo? Con doce pueblos hay $12^{10}$ maneras de unirlos sin que sobre ningún tramo: casi sesenta y dos **mil millones**.
+
+## La idea
+
+Lo primero es que nunca conviene cerrar una **vuelta**. Si los tramos A–B, B–C y C–A están los tres, sobra uno: quitándolo, se sigue llegando a todas partes.
+
+Lo segundo es lo más simple que se puede imaginar. Ir tomando siempre **el tramo más barato**, salvo que cierre una vuelta.
+
+:::pieza pueblos
+
+Pulsa en un pueblo y después en otro para unirlos. Intenta hacerlo a mano con menos cable del que dice la pieza. Luego quítalo todo y deja que elija ella.
+
+!!!observacion: La idea
+   Dos grupos de pueblos que aún están separados tendrán que unirse por **algún** tramo. Si va a hacer falta uno de todas formas, que sea el más barato de los que hay entre ellos.
+
+## Experimentar
+
+Con pocos pueblos sí se pueden recorrer **todas** las maneras de unirlos.
+
+!!!code: Pruébalo: contra todas las maneras
+   En $30$ mapas al azar con seis pueblos, lo que gasta el método frente al mejor de los $6^4 = 1296$ árboles, y lo que cuesta uno cualquiera, de media.
+
+   ~~~~ Julia live
+   include("Arboles.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(1)
+   largo(puntos, ramas) = sum(hypot((puntos[a] .- puntos[b])...)
+                              for (a, b) in ramas)
+   aciertos, exceso = 0, Float64[]
+   for _ in 1:30
+       puntos = [(rand(), rand()) for _ in 1:6]
+       todos = [largo(puntos, r) for r in todos_los_arboles(6)]
+       nuestro = sum(first, kruskal(6, tramos_entre(puntos)))
+       aciertos += nuestro ≈ minimum(todos)
+       push!(exceso, mean(todos) / minimum(todos))
+   end
+   println("acierta en ", aciertos, " de 30")
+   @printf("un árbol al azar cuesta, de media, %.1f veces lo que el mejor\n",
+           mean(exceso))
+   ~~~~
+
+!!!code: Pruébalo: doscientos pueblos
+   ~~~~ Julia live
+   Random.seed!(4)
+   puntos = [(rand(), rand()) for _ in 1:200]
+   arbol = kruskal(200, tramos_entre(puntos))
+   plot(; aspect_ratio = 1, legend = false, axis = false, grid = false)
+   for (_, a, b) in arbol
+       plot!([puntos[a][1], puntos[b][1]], [puntos[a][2], puntos[b][2]];
+             color = :gray, linewidth = 2)
+   end
+   scatter!(puntos; markersize = 3, color = :steelblue)
+   ~~~~
+
+El dibujo parece las ramas de un árbol, o los ríos de una cuenca. No hay vueltas, y no hay ni un tramo largo que se pudiera haber evitado.
+
+## La teoría
+
+### Árboles
+
+!!!def:#arbol Árbol
+   Un **árbol** es una red en la que se puede ir de cualquier lugar a cualquier otro, y en la que no hay ninguna vuelta.
+
+!!!proposicion:#ramas Siempre uno menos
+   Un árbol con $n$ lugares tiene $n - 1$ tramos. Y si se le añade otro, se cierra exactamente una vuelta.
+
+!!!demo: Demostración
+   Empezamos con los $n$ lugares sueltos y vamos poniendo tramos. Al principio hay $n$ grupos. Un tramo que no cierra vuelta une dos grupos distintos, así que deja uno menos. Para llegar a un solo grupo hacen falta $n - 1$.
+
+   Entre los dos extremos de un tramo nuevo ya había un camino en el árbol, y uno solo, porque dos distintos formarían una vuelta. El tramo nuevo cierra la vuelta con ese camino.
+
+### Por qué funciona
+
+!!!teorema:#corte La regla del corte
+   Repartimos los lugares en dos lados, como queramos. Si el tramo más barato entre un lado y otro es **único**, está en todos los árboles de menor coste.
+
+!!!demo: Demostración
+   Sea $e$ ese tramo, y supongamos que un árbol de menor coste no lo tiene. Se lo añadimos. Se cierra una vuelta, que cruza de un lado al otro por $e$. Como es una vuelta, tiene que volver a cruzar por otro tramo, $f$. Quitamos $f$: la vuelta se abre, y todo sigue unido. Hemos cambiado $f$ por $e$, que es más barato. El árbol no era de menor coste.
+
+Es el argumento del intercambio de [Coger lo mejor ahora](../Coger_lo_Mejor_Ahora/index.html). Y de él sale todo.
+
+!!!alg:#kruskal Kruskal
+   1. Se ordenan los tramos del más barato al más caro [@kruskal1956].
+   2. Se recorren en ese orden. Se toma cada tramo que una dos grupos que aún estén separados.
+   3. Se termina con $n - 1$ tramos.
+
+!!!teorema:#kruskal-bien Kruskal acierta
+   Si se pueden unir todos los lugares, el algoritmo encuentra una manera de menor coste.
+
+!!!demo: Demostración
+   Supongamos primero que no hay dos tramos que cuesten lo mismo. Cuando se toma un tramo $e$, une un grupo $G$ con algo de fuera. De los tramos que salen de $G$, $e$ es el más barato: si hubiera otro más barato, se habría mirado antes, y se habría tomado, porque entonces también unía dos grupos separados. Por la regla del corte, con $G$ a un lado y los demás al otro, $e$ está en el árbol de menor coste. Todos los tramos elegidos están en él. Y son $n - 1$: si al final quedaran dos grupos, habría algún tramo entre uno y otro, porque todo se puede unir, y al mirarlo se habría tomado. Es ese árbol.
+
+   Si hay empates, se deshacen sumando a cada tramo una cantidad minúscula y distinta. Si son lo bastante pequeñas, el orden de los que no empataban no cambia, y el mejor árbol del problema retocado es uno de los mejores del original.
+
+De la misma regla salen otros métodos. Hacer crecer **un solo** grupo, añadiendo siempre el tramo más barato que sale de él: es el de Prim, que se parece mucho a Dijkstra. O que **cada** grupo elija a la vez su tramo más barato: es el de Borůvka. Los tres aciertan por lo mismo.
+
+### ¿Están ya en el mismo grupo?
+
+Ordenar los $m$ tramos cuesta $O(m \log m)$. Lo demás es preguntar $m$ veces si dos pueblos están en el mismo grupo. Recorrer el grupo cada vez sería carísimo.
+
+La solución es que cada pueblo tenga un **jefe**. El jefe de un grupo es su propio jefe. Para saber en qué grupo está uno, se pregunta a su jefe, al jefe de su jefe, hasta el final. Para unir dos grupos basta con **un** cambio: el jefe de uno pasa a depender del jefe del otro.
+
+!!!proposicion:#grupos Cadenas cortas
+   Si al unir dos grupos el jefe del **menor** pasa a depender del jefe del mayor, ninguna cadena de jefes tiene más de $\log_2 n$ pasos.
+
+!!!demo: Demostración
+   La cadena de un pueblo solo se alarga, y en uno, cuando su grupo es el menor de los dos que se unen. Entonces pasa a estar en un grupo al menos **el doble** de grande. Empezando por $1$ y sin pasar de $n$, solo se puede doblar $\log_2 n$ veces.
+
+Y aún mejora si, después de recorrer una cadena, todos los del camino quedan dependiendo directamente del último. {@tarjan1975} demostró que entonces cada pregunta cuesta, de media en el conjunto de todas, algo que no es constante, pero que en cualquier problema que quepa en este universo no pasa de **cuatro**.
+
+## Verificar
+
+### Lo que el teorema predice
+
+!!!code: Pruébalo: lo que cuesta preguntar
+   Un orden con mala idea: el primer pueblo se une con el segundo, luego con el tercero, con el cuarto… Cuántos jefes hay que consultar por cada pregunta, uniendo de cualquier manera y uniendo el menor al mayor.
+
+   ~~~~ Julia live
+   function pasos_por_pregunta(n, tramos; con_cuidado)
+       jefe, talla = collect(1:n), ones(Int, n)
+       pasos = 0
+       sube(x) = (while jefe[x] != x; x = jefe[x]; pasos += 1; end; x)
+       for (_, a, b) in tramos
+           ra, rb = sube(a), sube(b)
+           if con_cuidado
+               unir!(jefe, talla, a, b)
+           elseif ra != rb
+               jefe[ra] = rb
+           end
+       end
+       return pasos / 2length(tramos)
+   end
+   println("pueblos   sin cuidado   con cuidado")
+   for n in (100, 300, 1000)
+       tramos = [(0, 1, b) for b in 2:n]
+       @printf("%7d %13.2f %13.2f\n", n,
+               pasos_por_pregunta(n, tramos; con_cuidado = false),
+               pasos_por_pregunta(n, tramos; con_cuidado = true))
+   end
+   ~~~~
+
+Sin cuidado, cada unión le pone un jefe más al primer pueblo, y la cadena crece con $n$. Con cuidado no crece nunca.
+
+### Romper una hipótesis: solo se puede unir pueblo con pueblo
+
+El teorema supone que los tramos van de un pueblo a otro. ¿Y si se puede poner un **poste** en mitad del campo?
+
+!!!code: Pruébalo: un poste en medio
+   Tres pueblos en los vértices de un triángulo equilátero de lado $1$.
+
+   ~~~~ Julia live
+   tres = [(0.0, 0.0), (1.0, 0.0), (0.5, sqrt(3) / 2)]
+   sin_poste = sum(first, kruskal(3, tramos_entre(tres)))
+   con(p) = sum(first, kruskal(4, tramos_entre([tres; p])))
+   mejor = argmin(con, [(x, y) for x in 0:0.01:1 for y in 0:0.01:0.87])
+   @printf("sin poste: %.3f    con un poste en %s: %.3f\n", sin_poste,
+           mejor, con(mejor))
+   ~~~~
+
+Se ahorra un $13$ %. Con tres pueblos es fácil. Con muchos, decidir **dónde** poner los postes es de los problemas difíciles de la última parte. Un cambio que parece pequeño, y de tener un algoritmo casi instantáneo se pasa a no tener ninguno bueno.
+
+### Romper otra: que lo barato sea también lo rápido
+
+El árbol más barato no es bueno para todo. Compara la distancia entre dos pueblos yendo por el árbol con la que hay en línea recta.
+
+!!!code: Pruébalo: el rodeo
+   ~~~~ Julia live
+   include("Caminos.jl")
+   red = red_con(200, [(a, b, round(Int, 10^4 * c)) for (c, a, b) in arbol])
+   rodeo = Float64[]
+   for u in 1:200
+       por_el_arbol = dijkstra(red, u)[1]
+       for v in u+1:200
+           recta = 10^4 * hypot((puntos[u] .- puntos[v])...)
+           push!(rodeo, por_el_arbol[v] / recta)
+       end
+   end
+   @printf("de media, %.1f veces la recta; el peor, %.0f veces\n",
+           mean(rodeo), maximum(rodeo))
+   ~~~~
+
+Hay pueblos vecinos a los que solo se llega dando una vuelta enorme. Y si se corta **un** tramo, la red se parte en dos. Las redes de verdad añaden tramos de más, y pagan por ello.
+
+## Resultados
+
+| | |
+|---|---|
+| Maneras de unir $n$ lugares sin vueltas | $n^{n-2}$ |
+| Tramos que hacen falta | $n - 1$ |
+| Coste de Kruskal, con $m$ tramos | $O(m \log m)$, por ordenarlos |
+| Preguntar por los grupos | casi constante |
+| Con postes donde se quiera | no se conoce un método eficiente |
+
+## De vuelta a la fibra
+
+Con doce pueblos hay $66$ tramos posibles. Se ordenan, y se van tomando los que unen grupos separados. Se hace a mano en diez minutos, y el resultado es **el mejor** de sesenta y dos mil millones.
+
+Quien lleve la obra puede empezar por el tramo más barato sin miedo a arrepentirse.
+
+## Más allá de los pueblos
+
+### Encontrar grupos
+
+Si se detiene a Kruskal antes de tiempo, quedan varios grupos sueltos. Son los grupos **más separados** posibles: los tramos que faltaban por poner eran los más largos. Es una manera de descubrir familias en unos datos sin que nadie las haya señalado.
+
+!!!code: Pruébalo: tres nubes
+   ~~~~ Julia live
+   Random.seed!(8)
+   centros = [(0, 0), (4, 1), (1.5, 3.5)]
+   nube = [c .+ 0.45 .* (randn(), randn()) for c in centros for _ in 1:40]
+   ramas = kruskal(120, tramos_entre(nube); grupos = 3)
+   jefe, talla = collect(1:120), ones(Int, 120)
+   foreach(((_, a, b),) -> unir!(jefe, talla, a, b), ramas)
+   scatter(nube; group = [raiz!(jefe, i) for i in 1:120],
+           legend = false, aspect_ratio = 1)
+   ~~~~
+
+Con nubes bien separadas acierta de lleno. Cambia el $0.45$ por $0.7$ y vuelve a ejecutarlo: las nubes casi se tocan, un par de puntos en medio hace de puente entre dos de ellas, y uno muy apartado se queda con un grupo para él solo. Entonces conviene usar otros métodos.
+
+### El tramo más largo
+
+El árbol más barato tiene otra virtud. De todas las maneras de ir de un pueblo a otro, el camino por el árbol es el que tiene **el tramo más caro lo más barato posible**. Si los costes son dificultades, es la ruta cuyo peor paso es más fácil. Es uno de los ejercicios.
+
+## Qué ganamos
+
+!!!note: Lo que dio el experimento
+   El acierto contra todos los árboles, en mapas pequeños. Y dos usos en los que el árbol más barato no es lo que se quiere.
+
+!!!note: Lo que dio la teoría
+   - **Una sola regla**, la del corte, que justifica tres algoritmos distintos.
+   - **Una estructura de datos.** Preguntar por el jefe del jefe cuesta casi nada, si se une siempre el pequeño al grande.
+   - **Un límite del modelo.** Permitir postes cambia el problema por completo.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **si hay que cruzar de un lado a otro de todas formas, cruza por lo más barato**.
+
+## Ejercicios
+
+!!!ejercicio:#ej-conexo ¿Está todo unido?
+   Escribe una función que diga cuántos grupos separados hay en una red de $n$ lugares, dada la lista de sus tramos (parejas de lugares). Puedes usar `unir!`.
+
+   ~~~~ Julia live ejercicio
+   function grupos_separados(n, parejas)
+       return n   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   grupos_separados(4, []) == 4
+   grupos_separados(4, [(1, 2), (3, 4)]) == 2
+   grupos_separados(4, [(1, 2), (2, 3), (3, 1)]) == 2
+   grupos_separados(10^5, [(k, k + 1) for k in 1:10^5-1]) == 1
+   ~~~~
+
+   ~~~~ Julia solucion
+   function grupos_separados(n, parejas)
+       jefe, talla = collect(1:n), ones(Int, n)
+       return n - count(((a, b),) -> unir!(jefe, talla, a, b), parejas)
+   end
+   ~~~~
+
+!!!ejercicio:#ej-prim El método de Prim
+   Haz crecer un solo grupo, desde el lugar $1$, añadiendo siempre el tramo más barato entre el grupo y lo de fuera. Recibe la matriz de costes, y devuelve el total.
+
+   ~~~~ Julia live ejercicio
+   function prim(C)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   prim([0 1 4; 1 0 2; 4 2 0]) == 3
+   prim([0 5; 5 0]) == 5
+   prim([0 1 9 9; 1 0 9 9; 9 9 0 1; 9 9 1 0]) == 11
+   prim([abs(i - j) for i in 1:200, j in 1:200]) == 199
+   ~~~~
+
+   ~~~~ Julia solucion
+   function prim(C)
+       n = size(C, 1)
+       dentro, unirlo, total = falses(n), fill(typemax(Int), n), 0
+       unirlo[1] = 0
+       for _ in 1:n
+           u = argmin(v -> dentro[v] ? typemax(Int) : unirlo[v], 1:n)
+           dentro[u] = true
+           total += unirlo[u]
+           for v in 1:n
+               dentro[v] || (unirlo[v] = min(unirlo[v], C[u, v]))
+           end
+       end
+       return total
+   end
+   ~~~~
+
+!!!ejercicio:#ej-cambia Ya hay un tramo puesto
+   Unos cuantos tramos ya están construidos y no cuestan nada. ¿Cuánto hay que gastar para unir los demás? Los tramos van como en la librería, `(coste, a, b)`, y los construidos, como parejas.
+
+   ~~~~ Julia live ejercicio
+   function lo_que_falta(n, tramos, hechos)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   lo_que_falta(3, [(4, 1, 2), (1, 2, 3), (3, 1, 3)], []) == 4
+   lo_que_falta(3, [(4, 1, 2), (1, 2, 3), (3, 1, 3)], [(1, 2)]) == 1
+   lo_que_falta(3, [(4, 1, 2), (1, 2, 3)], [(1, 2), (2, 3)]) == 0
+   ~~~~
+
+   ~~~~ Julia solucion
+   function lo_que_falta(n, tramos, hechos)
+       gratis = [(0, a, b) for (a, b) in hechos]
+       return sum(first, kruskal(n, [tramos; gratis]))
+   end
+   ~~~~
+
+!!!ejercicio:#ej-vuelta La regla de la vuelta
+   Demuestra la compañera de la regla del corte: en cualquier vuelta, el tramo más caro, si es único, **no está** en ningún árbol de menor coste.
+
+!!!ejercicio:#ej-peor-paso El peor paso
+   Demuestra que, entre todos los caminos de $u$ a $v$, el que va por el árbol más barato tiene el menor tramo máximo. (Pista: quita del árbol el tramo más caro del camino que va por él, y mira los dos lados en que queda partido.)
+
+!!!ejercicio:#ej-cuatro Cuatro pueblos y dos postes
+   Cuatro pueblos están en las esquinas de un cuadrado de lado $1$. Sin postes, el cable mide $3$. Con uno en el centro, $2\sqrt{2} \approx 2.83$. Con **dos** se puede bajar de ahí. Búscalos con un programa. (Los cables se encuentran en los postes formando ángulos de $120$ grados.)
+
+## Referencias
+
+<div class="referencias" data-lecturas="erickson2019,kleinberg2005"></div>

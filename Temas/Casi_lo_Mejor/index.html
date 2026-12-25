@@ -1,0 +1,326 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Casi lo mejor
+
+Ya sabemos que algunos problemas son [NP-completos](../El_Mismo_Problema_Disfrazado/index.html), y que no hay que esperar un método rápido y perfecto. Pero el camión tiene que salir mañana. En este capítulo renunciamos a **lo mejor** y pedimos algo que suena parecido y es muy distinto: una solución rápida, y un papel firmado que diga **cuánto, como mucho,** se aleja de la mejor.
+
+## El problema
+
+!!!note: La vuelta
+   Una furgoneta sale del almacén, tiene que pasar por $25$ pueblos y volver. Se sabe la distancia entre cada dos. **¿En qué orden conviene visitarlos?**
+
+Es el problema del **viajante**. Hay $\frac{25!}{2}$ vueltas distintas, más de siete cuatrillones. Decidir si hay una de menos de $k$ kilómetros es NP-completo, también cuando las distancias son en línea recta, redondeadas a números enteros [@papadimitriou1977].
+
+Y sin embargo, alguien organiza vueltas así cada día. ¿Lo hace bien? ¿Cómo podría saberlo, si no conoce la mejor?
+
+## La idea
+
+Haz tu propia vuelta: pulsa «A mano» y después en las ciudades, por orden. Luego prueba los métodos.
+
+:::pieza viaje
+
+Mira la última frase. La pieza **no** conoce la mejor vuelta. Aun así, asegura que la tuya no se pasa de cierto tanto por ciento. ¿De dónde lo saca?
+
+!!!observacion: La idea
+   Para saber lo cerca que estás de lo mejor no hace falta conocer lo mejor. Basta con un **suelo**: algo fácil de calcular de lo que ninguna solución pueda bajar.
+
+El suelo más sencillo ya lo conocemos. Si a una vuelta le quitamos un tramo, queda una manera de unir todos los pueblos. Y la más barata de todas esas maneras es [el árbol](../Unir_Todos_los_Pueblos/index.html), que se calcula en un instante. (La pieza usa un suelo algo más alto, hecho con la misma idea.)
+
+## Experimentar
+
+Con pocas ciudades sí podemos calcular la mejor vuelta, con un método exacto que veremos en [Buscar sin mirarlo todo](../Buscar_sin_Mirarlo_Todo/index.html).
+
+!!!code: Pruébalo: cuatro maneras de hacer la vuelta
+   $100$ mapas con $11$ ciudades. Cuánto mide de más cada vuelta respecto a la mejor.
+
+   ~~~~ Julia live
+   include("Aproximar.jl")
+   include("Exacto.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(1)
+   mapas = [distancias([(rand(), rand()) for _ in 1:11]) for _ in 1:100]
+   optimo = [mejor_vuelta(D)[1] for D in mapas]
+   metodos = ["en cualquier orden" => D -> 1:11,
+              "a la más cercana" => al_mas_cercano,
+              "por el árbol" => por_el_arbol,
+              "la anterior, desenredada" => D -> desenredar(D, por_el_arbol(D))]
+   println("                            de media   la peor")
+   for (nombre, metodo) in metodos
+       r = [lo_que_mide(D, metodo(D)) for D in mapas] ./ optimo .- 1
+       @printf("%-26s %7.1f %% %7.1f %%\n", nombre, 100 * mean(r),
+               100 * maximum(r))
+   end
+   ~~~~
+
+Ir a la más cercana y rodear el árbol se parecen. La primera hasta parece mejor. Desenredando después se queda casi clavado. ¿Podemos fiarnos? La columna de la derecha es «lo peor que he visto en cien mapas». No es «lo peor que puede pasar».
+
+!!!code: Pruébalo: un mapa con mala idea
+   Ciudades en línea, puestas para engañar a quien va siempre a la más cercana.
+
+   ~~~~ Julia live
+   println("ciudades   a la más cercana   por el árbol     (la mejor = 1)")
+   for k in (4, 7, 10)
+       x = [0.0; [(-2.1)^i for i in 0:2k]]
+       D = [abs(a - b) for a in x, b in x]
+       mejor = 2 * (maximum(x) - minimum(x))       # ir y volver
+       @printf("%8d %18.2f %14.2f\n", length(x),
+               lo_que_mide(D, al_mas_cercano(D)) / mejor,
+               lo_que_mide(D, por_el_arbol(D)) / mejor)
+   end
+   ~~~~
+
+A la más cercana va dando bandazos de un lado a otro, y hace casi un $30$ % de camino de más. Y esto no es lo peor: se sabe que con otros mapas se puede alejar de la mejor vuelta tanto como se quiera, aunque para eso hacen falta muchísimas ciudades. El árbol no se ha inmutado. ¿Casualidad?
+
+## La teoría
+
+!!!def:#aproximacion Aproximación con garantía
+   Un algoritmo **aproxima con factor** $c$ un problema de minimizar si, para **cualquier** caso, tiene coste polinómico y da una solución que no pasa de $c$ veces la mejor. (Si es de maximizar, una que no baja de $\frac{1}{c}$ de la mejor.)
+
+### Los vigilantes
+
+Empezamos por el más sencillo, el [museo](../El_Mismo_Problema_Disfrazado/index.html): poner los menos vigilantes posibles, con todos los pasillos vigilados.
+
+!!!alg:#pares A pares
+   Mientras quede un pasillo sin vigilar, se pone un vigilante en **cada uno** de sus dos extremos.
+
+Parece un derroche. ¿Por qué dos, si con uno basta?
+
+!!!teorema:#pares-dos Como mucho, el doble
+   Este algoritmo no pone más del doble de los vigilantes necesarios.
+
+!!!demo: Demostración
+   Los pasillos en los que ha puesto vigilantes no comparten ningún extremo: cuando se elige uno, no había nadie en él. Si son $k$, se han puesto $2k$ vigilantes. En la **mejor** solución, cada uno de esos $k$ pasillos necesita a alguien, y nadie puede vigilar dos, porque no se tocan. La mejor tiene al menos $k$.
+
+El suelo son los pasillos que no se tocan. Nadie sabe hacerlo con un factor fijo menor que $2$, por poco que sea. Hay motivos para sospechar que no se puede.
+
+### La vuelta
+
+!!!alg:#arbol-vuelta Por el árbol
+   1. Se calcula el árbol más barato que une todas las ciudades.
+   2. Se rodea entero: cada tramo se recorre dos veces, una de ida y otra de vuelta.
+   3. En ese paseo, se saltan las ciudades que ya se han visitado: de cada una se va directamente a la siguiente nueva.
+
+!!!teorema:#doble-arbol Como mucho, el doble
+   Si ir directamente de una ciudad a otra nunca es más largo que pasar por una tercera, la vuelta por el árbol mide como mucho **el doble** que la mejor.
+
+!!!demo: Demostración
+   Quitando un tramo a la mejor vuelta queda un camino que une todas las ciudades, y es un árbol. Así que el árbol más barato, de longitud $A$, mide como mucho lo que la mejor vuelta. El paseo que lo rodea mide $2A$. Cada atajo del paso 3 cambia varios tramos seguidos por uno directo, que no es más largo. La vuelta mide como mucho $2A$, y $2A$ es como mucho el doble de la mejor.
+
+La condición se llama **desigualdad triangular**, y las distancias de verdad la cumplen.
+
+En 1976, Nicos Christofides mejoró el factor a $\frac{3}{2}$ [@christofides2022]. En vez de duplicar todo el árbol, le añade solo lo justo para poder recorrerlo sin repetir. Durante más de cuarenta años nadie bajó de ahí. En 2021, {@karlin2021} lo consiguieron: su factor es menor que $\frac{3}{2}$ en una cantidad que se escribe con más de treinta ceros detrás de la coma. No sirve para ahorrar gasolina. Demuestra que el $\frac{3}{2}$ no era una pared.
+
+### Tan cerca como se quiera
+
+Hay problemas más generosos. En una **mochila** caben $W$ kilos, hay $n$ objetos con su peso y su valor, y se quiere el mayor valor. Es NP-completo, pero hay una tabla que lo resuelve en $O(n^2 \, V)$ pasos, donde $V$ es el valor del más valioso. Como en la [herencia](../Facil_de_Comprobar/index.html), solo es lenta si los números son grandes. La idea de {@ibarra1975}: **redondear** los valores.
+
+!!!teorema:#mochila Al precio que se quiera
+   Para cualquier $\varepsilon > 0$ hay un algoritmo que da una mochila cuyo valor es al menos $(1 - \varepsilon)$ veces el mejor, con coste $O\!\left(\frac{n^3}{\varepsilon}\right)$.
+
+!!!demo: Demostración
+   Quitamos los objetos que no caben. Sea $V$ el valor del más valioso, y $K = \frac{\varepsilon V}{n}$. Cambiamos cada valor $v$ por $\lfloor v / K \rfloor$, que no pasa de $\frac{n}{\varepsilon}$. La tabla cuesta $O\!\left(n^2 \cdot \frac{n}{\varepsilon}\right)$.
+
+   Al redondear, cada objeto pierde menos de $K$. Una mochila con $n$ objetos como mucho pierde menos de $nK = \varepsilon V$. La elegida es la mejor con los valores redondeados. Con los de verdad, le falta para ser la mejor menos de $\varepsilon V$. Y como el objeto más valioso cabe, la mejor vale al menos $V$.
+
+Un $10$ % de error cuesta $10\,n^3$, y un $1$ %, $100\,n^3$. Uno elige cuánto quiere pagar.
+
+## Verificar
+
+### Lo que los teoremas predicen
+
+!!!code: Pruébalo: la garantía y la realidad
+   Mapas grandes, donde la mejor vuelta no se puede calcular. Comparamos con el suelo: el árbol.
+
+   ~~~~ Julia live
+   Random.seed!(3)
+   println("ciudades   por el árbol   desenredada   (el árbol = 1)")
+   for n in (50, 200, 500)
+       D = distancias([(rand(), rand()) for _ in 1:n])
+       suelo = sum(first, arbol_mas_barato(D))
+       v = por_el_arbol(D)
+       @printf("%8d %14.2f %13.2f\n", n, lo_que_mide(D, v) / suelo,
+               lo_que_mide(D, desenredar(D, v)) / suelo)
+   end
+   ~~~~
+
+La columna «por el árbol» no llega nunca a $2$, como asegura el teorema. En la práctica se queda bastante por debajo. Y el suelo tampoco es la mejor vuelta: con muchas ciudades al azar, la mejor mide alrededor de un $10$ o un $15$ % más que el árbol.
+
+### Romper una hipótesis: atajos que no lo son
+
+Supongamos que los tramos no son distancias, sino **precios** de billetes. El vuelo directo puede costar mucho más que con escala. La desigualdad triangular ya no se cumple.
+
+!!!code: Pruébalo: cuando el directo es carísimo
+   Una ciudad central, $1$, con vuelos baratos a todas. Las otras cinco tienen vuelos baratos en círculo: $2 → 4 → 6 → 3 → 5 → 2$. Los demás directos son caros.
+
+   ~~~~ Julia live
+   function precios(caro)
+       D = fill(float(caro), 6, 6)
+       for (a, b) in ((2, 4), (4, 6), (6, 3), (3, 5), (5, 2))
+           D[a, b] = D[b, a] = D[1, a] = D[a, 1] = 1
+       end
+       return D
+   end
+   for caro in (2, 10, 1000)
+       D = precios(caro)
+       println("directo a ", caro, ": la mejor, ", mejor_vuelta(D)[1],
+               ";  por el árbol, ", lo_que_mide(D, por_el_arbol(D)))
+   end
+   ~~~~
+
+La garantía desaparece por completo. ¿Habrá otro método que la tenga?
+
+!!!teorema:#sin-triangulo Sin la desigualdad triangular, nada
+   Si P no es igual a NP, no hay ningún algoritmo de coste polinómico que aproxime el problema del viajante con precios cualesquiera, con **ningún** factor fijo.
+
+!!!demo: Demostración
+   Supongamos que hay uno con factor $c$, un número entero. Lo usamos para decidir si en una red con $n$ lugares hay una vuelta que pasa por todos una sola vez, que es otro de los NP-completos de la [lista de Karp](../El_Mismo_Problema_Disfrazado/index.html). Ponemos precio $1$ a los tramos de la red, y $c\,n + 1$ a los que no existen. Si la vuelta existe, la mejor cuesta $n$, y el algoritmo dará una de $c\,n$ como mucho: no usa ningún tramo inventado. Si no existe, cualquier vuelta usa alguno y cuesta más de $c\,n$. Mirando el resultado sabemos la respuesta.
+
+Este resultado es de {@sahni1976}. Una frase en el enunciado, «ir directo nunca es más largo», separa el doble de **nada**.
+
+## Resultados
+
+| Problema | Garantía | Suelo o techo que se usa |
+|---|:---:|---|
+| Vigilantes | $2$ | pasillos que no se tocan |
+| Vuelta, con distancias | $2$, y $\frac{3}{2}$ con más trabajo | el árbol más barato (para $\frac{3}{2}$, además, otro) |
+| Vuelta, con precios cualesquiera | ninguna posible (si P ≠ NP) | |
+| Mochila | $1 - \varepsilon$, tan cerca como se quiera | la tabla, con valores redondeados |
+| A la ciudad más cercana | ninguna | |
+
+Los problemas de la tabla son todos NP-completos, y como tales, el mismo problema. Para aproximarlos **no** son el mismo: la traducción de uno a otro conserva el sí y el no, pero no conserva lo cerca que se está.
+
+## De vuelta a la furgoneta
+
+Con $25$ pueblos: se calcula el árbol, se rodea, y se desenreda. Menos de una centésima de segundo. Quien lleve la ruta puede decir: «no sé si es la mejor, pero está demostrado que a la mejor no le saca más de esto». Con el árbol como suelo, ese margen suele rondar el $30$ %. Con un suelo mejor, como el de la pieza (el árbol de todas las ciudades menos una, más los dos tramos más cortos de esa), baja a menudo cerca del $10$ %. Cuando es así de pequeño, seguramente hay cosas más urgentes que mejorar.
+
+## Más allá de la vuelta
+
+### Sin garantía y a mucha honra
+
+Muchos métodos que funcionan de maravilla no tienen ninguna garantía. Desenredar es uno: se parte de una solución y se hacen pequeños cambios mientras mejoren. Se llama **búsqueda local**, y se puede quedar atascada en una solución que ningún cambio pequeño mejora. Para salir se permite empeorar de vez en cuando, o se empieza muchas veces desde lugares distintos. Es un campo entero de la inteligencia artificial.
+
+!!!code: Pruébalo: empezar muchas veces
+   ~~~~ Julia live
+   Random.seed!(6)
+   D = distancias([(rand(), rand()) for _ in 1:60])
+   suelo = sum(first, arbol_mas_barato(D))
+   intentos = [lo_que_mide(D, desenredar(D, randperm(60))) for _ in 1:200]
+   @printf("un intento: %.3f    el mejor de 200: %.3f\n",
+           intentos[1] / suelo, minimum(intentos) / suelo)
+   histogram(intentos ./ suelo; bins = 25, label = "",
+             xlabel = "lo que mide la vuelta (el árbol = 1)",
+             ylabel = "intentos")
+   ~~~~
+
+### El récord
+
+Para casos concretos se ha llegado mucho más lejos. Se conoce la vuelta más corta, con demostración, para mapas de **decenas de miles** de puntos. Se usan suelos mucho mejores que el árbol y las ideas del capítulo siguiente. NP-completo no quiere decir imposible. Quiere decir que no hay un método que sea rápido **siempre**.
+
+## Qué ganamos
+
+!!!note: Lo que dio el experimento
+   Un método que parecía bueno, el de la ciudad más cercana, y un mapa que lo deja en evidencia. En los casos corrientes, unos retoques sencillos llegan casi a lo mejor.
+
+!!!note: Lo que dio la teoría
+   - **Un suelo.** Saber que se está cerca de lo mejor sin conocer lo mejor.
+   - **Garantías distintas** para problemas que parecían el mismo.
+   - **El precio de una condición.** Sin la desigualdad triangular no se puede asegurar nada.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **si no puedes encontrar lo mejor, busca algo de lo que lo mejor no pueda bajar**.
+
+## Ejercicios
+
+!!!ejercicio:#ej-cubos Cajas y cubos
+   Hay que meter objetos en cajas de capacidad $1$, con las menos cajas posibles. La regla: cada objeto, a la **primera** caja en que quepa, y si no cabe en ninguna, a una nueva. ¿Cuántas usa? (Demuestra después que nunca pasa del doble de las necesarias.)
+
+   ~~~~ Julia live ejercicio
+   function cajas(tallas)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   cajas([0.5, 0.75, 0.5, 0.25]) == 2
+   cajas([0.75, 0.75, 0.75]) == 3
+   cajas([0.25, 0.5, 0.75, 0.5]) == 3          # la regla no es perfecta
+   cajas(fill(0.25, 100)) == 25
+   ~~~~
+
+   ~~~~ Julia solucion
+   function cajas(tallas)
+       llenas = Float64[]
+       for t in tallas
+           i = findfirst(c -> c + t <= 1, llenas)
+           i === nothing ? push!(llenas, t) : (llenas[i] += t)
+       end
+       return length(llenas)
+   end
+   ~~~~
+
+!!!ejercicio:#ej-suelo Un suelo para los vigilantes
+   Escribe una función que dé un **suelo** para el número de vigilantes: el número de pasillos que no se tocan entre sí, eligiéndolos por orden.
+
+   ~~~~ Julia live ejercicio
+   function suelo_vigilantes(parejas)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   suelo_vigilantes([(1, 2), (3, 4), (5, 6)]) == 3
+   suelo_vigilantes([(1, 2), (2, 3), (3, 4)]) == 2
+   suelo_vigilantes([(1, k) for k in 2:50]) == 1
+   length(vigilantes_a_pares([(1, 2), (2, 3), (3, 4)])) == 2 * suelo_vigilantes([(1, 2), (2, 3), (3, 4)])
+   ~~~~
+
+   ~~~~ Julia solucion
+   function suelo_vigilantes(parejas)
+       tocados, k = Set{Int}(), 0
+       for (a, b) in parejas
+           if !(a in tocados) && !(b in tocados)
+               push!(tocados, a, b)
+               k += 1
+           end
+       end
+       return k
+   end
+   ~~~~
+
+!!!ejercicio:#ej-reparto Dos máquinas
+   Hay que repartir unas tareas, con sus duraciones, entre dos máquinas, de modo que acaben lo antes posible. La regla: de la más larga a la más corta, cada tarea a la máquina **menos cargada**. Devuelve cuándo acaba la última.
+
+   ~~~~ Julia live ejercicio
+   function dos_maquinas(tareas)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   dos_maquinas([3, 3, 2, 2, 2]) == 7            # y lo mejor es 6
+   dos_maquinas([5]) == 5
+   dos_maquinas([1, 2, 3, 4]) == 5
+   dos_maquinas(1:100) == 2525
+   ~~~~
+
+   ~~~~ Julia solucion
+   function dos_maquinas(tareas)
+       carga = [0, 0]
+       for t in sort(collect(tareas); rev = true)
+           carga[argmin(carga)] += t
+       end
+       return maximum(carga)
+   end
+   ~~~~
+
+!!!ejercicio:#ej-uno Con uno basta
+   En vez de poner dos vigilantes en cada pasillo sin vigilar, ponemos **uno**, en el extremo de menor número. Encuentra museos en que se usen muchísimos más de los necesarios. ¿Qué parte de la demostración falla?
+
+!!!ejercicio:#ej-corte-grande Partir en dos
+   Hay que repartir los lugares de una red en dos equipos para que haya el **mayor** número posible de uniones entre equipos. Demuestra que, poniendo cada lugar en el equipo donde tenga menos uniones con los ya puestos, se consigue al menos la mitad de lo mejor. ¿Cuál es aquí el techo?
+
+!!!ejercicio:#ej-cruces Sin cruces
+   Demuestra que la mejor vuelta entre puntos del plano no se cruza consigo misma (si los puntos no están todos en línea). ¿Es verdad lo contrario: una vuelta sin cruces es la mejor?
+
+## Referencias
+
+<div class="referencias" data-lecturas="kleinberg2005"></div>

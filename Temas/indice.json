@@ -1,0 +1,165 @@
+{
+ "descripcion": "El ÍNDICE del libro: partes y capítulos, en orden. La sección «Contenido» de la portada se genera desde aquí (herramientas/indice/indice.jl; en el panel, página «Contenido»).",
+ "partes": [
+  {
+   "titulo": "Introducción",
+   "banda": true,
+   "capitulos": [
+    {
+     "carpeta": "Introduccion",
+     "titulo": "Introducción",
+     "descripcion": "Dos cartas que suman cien, buscadas de dos maneras: el libro entero en pequeño, qué te vas a encontrar, por qué está cada cosa y cómo leerlo",
+     "numerado": false
+    }
+   ]
+  },
+  {
+   "titulo": "Parte I · Contar el trabajo",
+   "capitulos": [
+    {
+     "carpeta": "Adivinar_un_Numero",
+     "titulo": "Adivinar un número",
+     "descripcion": "¿Cuántas preguntas hacen falta para encontrar uno entre mil? La búsqueda binaria, por qué acierta siempre y por qué nadie puede hacerlo con menos",
+     "numerado": true
+    },
+    {
+     "carpeta": "El_Doble_de_Datos",
+     "titulo": "El doble de datos",
+     "descripcion": "Un programa que con el doble de datos tarda cuatro veces más: cómo crece un coste, la notación O y lo que esconde",
+     "numerado": true
+    },
+    {
+     "carpeta": "Ordenar_una_Baraja",
+     "titulo": "Ordenar una baraja",
+     "descripcion": "Carta a carta o a mitades: inserción, mezcla y el límite que ningún método basado en comparar puede bajar",
+     "numerado": true
+    }
+   ]
+  },
+  {
+   "titulo": "Parte II · Partir y repartir",
+   "capitulos": [
+    {
+     "carpeta": "Multiplicar_con_Menos",
+     "titulo": "Multiplicar con menos",
+     "descripcion": "La multiplicación de la escuela se puede mejorar: Karatsuba, las ecuaciones de recurrencia y el teorema maestro",
+     "numerado": true
+    },
+    {
+     "carpeta": "Un_Pivote_al_Azar",
+     "titulo": "Un pivote al azar",
+     "descripcion": "Un método que puede salir muy mal y casi nunca sale mal: la ordenación rápida, el coste esperado y la mediana sin ordenar",
+     "numerado": true
+    },
+    {
+     "carpeta": "Encontrar_sin_Buscar",
+     "titulo": "Encontrar sin buscar",
+     "descripcion": "Un nombre entre un millón, casi a la primera: tablas de dispersión, familias universales y el coste amortizado",
+     "numerado": true
+    }
+   ]
+  },
+  {
+   "titulo": "Parte III · Decidir por partes",
+   "capitulos": [
+    {
+     "carpeta": "No_Calcular_Dos_Veces",
+     "titulo": "No calcular dos veces",
+     "descripcion": "¿Cuánto se parecen dos palabras? La distancia de edición y la programación dinámica: guardar lo que ya se sabe",
+     "numerado": true
+    },
+    {
+     "carpeta": "Coger_lo_Mejor_Ahora",
+     "titulo": "Coger lo mejor ahora",
+     "descripcion": "Una sala y demasiadas charlas: cuándo acierta la avaricia, cuándo se equivoca y cómo se demuestra",
+     "numerado": true
+    }
+   ]
+  },
+  {
+   "titulo": "Parte IV · Redes",
+   "capitulos": [
+    {
+     "carpeta": "El_Camino_mas_Corto",
+     "titulo": "El camino más corto",
+     "descripcion": "Por dónde ir de una ciudad a otra: anchura, Dijkstra y lo que pasa cuando un tramo resta",
+     "numerado": true
+    },
+    {
+     "carpeta": "Unir_Todos_los_Pueblos",
+     "titulo": "Unir todos los pueblos",
+     "descripcion": "La red de cables más barata: árboles recubridores, la propiedad del corte y conjuntos que se unen",
+     "numerado": true
+    },
+    {
+     "carpeta": "El_Cuello_de_Botella",
+     "titulo": "El cuello de botella",
+     "descripcion": "Cuánta agua cabe por una red de tuberías: flujo máximo, corte mínimo y repartir tareas",
+     "numerado": true
+    }
+   ]
+  },
+  {
+   "titulo": "Parte V · Cuando cuesta demasiado",
+   "capitulos": [
+    {
+     "carpeta": "Facil_de_Comprobar",
+     "titulo": "Fácil de comprobar",
+     "descripcion": "Encontrar la solución puede llevar siglos y comprobarla, un momento: las clases P y NP y la pregunta abierta más famosa",
+     "numerado": true
+    },
+    {
+     "carpeta": "El_Mismo_Problema_Disfrazado",
+     "titulo": "El mismo problema, disfrazado",
+     "descripcion": "Miles de problemas que son uno solo: reducciones, el teorema de Cook y Levin y cómo reconocer un problema NP-completo",
+     "numerado": true
+    },
+    {
+     "carpeta": "Casi_lo_Mejor",
+     "titulo": "Casi lo mejor",
+     "descripcion": "Una vuelta por todas las ciudades, como mucho el doble de larga que la mejor: algoritmos con garantía, y dónde no puede haberla",
+     "numerado": true
+    },
+    {
+     "carpeta": "Buscar_sin_Mirarlo_Todo",
+     "titulo": "Buscar sin mirarlo todo",
+     "descripcion": "Resolver lo difícil de todos modos: vuelta atrás, podas, encontrarse a mitad de camino y problemas con un parámetro pequeño",
+     "numerado": true
+    },
+    {
+     "carpeta": "Dudar_un_Poco",
+     "titulo": "Dudar un poco",
+     "descripcion": "¿Es primo este número de trescientas cifras? Algoritmos que se equivocan con una probabilidad tan pequeña como se quiera",
+     "numerado": true
+    }
+   ]
+  },
+  {
+   "titulo": "Apéndices",
+   "banda": true,
+   "capitulos": [
+    {
+     "carpeta": "Matematicas_que_se_Usan",
+     "titulo": "Matemáticas que se usan",
+     "descripcion": "Logaritmos, sumas, inducción, grafos y restos: lo justo, con el sitio del libro en que hace falta",
+     "numerado": true,
+     "letra": "A"
+    },
+    {
+     "carpeta": "Contar_y_Medir_en_Julia",
+     "titulo": "Contar y medir en Julia",
+     "descripcion": "Lo imprescindible de Julia para leer, cambiar y escribir los experimentos del libro, y cómo no engañarse con un cronómetro",
+     "numerado": true,
+     "letra": "B"
+    },
+    {
+     "carpeta": "Mas_Alla_de_NP",
+     "titulo": "Más allá de P y NP",
+     "descripcion": "Problemas que se sabe que son difíciles, la memoria como recurso y la frontera con lo que no se puede calcular",
+     "numerado": true,
+     "letra": "C"
+    }
+   ]
+  }
+ ]
+}

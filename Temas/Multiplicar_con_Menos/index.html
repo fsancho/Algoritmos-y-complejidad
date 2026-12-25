@@ -1,0 +1,330 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Multiplicar con menos
+
+Al [ordenar una baraja](../Ordenar_una_Baraja/index.html), partir por la mitad nos salió muy bien. En este capítulo partimos algo que parece intocable: la multiplicación que aprendimos en la escuela. Descubriremos que partir, por sí solo, **no ahorra nada**, y qué hay que añadir para que ahorre.
+
+## El problema
+
+!!!note: Dos números de mil cifras
+   Hay que multiplicar dos números de mil cifras cada uno, a mano o con un programa que solo sabe las tablas de multiplicar, hasta la del nueve. Con el método de la escuela, cada cifra de uno se multiplica por cada cifra del otro: **un millón** de productos. **¿Se puede hacer con menos?**
+
+El método tiene miles de años, y nadie había encontrado uno que creciera más despacio. En 1960, en Moscú, Kolmogorov expuso en un seminario su conjetura: no lo hay. Cosa de una semana después, un estudiante de veintitrés años, Anatoli Karatsuba, le llevó uno [@karatsuba1962].
+
+No era un problema de juguete. Tu navegador multiplica números de cientos de cifras cada vez que abre una página segura.
+
+## La idea
+
+Partimos cada número en dos mitades. Por ejemplo, $1234 = 12 \cdot 100 + 34$ y $5678 = 56 \cdot 100 + 78$. Para multiplicarlos hacen falta cuatro productos de números de la mitad de cifras:
+
+$$12 \cdot 56, \qquad 12 \cdot 78, \qquad 34 \cdot 56, \qquad 34 \cdot 78$$
+
+Los dos de en medio solo aparecen **sumados**. Y esa suma se puede tener sin calcular ninguno de los dos:
+
+$$(12 + 34)\,(56 + 78) = 12 \cdot 56 \;+\; \underbrace{12 \cdot 78 + 34 \cdot 56}_{\text{lo que buscamos}} \;+\; 34 \cdot 78$$
+
+Un solo producto nuevo, y se le restan dos que ya teníamos. **Tres productos en vez de cuatro.**
+
+:::pieza karatsuba
+
+El cuadrado son todos los productos de una cifra por otra, los de la escuela. Cada vez que partimos nos ahorramos un cuarto de lo que queda. Pasa a «Con cuatro partes» y mira lo que se ahorra entonces.
+
+!!!observacion: La idea
+   Un cuarto menos no es gran cosa. Pero dentro de cada una de las tres partes hay **otra multiplicación**, y se puede volver a ahorrar un cuarto. Y otra vez dentro. El ahorro se multiplica por sí mismo.
+
+## Experimentar
+
+!!!code: Pruébalo: contar productos
+   Cada método multiplica dos números al azar. Comprobamos el resultado con el de Julia, y contamos los productos de números pequeños.
+
+   ~~~~ Julia live
+   include("Multiplicar.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(1)
+   println("cifras    escuela      ×   Karatsuba      ×   ¿bien?")
+   antes = (NaN, NaN)
+   for n in 2 .^ (3:10)
+       a, b = rand(1:9, n), rand(1:9, n)
+       c1 = veces(p -> de_escuela(a, b; por = p), *)
+       c2 = veces(p -> karatsuba(a, b; por = p), *)
+       bien = numero(karatsuba(a, b)) == numero(a) * numero(b)
+       @printf("%6d %10d %6.2f %11d %6.2f   %s\n", n, c1,
+               c1 / antes[1], c2, c2 / antes[2], bien)
+       antes = (c1, c2)
+   end
+   ~~~~
+
+Con mil cifras, de un millón de productos a menos de sesenta mil. Y la columna importante es la «×» de Karatsuba: al doblar las cifras, el coste no se multiplica por cuatro, sino por **tres**. Según la [prueba del doble](../El_Doble_de_Datos/index.html), crece como $n^k$ con $2^k = 3$. Es decir, $k = \log_2 3 \approx 1.585$. Un exponente que no es entero.
+
+## La teoría
+
+### Tres en vez de cuatro
+
+!!!alg:#karatsuba Karatsuba
+   Para multiplicar $a$ y $b$, de $n$ cifras (con $n > 1$):
+
+   1. Se parten: $a = a_1 \cdot 10^m + a_0$ y $b = b_1 \cdot 10^m + b_0$, con $m = \lceil n/2 \rceil$.
+   2. Se calculan, **del mismo modo**, tres productos: $A = a_1 b_1$, $B = a_0 b_0$ y $C = (a_1 + a_0)(b_1 + b_0)$.
+   3. El resultado es $A \cdot 10^{2m} + (C - A - B) \cdot 10^m + B$.
+
+Es correcto porque $C - A - B = a_1 b_0 + a_0 b_1$. Multiplicar por $10^m$ no cuesta nada: es correr las cifras. Quedan unas cuantas sumas y restas de números de unas $n$ cifras, que cuestan un múltiplo de $n$.
+
+Las sumas $a_1 + a_0$ y $b_1 + b_0$ pueden tener una cifra más que la mitad. Eso cambia la constante, no la manera de crecer, y no lo tendremos en cuenta. (Nuestro programa deja las llevadas para el final: por eso cuenta productos de números pequeños, y no siempre de una cifra.)
+
+Si llamamos $T(n)$ al coste con $n$ cifras, tenemos una ecuación en la que $T$ aparece a los dos lados:
+
+$$T(n) = 3\,T\!\left(\tfrac{n}{2}\right) + c\,n$$
+
+Se llama una **recurrencia**. En la de la mezcla había un $2$ donde aquí hay un $3$. Vale la pena resolverlas todas de una vez.
+
+### La cuenta por niveles
+
+Un problema de tamaño $n$ se parte en $a$ problemas de tamaño $\frac{n}{b}$, y partir y juntar cuesta $c\,n^d$. En el nivel $k$ hay $a^k$ problemas, cada uno de tamaño $\frac{n}{b^k}$. El trabajo de ese nivel es
+
+$$a^k \cdot c \left(\frac{n}{b^k}\right)^d = c\,n^d \left(\frac{a}{b^d}\right)^k$$
+
+Todo depende de un solo número, $r = \frac{a}{b^d}$: por cuánto se multiplica el trabajo **al bajar un nivel**.
+
+!!!teorema:#maestro Partir y juntar
+   Si $T(n) = a\,T\!\left(\frac{n}{b}\right) + c\,n^d$, con $a \ge 1$, $b > 1$, $c > 0$ y $d \ge 0$, entonces
+
+   - si $a < b^d$, cada nivel cuesta menos que el anterior y manda el primero: $T(n)$ es $\Theta(n^d)$;
+   - si $a = b^d$, todos cuestan igual: $T(n)$ es $\Theta(n^d \log n)$;
+   - si $a > b^d$, cada nivel cuesta más y manda el último: $T(n)$ es $\Theta(n^{\log_b a})$.
+
+!!!demo: Demostración
+   Tomamos $n$ potencia de $b$. Hay $L = \log_b n$ niveles debajo del primero, y el trabajo total es $c\,n^d\,(1 + r + r^2 + \cdots + r^L)$, salvo la constante de los problemas de tamaño $1$. Es una suma geométrica.
+
+   Si $r < 1$, está entre $1$ y $\frac{1}{1 - r}$, una constante. Si $r = 1$, vale $L + 1$. Si $r > 1$, está entre $r^L$ y $\frac{r}{r - 1}\,r^L$. Y entonces
+
+   $$n^d\, r^L = n^d\, \frac{a^L}{(b^L)^d} = n^d\,\frac{a^L}{n^d} = a^{\log_b n} = n^{\log_b a}$$
+
+   Los demás tamaños quedan entre dos potencias de $b$, y como el coste no baja al crecer $n$, solo cambia la constante.
+
+Ya está todo resuelto:
+
+- La mezcla: $a = 2$, $b = 2$, $d = 1$. Caso de en medio, $\Theta(n \log n)$.
+- Multiplicar partiendo en **cuatro**: $a = 4$. Último caso, $n^{\log_2 4} = n^2$. Lo mismo que en la escuela.
+- Karatsuba: $a = 3$. Último caso, $n^{\log_2 3} \approx n^{1.585}$.
+
+!!!observacion: Dónde está el ahorro
+   Partir no ahorra nada. Lo que ahorra es **resolver menos partes** de las que salen. En el último caso, bajar $a$ de cuatro a tres cambia el exponente. Hacer las sumas el doble de rápido solo cambiaría la constante.
+
+### La misma trampa, con matrices
+
+Multiplicar dos matrices de $n \times n$ como siempre necesita $n^3$ productos. Partidas en cuatro bloques, son $8$ productos de matrices de la mitad de lado: $n^{\log_2 8} = n^3$, nada nuevo. En 1969, {@strassen1969} encontró cómo hacerlo con **siete**.
+
+!!!teorema:#strassen Strassen
+   Dos matrices de $n \times n$ se multiplican con $O(n^{\log_2 7})$ operaciones, y $\log_2 7 \approx 2.807$.
+
+!!!demo: Demostración
+   Los siete productos están escritos en la función `strassen` de la librería, y que dan el resultado se comprueba desarrollándolos. Hay además $18$ sumas de matrices de lado $\frac{n}{2}$, con coste $\Theta(n^2)$. La recurrencia es $T(n) = 7\,T\!\left(\frac{n}{2}\right) + c\,n^2$. Como $7 > 2^2$, estamos en el último caso. Si $n$ no es potencia de $2$, se completan las matrices con ceros hasta la siguiente, que no llega a $2n$: solo cambia la constante.
+
+## Verificar
+
+### Lo que el teorema predice
+
+!!!code: Pruébalo: exponentes que no son enteros
+   Strassen con matrices de lado $2, 4, \ldots, 64$, comprobado con el producto de Julia. En una gráfica con escalas logarítmicas, la pendiente es el exponente.
+
+   ~~~~ Julia live
+   lados = 2 .^ (1:6)
+   siete = map(lados) do n
+       A, B = rand(-9:9, n, n), rand(-9:9, n, n)
+       @assert strassen(A, B) == A * B
+       veces(p -> strassen(A, B; por = p), *)
+   end
+   println("lado 64: ", siete[end], " productos en vez de ", 64^3)
+
+   cifras_n = 2 .^ (1:10)
+   tres = [veces(p -> karatsuba(ones(Int, n), ones(Int, n); por = p), *)
+           for n in cifras_n]
+   plot(cifras_n, cifras_n .^ 2; xscale = :log10, yscale = :log10,
+        label = "escuela, n²",
+        xticks = 10 .^ (0:3), yticks = 10 .^ (0:2:6),
+        xlabel = "n", ylabel = "productos", legend = :topleft)
+   scatter!(cifras_n, tres; label = "Karatsuba")
+   plot!(cifras_n, cifras_n .^ log2(3); label = "n^1.585")
+   scatter!(lados, siete; label = "Strassen")
+   plot!(lados, lados .^ log2(7); label = "n^2.807")
+   ~~~~
+
+### Romper una hipótesis: números pequeños
+
+Hemos contado productos. Pero Karatsuba, a cambio de quitar productos, **añade sumas**, copias y llamadas. ¿Compensa siempre?
+
+!!!code: Pruébalo: con un cronómetro
+   El mismo producto de $1024$ cifras, partiendo solo hasta cierto tamaño. A partir de ahí, el método de la escuela.
+
+   ~~~~ Julia live
+   a, b = rand(1:9, 1024), rand(1:9, 1024)
+   ms(f) = 1000 * minimum(@elapsed(f()) for _ in 1:30)
+   de_escuela(a, b); karatsuba(a, b)
+   @printf("escuela                  %7.3f ms\n",
+           ms(() -> de_escuela(a, b)))
+   for h in (1, 4, 16, 64, 256)
+       @printf("Karatsuba hasta %3d      %7.3f ms\n", h,
+               ms(() -> karatsuba(a, b; hasta = h)))
+   end
+   ~~~~
+
+Los tiempos cambian de un ordenador a otro, pero el dibujo es siempre el mismo. Partir hasta el final es un **desastre**: el método que hace dieciocho veces menos productos tarda mucho más que el de la escuela. Si se para bastante antes (aquí, en $64$ cifras o en $256$), gana. Es lo que vimos con los datos pequeños en [El doble de datos](../El_Doble_de_Datos/index.html). Los programas de verdad combinan los dos métodos, y buscan con un cronómetro dónde cambiar de uno a otro.
+
+### Romper otra: no aprovechar el truco
+
+¿Y si partimos por la mitad, pero hacemos los cuatro productos?
+
+!!!code: Pruébalo: partir por partir
+   ~~~~ Julia live
+   function en_cuatro(a, b; por = *)
+       n = length(a)
+       n == 1 && return [por(a[1], b[1])]
+       m = n ÷ 2
+       P, S = 1:m, m+1:n
+       r = zeros(Int, 2n - 1)
+       r[1:n-1] += en_cuatro(a[P], b[P]; por)
+       r[m+1:m+n-1] += en_cuatro(a[P], b[S]; por)
+       r[m+1:m+n-1] += en_cuatro(a[S], b[P]; por)
+       r[n+1:2n-1] += en_cuatro(a[S], b[S]; por)
+       return r
+   end
+   a, b = rand(1:9, 256), rand(1:9, 256)
+   println("en cuatro partes: ", veces(p -> en_cuatro(a, b; por = p), *))
+   println("escuela:          ", 256^2)
+   println("Karatsuba:        ", veces(p -> karatsuba(a, b; por = p), *))
+   ~~~~
+
+Exactamente los mismos productos que en la escuela, en otro orden. El truco no está en partir.
+
+## Resultados
+
+| Problema | Partes ($a$) | Tamaño | Juntar | Coste |
+|---|:---:|:---:|:---:|:---:|
+| Búsqueda binaria | $1$ | $n/2$ | $1$ | $\log n$ |
+| Mezcla | $2$ | $n/2$ | $n$ | $n \log n$ |
+| Multiplicar, en cuatro | $4$ | $n/2$ | $n$ | $n^2$ |
+| Karatsuba | $3$ | $n/2$ | $n$ | $n^{1.585}$ |
+| Matrices, en ocho | $8$ | $n/2$ | $n^2$ | $n^3$ |
+| Strassen | $7$ | $n/2$ | $n^2$ | $n^{2.807}$ |
+
+## De vuelta a las mil cifras
+
+Sí, se puede con menos: unos sesenta mil productos en vez de un millón. Y no es el final. Partiendo en tres trozos se pueden hacer cinco productos en vez de nueve, y el exponente baja a $\log_3 5 \approx 1.465$. Partiendo en más, baja más, aunque las sumas crecen.
+
+¿Hasta dónde? En 1971, Schönhage y Strassen llegaron con otras ideas muy cerca de $n \log n$, y supusieron que ese era el límite. Alcanzarlo costó casi cincuenta años: lo hicieron {@harvey2021}. Que no se pueda bajar de ahí sigue siendo una **conjetura**. Es prudente recordar lo que pasó con la de Kolmogorov.
+
+## Más allá de la multiplicación
+
+### Un exponente que ya tenía nombre
+
+El dibujo de la pieza, con el cuarto que falta dentro de cada cuarto, es un viejo conocido: el triángulo de Sierpinski, dibujado en un cuadrado. Está hecho de **tres** copias de sí mismo a **mitad** de tamaño, y por eso los geómetras dicen que su dimensión es $\log_2 3$. Es el mismo número por la misma razón. Contar los productos de Karatsuba es medir un fractal.
+
+### Las matrices, aún abiertas
+
+Con las matrices no se sabe ni siquiera cuál es el exponente. Desde Strassen se ha ido bajando, y hoy va por debajo de $2.372$. Por abajo, solo se sabe que no puede ser menor que $2$, porque hay que mirar todos los números. Los métodos con los exponentes más bajos no se usan nunca: sus constantes son gigantescas. El de Strassen, sí.
+
+### Elevar a una potencia
+
+Calcular $x^{1000}$ multiplicando de uno en uno son $999$ productos. Pero $x^{1000} = (x^{500})^2$, y $x^{500} = (x^{250})^2$. Cada paso deja el exponente en la mitad: $T(n) = T\!\left(\frac{n}{2}\right) + c$, que es $\Theta(\log n)$. Lo programarás en los ejercicios, y nos hará falta para [reconocer números primos](../Dudar_un_Poco/index.html).
+
+## Qué ganamos
+
+!!!note: Lo que dio el experimento
+   El exponente $1.585$, visto antes de entenderlo. Y un aviso: contar solo los productos favorece al método que los cambia por sumas. El cronómetro dijo dónde hay que dejar de partir.
+
+!!!note: Lo que dio la teoría
+   - **Un truco.** Un producto y dos restas en lugar de dos productos.
+   - **Una regla.** El coste de partir y juntar depende de si el trabajo crece o mengua de un nivel a otro.
+   - **Dónde buscar.** Cuando manda el último nivel, lo que importa es el número de partes, no lo rápido que se junten.
+   - **Una lección de humildad.** Que un método tenga miles de años no demuestra que no haya otro mejor.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **partir no ahorra; ahorra resolver menos partes de las que salen**.
+
+## Ejercicios
+
+!!!ejercicio:#ej-potencia Una potencia con pocos productos
+   Escribe una función que calcule $x^n$ con $O(\log n)$ productos. Usa la función `por` que recibe, para que se puedan contar.
+
+   ~~~~ Julia live ejercicio
+   function potencia(x, n; por = *)
+       return x   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   potencia(3, 5) == 243
+   potencia(2, 0) == 1
+   potencia(big(7), 1000) == big(7)^1000
+   veces(p -> potencia(big(2), 1000; por = p), *) <= 20
+   ~~~~
+
+   ~~~~ Julia solucion
+   function potencia(x, n; por = *)
+       n == 0 && return one(x)
+       n == 1 && return x
+       mitad = potencia(x, n ÷ 2; por)
+       cuadrado = por(mitad, mitad)
+       return iseven(n) ? cuadrado : por(cuadrado, x)
+   end
+   ~~~~
+
+!!!ejercicio:#ej-complejos Complejos con tres productos
+   $(a + bi)(c + di) = (ac - bd) + (ad + bc)\,i$ usa cuatro productos. Hazlo con tres. La función devuelve la parte real y la imaginaria.
+
+   ~~~~ Julia live ejercicio
+   function producto_complejo(a, b, c, d; por = *)
+       return (0, 0)   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   producto_complejo(1, 2, 3, 4) == (-5, 10)
+   producto_complejo(0, 1, 0, 1) == (-1, 0)
+   veces(p -> producto_complejo(5, 6, 7, 8; por = p), *) == 3
+   ~~~~
+
+   ~~~~ Julia solucion
+   function producto_complejo(a, b, c, d; por = *)
+       A, B = por(a, c), por(b, d)
+       C = por(a + b, c + d)
+       return (A - B, C - A - B)
+   end
+   ~~~~
+
+!!!ejercicio:#ej-regla La regla, programada
+   Escribe una función que reciba $a$, $b$ y $d$, y devuelva el exponente de $n$ en la solución de $T(n) = a\,T(n/b) + c\,n^d$, y si lleva además un logaritmo.
+
+   ~~~~ Julia live ejercicio
+   function crece(a, b, d)
+       return (0.0, false)   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   crece(2, 2, 1) == (1, true)                  # la mezcla
+   crece(3, 2, 1)[1] ≈ log2(3)                  # Karatsuba
+   crece(1, 2, 0) == (0, true)                  # la búsqueda binaria
+   crece(7, 2, 2)[1] ≈ log2(7)
+   crece(7, 2, 2)[2] == false
+   crece(2, 2, 2) == (2, false)
+   ~~~~
+
+   ~~~~ Julia solucion
+   function crece(a, b, d)
+       a == b^d && return (d, true)
+       return a < b^d ? (d, false) : (log(b, a), false)
+   end
+   ~~~~
+
+!!!ejercicio:#ej-cuadrados ¿Es más fácil elevar al cuadrado?
+   Alguien anuncia un método para calcular **cuadrados** mucho más rápido que cualquier multiplicación. Demuestra que entonces también multiplica más rápido. (Pista: $(a + b)^2$.)
+
+!!!ejercicio:#ej-toom En tres trozos
+   Al partir en tres trozos bastan cinco productos. Escribe la recurrencia y comprueba el exponente. Con cuatro trozos bastan siete. ¿Qué exponente sale con $k$ trozos y $2k - 1$ productos cuando $k$ crece?
+
+!!!ejercicio:#ej-suma-niveles Un caso para cada uno
+   Para $T(n) = a\,T\!\left(\frac{n}{2}\right) + n^2$, calcula el trabajo de los cuatro primeros niveles con $a = 2$, $a = 4$ y $a = 8$. ¿Cuál es el nivel que manda en cada caso?
+
+## Referencias
+
+<div class="referencias" data-lecturas="cormen2022,erickson2019"></div>

@@ -1,0 +1,323 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Encontrar sin buscar
+
+En el [primer capítulo](../Adivinar_un_Numero/index.html) demostramos que para encontrar un nombre entre mil hacen falta diez preguntas, y que nadie puede hacerlo con menos. En este lo haremos con **una o dos**. No hay contradicción: vamos a cambiar las preguntas. Y para que nadie pueda estropearlo, volveremos a tirar un dado.
+
+## El problema
+
+!!!note: ¿Está en la lista?
+   Un aparcamiento tiene un millón de matrículas autorizadas. Cada vez que llega un coche hay que decidir si la suya está en la lista. Llegan muchos, y además la lista cambia todo el rato: se añaden y se quitan matrículas. **¿Cuántas hay que mirar para saber si una está?**
+
+Con la lista ordenada, unas veinte. Pero mantenerla ordenada mientras cambia es caro: para meter una hay que correr muchas. Lo ideal sería llegar **directamente** al lugar en el que tiene que estar.
+
+## La idea
+
+Es lo que hace cualquiera al guardar las cartas de un vecindario en casilleros: la de la calle Alta, $3$, no se busca. Se sabe dónde va. Necesitamos una regla que, mirando solo la matrícula, diga en qué **cajón** está. Si en ese cajón hay una o dos, basta con mirarlas.
+
+:::pieza cajones
+
+De entrada, la regla es el resto de dividir entre $20$. Con claves cualesquiera va bien: hay algún cajón más lleno que otro, y nada más. Pulsa «Claves con mala idea»: todas son múltiplos de $20$. Y después, sin cambiar las claves, «Función al azar».
+
+!!!observacion: La idea
+   La regla no necesita saber nada de las claves: solo **repartirlas**. Y como cualquier regla fija reparte mal algunas claves, no se fija. Se elige al azar entre muchas.
+
+## Experimentar
+
+!!!code: Pruébalo: cuánto cuesta encontrar
+   Mil claves en mil cajones, con cuatro combinaciones: claves al azar o preparadas, y regla fija o elegida al azar.
+
+   ~~~~ Julia live
+   include("Dispersion.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(1)
+   function coste_medio(claves, cajon, m)
+       t = Tabla(m, cajon)
+       foreach(x -> meter!(t, x), claves)
+       c = mean(veces(ig -> esta(t, x; igual = ig), ==) for x in claves)
+       return c, el_mas_lleno(t)
+   end
+   n = m = 1000
+   al_azar = randperm(10^6)[1:n]
+   preparadas = 1000 .* (1:n)
+   fija = x -> mod(x, m) + 1
+   for (c, claves) in ("al azar" => al_azar, "preparadas" => preparadas)
+       for (r, regla) in ("fija" => fija, "al azar" => universal(m))
+           coste, lleno = coste_medio(claves, regla, m)
+           @printf("claves %-11s regla %-8s %6.2f de media %4d el máx.\n",
+                   c, r, coste, lleno)
+       end
+   end
+   ~~~~
+
+Tres de las cuatro combinaciones cuestan alrededor de **comparación y media**, o menos. La cuarta, regla fija y claves preparadas, es un desastre: todas caen en el mismo cajón, y buscar allí es mirarlas de una en una.
+
+¿Depende del número de claves? Si hay tantos cajones como claves, no.
+
+!!!code: Pruébalo: con cien veces más claves
+   ~~~~ Julia live
+   println("   claves   en la tabla   búsqueda binaria")
+   for n in (100, 1000, 10_000, 100_000)
+       claves = randperm(10^7)[1:n]
+       @printf("%9d %13.2f %18.1f\n", n,
+               coste_medio(claves, universal(n), n)[1], log2(n))
+   end
+   ~~~~
+
+El coste no crece. Es un peldaño que faltaba en la [escalera](../El_Doble_de_Datos/index.html): $O(1)$, constante. ¿Qué tiene que cumplir la función para que podamos estar seguros?
+
+## La teoría
+
+Tenemos $n$ claves y $m$ cajones. Una **función de dispersión** $h$ dice el cajón $h(x)$ de cada clave $x$. Dos claves en el mismo cajón son una **colisión**. No se pueden evitar: si hay más claves que cajones, alguno tiene que tener dos.
+
+### Ninguna función fija es segura
+
+!!!proposicion:#mala Siempre hay claves malas
+   Si hay más de $n\,m$ claves posibles, para cualquier función de dispersión existen $n$ claves que van **todas** al mismo cajón.
+
+!!!demo: Demostración
+   Repartimos todas las claves posibles entre los $m$ cajones. Si ninguno tuviera $n$, habría como mucho $m\,(n - 1)$ claves, y hay más.
+
+Con matrículas, nombres o direcciones hay muchísimas más claves posibles que cajones. Quien conozca la función puede elegir $n$ claves que la conviertan en una lista. No es una fantasía. {@crosby2003} mostraron que así se podía paralizar un servidor enviándole muy pocos datos, bien escogidos.
+
+### Elegir al azar
+
+!!!def:#universal Familia universal
+   Un conjunto de funciones de dispersión es **universal** si, al elegir una al azar, dos claves distintas cualesquiera colisionan con probabilidad a lo sumo $\frac{1}{m}$.
+
+Es la probabilidad que habría si cada clave fuera a un cajón al azar. La idea es de {@carter1979}. Lo importante es dónde está el azar: en la **función**, no en las claves. Da igual quién las haya puesto.
+
+!!!teorema:#coste-tabla Lo que cuesta una búsqueda
+   Con una función elegida al azar en una familia universal, y **sean cuales sean** las $n$ claves guardadas, buscar una clave cuesta de media
+
+   - a lo sumo $\frac{n}{m}$ comparaciones, si no está;
+   - a lo sumo $1 + \frac{n}{m}$ comparaciones, si está.
+
+!!!demo: Demostración
+   Buscamos $x$. Se compara a lo sumo con las claves que están en su cajón. Cada clave guardada distinta de $x$ está allí con probabilidad a lo sumo $\frac{1}{m}$. La media del número de las que están es la suma de esas probabilidades, a lo sumo $\frac{n}{m}$. Si $x$ está guardada, hay que añadir la comparación consigo misma.
+
+El cociente $\alpha = \frac{n}{m}$ es el **factor de carga**: cuántas claves tocan por cajón. Si no pasa de $1$, buscar cuesta de media menos de dos comparaciones. Con mil claves o con mil millones.
+
+La demostración es la misma idea de [Un pivote al azar](../Un_Pivote_al_Azar/index.html): contar por parejas, y sumar medias.
+
+### Una familia de verdad
+
+!!!teorema:#familia Dos números al azar bastan
+   Sea $p$ un primo mayor que todas las claves posibles. Las funciones
+
+   $$h(x) = \big((a\,x + b) \bmod p\big) \bmod m$$
+
+   con $a$ entre $1$ y $p - 1$ y $b$ entre $0$ y $p - 1$, son una familia universal.
+
+!!!demo: Demostración
+   Tomamos dos claves distintas, $x$ e $y$, y llamamos $r = (a\,x + b) \bmod p$ y $s = (a\,y + b) \bmod p$. Como $r - s$ es $a\,(x - y)$ módulo $p$, y $p$ es primo, $r \ne s$. Además, conociendo $r$ y $s$ se pueden despejar $a$ y $b$. Así que a cada una de las $p\,(p-1)$ elecciones de $(a, b)$ le corresponde una pareja $(r, s)$ distinta, con $r \ne s$. Elegir $(a, b)$ al azar es elegir al azar esa pareja.
+
+   Hay colisión si $r$ y $s$ dejan el mismo resto entre $m$. Fijado $r$, los números entre $0$ y $p - 1$ con su mismo resto, sin contarlo a él, son a lo sumo $\frac{p - 1}{m}$. De los $p - 1$ valores posibles de $s$, son una fracción $\frac{1}{m}$ como mucho.
+
+### La tabla que crece
+
+Falta un detalle. No sabemos de antemano cuántas claves habrá. Con pocos cajones, la carga sube; con demasiados, se malgasta memoria. La solución: cuando $n$ llega a $m$, se hace una tabla con **el doble** de cajones y se reparten todas otra vez. Esa inserción es carísima. ¿No lo estropea todo?
+
+!!!teorema:#amortizado El coste repartido
+   Empezando con un cajón y doblando cada vez que se llena, guardar $n$ claves obliga a mover claves menos de $2n$ veces en total.
+
+!!!demo: Demostración
+   Se dobla al llegar a $1, 2, 4, 8, \ldots$ claves, y cada vez se mueven todas las que hay. Si la última vez había $2^k$, con $2^k \le n$, el total es $1 + 2 + 4 + \cdots + 2^k = 2^{k+1} - 1 < 2n$.
+
+Alguna inserción es cara, pero son tan pocas que, repartido entre todas, cada una paga menos de dos movimientos. Se llama coste **amortizado**. Es una media, y no hay en ella ningún azar.
+
+## Verificar
+
+### Lo que el teorema predice
+
+!!!code: Pruébalo: la carga y el coste
+   Mil claves, las preparadas de antes, en tablas de tamaños distintos. Cada punto es la media de $40$ funciones; la línea, la cota del teorema.
+
+   ~~~~ Julia live
+   Random.seed!(3)
+   tamanos = [200, 250, 333, 500, 1000, 2000, 4000]
+   medidas = [mean(coste_medio(preparadas, universal(m), m)[1]
+                   for _ in 1:40) for m in tamanos]
+   cargas = 1000 ./ tamanos
+   scatter(cargas, medidas; label = "medido", legend = :topleft,
+           xlabel = "claves por cajón", ylabel = "comparaciones")
+   plot!(x -> 1 + x, 0, 5; label = "1 + n/m")
+   plot!(x -> 1 + x / 2, 0, 5; label = "1 + n/(2m)", linestyle = :dash)
+   ~~~~
+
+La cota se cumple con holgura. En una búsqueda con éxito, de media, solo hay que recorrer medio cajón. De ahí la línea de trazos, y de ahí la comparación y media del principio.
+
+### Romper una hipótesis: ampliar poco a poco
+
+¿Y si, en vez de doblar, añadimos cajones de cien en cien? Parece más prudente.
+
+!!!code: Pruébalo: cuántas veces se mueven las claves
+   ~~~~ Julia live
+   function movidas(n, siguiente)
+       m, total = 1, 0
+       for claves in 1:n-1                # al llenarse, se amplía
+           claves == m && (total += claves; m = siguiente(m))
+       end
+       return total
+   end
+   println("   claves    doblando   de 100 en 100")
+   for n in 10 .^ (3:6)
+       @printf("%9d %11d %15d\n", n, movidas(n, m -> 2m),
+               movidas(n, m -> m + 100))
+   end
+   ~~~~
+
+Al multiplicar las claves por diez, los movimientos de una columna se multiplican unas veces por ocho y otras por dieciséis (depende de cuándo tocó doblar), siempre por debajo de $2n$. Los de la otra, por unos **cien**. De cien en cien es $\Theta(n^2)$. Lo que funciona es crecer en proporción a lo que ya hay.
+
+### Romper otra: preguntar por el siguiente
+
+Una tabla de dispersión contesta «¿está?» en un instante. Pregúntale otra cosa: ¿cuál es la matrícula **siguiente** a esta, en orden? ¿Cuántas hay entre dos? No tiene ni idea. Las ha desperdigado a conciencia, y habría que mirarlas todas. La lista ordenada lo contesta con una búsqueda binaria. Es el precio: la función reparte tan bien porque **olvida el orden**.
+
+## Resultados
+
+| | Lista ordenada | Tabla de dispersión |
+|---|:---:|:---:|
+| ¿Está? | $\log_2 n$ | $O(1)$, de media |
+| Añadir una | $O(n)$, hay que correr | $O(1)$, de media y amortizado |
+| ¿Cuál es la siguiente? | $\log_2 n$ | $O(n)$ |
+| Peor caso de «¿está?» | $\log_2 n$ | $O(n)$, con probabilidad ridícula |
+| De qué depende | del orden | del azar de la función |
+
+## De vuelta al aparcamiento
+
+Con un millón de matrículas y un millón de cajones, comprobar una cuesta de media menos de dos comparaciones. Y con el doble de matrículas, si se ha ampliado la tabla, lo mismo.
+
+¿Qué ha pasado con el límite de las diez preguntas para mil nombres? Era un límite para quien solo pregunta «¿va antes o después?», con dos respuestas posibles. Calcular $h(x)$ es una pregunta con **un millón** de respuestas posibles. Ya pasó al [ordenar](../Ordenar_una_Baraja/index.html): un límite vale mientras se respeten sus reglas.
+
+## Más allá de las matrículas
+
+### Está en todas partes
+
+Los `Set` y los `Dict` de Julia son tablas de dispersión, y lo mismo sus parientes de casi cualquier lenguaje. Con ellos, el problema de [los correos repetidos](../El_Doble_de_Datos/index.html) se resuelve en una pasada: por cada correo se pregunta si ya está en el conjunto, y si no, se añade. Ni $n^2$ ni $n \log n$: $O(n)$, de media.
+
+!!!code: Pruébalo: repetidos en una pasada
+   ~~~~ Julia live
+   function hay_repetidos(lista)
+       vistos = Set{eltype(lista)}()
+       for x in lista
+           x in vistos && return true
+           push!(vistos, x)
+       end
+       return false
+   end
+   correos = ["persona$k@ejemplo.org" for k in 1:200_000]
+   println(hay_repetidos(correos), "  ",
+           hay_repetidos([correos; "persona77@ejemplo.org"]))
+   ~~~~
+
+### Las colisiones llegan pronto
+
+Con un millón de cajones, ¿cuántas claves se pueden meter antes de que dos coincidan? Parece que cientos de miles. Son unas **mil doscientas**. Es el mismo cálculo de los cumpleaños repetidos: lo que cuenta es el número de **parejas**, y entre mil doscientas claves hay unas setecientas mil. Por eso una tabla tiene que saber qué hacer con las colisiones, aunque esté casi vacía.
+
+### Sin ninguna colisión
+
+Si las claves no van a cambiar, se puede hacer algo mejor. Con $m = n^2$ cajones hay más de un medio de probabilidad de que una función al azar no tenga **ninguna** colisión. Se prueban unas cuantas hasta dar con una. La demostración es uno de los ejercicios.
+
+## Qué ganamos
+
+!!!note: Lo que dio el experimento
+   Un coste que no crece con los datos. Y una advertencia: la regla fija también lo conseguía, hasta que alguien eligió las claves con mala idea.
+
+!!!note: Lo que dio la teoría
+   - **Por qué al azar.** Cualquier función fija tiene claves malas; una elegida al azar no tiene ninguna mala de antemano.
+   - **Una familia concreta.** Basta con sortear dos números.
+   - **Una nueva manera de medir.** El coste amortizado: caro alguna vez, barato en conjunto.
+   - **Un precio.** Repartir bien es olvidar el orden.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **no busques una cosa donde podría estar; ponla donde sabrás encontrarla**.
+
+## Ejercicios
+
+!!!ejercicio:#ej-suman Dos que sumen
+   Escribe una función que diga si en una lista hay dos elementos, en lugares distintos, que sumen `s`. En una sola pasada, con un `Set`.
+
+   ~~~~ Julia live ejercicio
+   function dos_que_suman(l, s)
+       return false   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   dos_que_suman([12, 45, 88, 7], 100) == true
+   dos_que_suman([12, 45, 87, 7], 100) == false
+   dos_que_suman([50, 1, 2], 100) == false         # el 50 no vale dos veces
+   dos_que_suman([50, 1, 50], 100) == true
+   dos_que_suman(1:2:200_001, 100_001) == false    # en un instante
+   ~~~~
+
+   ~~~~ Julia solucion
+   function dos_que_suman(l, s)
+       vistos = Set{eltype(l)}()
+       for x in l
+           (s - x) in vistos && return true
+           push!(vistos, x)
+       end
+       return false
+   end
+   ~~~~
+
+!!!ejercicio:#ej-anagramas Palabras con las mismas letras
+   Agrupa las palabras de una lista que son anagramas unas de otras. Devuelve cuántos grupos hay. (Pista: ¿qué clave comparten «roma», «amor» y «mora»?)
+
+   ~~~~ Julia live ejercicio
+   function grupos_de_anagramas(palabras)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   grupos_de_anagramas(["roma", "amor", "sol", "mora", "los"]) == 2
+   grupos_de_anagramas(["a", "b", "c"]) == 3
+   grupos_de_anagramas(["aab", "aba", "abb"]) == 2
+   ~~~~
+
+   ~~~~ Julia solucion
+   grupos_de_anagramas(palabras) =
+       length(Set(join(sort(collect(p))) for p in palabras))
+   ~~~~
+
+!!!ejercicio:#ej-primera La primera colisión
+   Escribe una función que meta claves $1, 2, 3, \ldots$ en `m` cajones con una función elegida por `universal(m)`, y devuelva cuántas había metido cuando una cayó en un cajón ocupado (contándola a ella).
+
+   ~~~~ Julia live ejercicio
+   function primera_colision(m; cajon = universal(m))
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   primera_colision(10; cajon = x -> mod(x, 10) + 1) == 11
+   primera_colision(10; cajon = x -> 1) == 2
+   primera_colision(365; cajon = x -> mod(x^2, 365) + 1) == 39
+   all(2 <= primera_colision(50) <= 51 for _ in 1:100)
+   ~~~~
+
+   ~~~~ Julia solucion
+   function primera_colision(m; cajon = universal(m))
+       ocupado, x = falses(m), 0
+       while true
+           x += 1
+           c = cajon(x)
+           ocupado[c] && return x
+           ocupado[c] = true
+       end
+   end
+   ~~~~
+
+!!!ejercicio:#ej-perfecta Sin colisiones
+   Con $n$ claves y $m = n^2$ cajones, demuestra que el número medio de parejas que colisionan es menor que $\frac{1}{2}$. Deduce que con probabilidad mayor que $\frac{1}{2}$ no colisiona ninguna. ¿Cuántas funciones habrá que probar, de media?
+
+!!!ejercicio:#ej-reducir Encoger
+   Si se borran muchas claves, conviene **reducir** la tabla a la mitad. ¿Cuándo? Alguien propone hacerlo en cuanto $n < \frac{m}{2}$. Encuentra una serie de inserciones y borrados con la que esa regla sale carísima. ¿Qué pasa si se espera a $n < \frac{m}{4}$?
+
+!!!ejercicio:#ej-crecer ¿Y crecer menos?
+   ¿Hace falta doblar? Supón que al llenarse se multiplica por $1.5$. Repite la demostración y di cuántos movimientos tocan por clave. ¿Qué se gana y qué se pierde frente a doblar?
+
+## Referencias
+
+<div class="referencias" data-lecturas="cormen2022,erickson2019"></div>

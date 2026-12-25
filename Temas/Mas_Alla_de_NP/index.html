@@ -1,0 +1,159 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Más allá de P y NP
+
+En [Fácil de comprobar](../Facil_de_Comprobar/index.html) quedó una confesión: no se sabe si P y NP son iguales. Da la impresión de que no sabemos demostrar que **nada** sea difícil. No es verdad. En este apéndice se enseñan problemas que son difíciles con seguridad, otros que son imposibles, y un mapa de lo que hay entre medias. Es un paseo: la mayor parte de los resultados se cuentan, y solo se demuestra lo que cabe.
+
+## Con más tiempo se puede más
+
+¿Hay problemas que se resuelven en tiempo exponencial y **no** en tiempo polinómico? Con la definición de P en la mano, parece difícil descartar todos los programas posibles. Se hace con un truco que viene de Cantor.
+
+!!!teorema:#jerarquia La jerarquía del tiempo
+   Hay problemas que se resuelven en tiempo exponencial y no están en P.
+
+!!!demo: Idea de la demostración
+   Un programa es un texto, y los textos se pueden dar como datos a otros programas. Este es el problema: dado un texto $p$ de $n$ letras, ¿**es verdad que** el programa $p$, con el propio $p$ como dato, responde «no» en menos de $2^n$ pasos?
+
+   Se resuelve en tiempo exponencial: se ejecuta $p$ durante $2^n$ pasos, y se mira. Supongamos que hubiera un programa $q$ que lo resuelve en tiempo polinómico. Podemos suponer que es tan largo como queramos (se le añaden líneas inútiles), y que por tanto con el dato $q$ acaba en menos de $2^n$ pasos. ¿Qué responde $q$ con el dato $q$? Si responde «no», entonces es verdad que responde «no» a tiempo, y debería haber respondido «sí». Si responde «sí», no es verdad, y debería haber respondido «no». No puede existir.
+
+El teorema es de {@hartmanis1965}, en el artículo que dio nombre a la **complejidad computacional**. Dice algo más general: con bastante más tiempo se pueden resolver problemas nuevos, siempre.
+
+No solo pasa con problemas rebuscados. Decidir quién gana al **ajedrez** en un tablero de $n × n$, desde una posición cualquiera y sin límite de jugadas, está demostrado que necesita tiempo exponencial. Aquí no hay un «si P no es igual a NP».
+
+## La memoria
+
+El tiempo no es lo único que se gasta. Hay una diferencia grande entre los dos recursos: **la memoria se puede volver a usar**, y el tiempo no.
+
+!!!def:#pspace PSPACE
+   **PSPACE** es la clase de los problemas que se resuelven con una **memoria** de tamaño polinómico, tarden lo que tarden.
+
+Para probar los $2^n$ valores de una fórmula hace falta muchísimo tiempo, pero basta con recordar **una** combinación cada vez. Así que todo NP está dentro de PSPACE. Y con una memoria de $s$ bits hay como mucho $2^s$ situaciones distintas. Si un programa repite situación, no termina nunca. Por eso lo que cabe en memoria polinómica se hace en tiempo exponencial.
+
+### Jugar contra alguien
+
+El problema típico de NP pregunta «¿**existe** una solución?». El de PSPACE pregunta «¿tengo una jugada tal que, haga lo que haga el otro, tengo una jugada tal que…?». Es la estructura de un juego.
+
+!!!code: Pruébalo: una fórmula entre dos
+   Dos personas dan valor a las variables por turnos: $x_1$ la primera, $x_2$ la segunda, y así. La primera quiere que la fórmula se cumpla, y la segunda, que no. ¿Quién gana si las dos juegan perfectamente?
+
+   ~~~~ Julia live
+   include("Exacto.jl")
+   using Random, Statistics, Printf
+
+   function gana_la_primera(formula, k, n)
+       any(isempty, formula) && return false      # ya no se puede cumplir
+       isempty(formula) && return true
+       opciones = (gana_la_primera(suponiendo(formula, s * k), k + 1, n)
+                   for s in (1, -1))
+       return isodd(k) ? any(opciones) : all(opciones)
+   end
+
+   Random.seed!(1)
+   al_azar(n, m) = [randperm(n)[1:3] .* rand([-1, 1], 3) for _ in 1:m]
+   n = 14
+   println("condiciones   se puede cumplir   gana la primera")
+   for m in (3, 7, 14, 28)
+       casos = [al_azar(n, m) for _ in 1:200]
+       @printf("%11d %16.0f %% %15.0f %%\n", m,
+               100 * mean(f -> resolver(f, n)[1] !== nothing, casos),
+               100 * mean(f -> gana_la_primera(f, 1, n), casos))
+   end
+   ~~~~
+
+Fórmulas que casi siempre se pueden cumplir cuando alguien elige todos los valores dejan de poderse cuando hay quien estorba. La diferencia entre las dos preguntas es un «para todo» intercalado.
+
+Este problema es **PSPACE-completo**: todos los de PSPACE se traducen a él. Hay una diferencia práctica con los NP-completos. De una fórmula que se puede cumplir hay un [certificado](../Facil_de_Comprobar/index.html) corto, los valores. De que alguien gana un juego no se conoce ninguno, y se cree que no lo hay: lo natural sería enseñar la respuesta a **todas** las jugadas del otro, y eso es enorme.
+
+## Lo que no se puede calcular
+
+Si seguimos subiendo, llegamos a problemas que no resuelve **ningún** programa, tarde lo que tarde. El más conocido: dado un programa y un dato, ¿acabará alguna vez?
+
+!!!teorema:#parada El problema de la parada
+   No hay ningún programa que diga, para cualquier programa y cualquier dato, si termina.
+
+!!!demo: Demostración
+   Supongamos que existe `termina(p, d)`. Con él escribimos este otro: `raro(p)` mira si `termina(p, p)`; si es que sí, se queda dando vueltas para siempre, y si es que no, termina. ¿Termina `raro(raro)`? Si termina, es que `termina` dijo que no. Si no termina, es que dijo que sí. En los dos casos `termina` se equivocó.
+
+Es el mismo truco de la jerarquía, sin límite de pasos. La idea es de Alan Turing, de 1936, antes de que existieran los ordenadores.
+
+No hace falta un programa rebuscado para no saber si termina. Este cabe en unas pocas líneas:
+
+!!!code: Pruébalo: ¿termina siempre?
+   Si $n$ es par, su mitad; si es impar, $3n + 1$. ¿Se llega siempre a $1$?
+
+   ~~~~ Julia live
+   function pasos(n)
+       k = 0
+       while n != 1
+           n = iseven(n) ? n ÷ 2 : 3n + 1
+           k += 1
+       end
+       return k
+   end
+   println([pasos(n) for n in 1:20])
+   peor = argmax(pasos, 1:1_000_000)
+   println("hasta un millón, el que más: ", peor, ", con ", pasos(peor))
+   ~~~~
+
+Se ha comprobado para números de veinte cifras, y siempre termina. Nadie sabe demostrar que termine siempre. Es la **conjetura de Collatz**.
+
+## Hacia abajo: lo difícil dentro de P
+
+La escalera también tiene peldaños pequeños. $O(n^3)$ y $O(n^2)$ son los dos «fáciles», y con un millón de datos, a mil millones de operaciones por segundo, la diferencia es la que hay entre un cuarto de hora y treinta años. ¿Se puede demostrar que a un problema de P le hace falta $n^3$?
+
+De momento, casi nunca. Pero se puede hacer lo mismo que con los NP-completos: **traducir** unos en otros. Hay una familia de problemas de redes, entre ellos los caminos más cortos entre todas las parejas de lugares, tal que si uno se resolviera claramente por debajo de $n^3$, se resolverían todos [@williams2018]. Y la distancia entre dos palabras de [No calcular dos veces](../No_Calcular_Dos_Veces/index.html) no se puede calcular claramente por debajo de $n^2$, salvo que SAT sea bastante más fácil de lo que se cree [@backurs2015].
+
+Se llama **complejidad de grano fino**, y es una de las partes de esta teoría que más ha crecido en los últimos años.
+
+## El mapa
+
+| Clase | Qué contiene | Un problema de los más difíciles que tiene |
+|---|---|---|
+| P | lo que se resuelve en tiempo polinómico | |
+| NP | lo que se comprueba en tiempo polinómico | cumplir una fórmula |
+| PSPACE | lo que cabe en memoria polinómica | la misma fórmula, entre dos |
+| EXP | lo que se resuelve en tiempo exponencial | ajedrez en un tablero de $n × n$ |
+| Calculable | lo que resuelve algún programa | no lo hay: siempre hay otro más difícil |
+| Lo demás | | ¿termina este programa? |
+
+Cada clase, hasta «calculable», contiene a las anteriores. De la cadena
+
+$$ \text{P} \subseteq \text{NP} \subseteq \text{PSPACE} \subseteq \text{EXP} $$
+
+se sabe que los extremos son **distintos**, por el teorema de la jerarquía. Así que al menos uno de los tres $\subseteq$ esconde una diferencia. Se cree que la esconden los tres. No se ha demostrado de ninguno.
+
+## Para seguir
+
+Un panorama legible de la pregunta central está en {@fortnow2009}. Quien quiera las demostraciones que aquí faltan las tiene en el manual de {@arora2009}.
+
+## Ejercicios
+
+!!!ejercicio:#ej-nim Quién gana a las cerillas
+   Hay `n` cerillas. Por turnos, cada persona retira una, dos o tres. Gana quien se lleva la última. ¿Gana quien empieza, si las dos juegan perfectamente? Hazlo de modo que con un millón no tarde.
+
+   ~~~~ Julia live ejercicio
+   function gana_quien_empieza(n)
+       return true   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   gana_quien_empieza(3) == true
+   gana_quien_empieza(4) == false
+   [n for n in 1:20 if !gana_quien_empieza(n)] == [4, 8, 12, 16, 20]
+   gana_quien_empieza(1_000_000) == false
+   ~~~~
+
+   ~~~~ Julia solucion
+   # quien recibe un múltiplo de 4 pierde: retire lo que retire, el otro lo completa hasta 4
+   gana_quien_empieza(n) = n % 4 != 0
+   ~~~~
+
+!!!ejercicio:#ej-memoria Repetir situación
+   Explica por qué un programa que usa $s$ bits de memoria y termina no puede dar más de $2^s$ pasos (contando como parte de la memoria la línea por la que va). ¿Y si no termina?
+
+!!!ejercicio:#ej-parada ¿Y si solo queremos saberlo a veces?
+   Un programa que mira si otro termina puede responder «sí», «no» o «no lo sé». ¿Se puede hacer uno que nunca se equivoque? ¿Cuál es el más sencillo? ¿Por qué el teorema no lo impide?
+
+## Referencias
+
+<div class="referencias" data-lecturas="karp1972"></div>

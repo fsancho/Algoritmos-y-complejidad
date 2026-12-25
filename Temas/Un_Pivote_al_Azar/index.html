@@ -1,0 +1,323 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Un pivote al azar
+
+Hasta ahora, nuestros algoritmos hacían siempre lo mismo con los mismos datos. En este capítulo uno de ellos **tira un dado** antes de cada paso. Con eso basta para que nadie pueda prepararle una lista difícil. El precio es que ya no sabremos cuánto tarda: solo cuánto tarda de media.
+
+## El problema
+
+!!!note: El sueldo de en medio
+   Tienes los sueldos de un millón de personas, sin ordenar. Quieres la **mediana**: el sueldo que deja a la mitad por debajo y a la otra mitad por encima. **¿Cuántas comparaciones hacen falta?**
+
+Una manera es ordenarlos todos y mirar el de en medio. Por [mezcla](../Ordenar_una_Baraja/index.html) son unos diecinueve millones de comparaciones. Pero así se obtiene mucho más de lo que se ha pedido: el lugar que ocupa **cada** persona. Para un solo número parece un derroche.
+
+El menor de todos se encuentra con $n - 1$ comparaciones. ¿Por qué iba a ser mucho más difícil el de en medio?
+
+## La idea
+
+Elegimos un sueldo cualquiera, al que llamaremos **pivote**, y comparamos con él todos los demás: los menores a un lado, los mayores al otro. Con una sola pasada el pivote queda **en su sitio definitivo**. Para ordenar, se hace lo mismo con cada lado.
+
+:::pieza pivote
+
+Cada fila es un nivel. En rojo, los que ya están en su sitio. Con el pivote al azar bastan unos pocos niveles. Prueba ahora las dos cosas a la vez: «Pivote: el primero» y «Lista ya ordenada».
+
+Para la mediana hay un atajo. Si a la izquierda del pivote han caído $300\,000$ sueldos, el de en medio está a la derecha. Entonces **el lado izquierdo se tira entero**, sin ordenarlo.
+
+!!!observacion: La idea
+   No hace falta elegir el pivote perfecto, el que parte justo por la mitad. Uno **cualquiera** suele partir de manera razonable, y con eso basta. La única manera de fracasar es tener mala suerte muchas veces seguidas.
+
+## Experimentar
+
+!!!code: Pruébalo: ordenar con pivotes al azar
+   La misma lista de mil números, ordenada $3000$ veces. Lo que cambia de una a otra son los pivotes.
+
+   ~~~~ Julia live
+   include("Pivote.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(1)
+   lista = collect(1:1000)
+   costes = [veces(c -> rapido(lista; comparar = c), cmp)
+             for _ in 1:3000]
+   println("media  ", round(Int, mean(costes)))
+   println("mínimo ", minimum(costes), "   máximo ", maximum(costes))
+   println("n(n-1)/2 = ", 1000 * 999 ÷ 2)
+   histogram(costes; bins = 60, label = "", xlabel = "comparaciones",
+             ylabel = "veces")
+   ~~~~
+
+El coste es una variable aleatoria, pero muy poco aventurera. En tres mil intentos, ninguno se ha acercado ni de lejos al peor caso posible, casi medio millón.
+
+!!!code: Pruébalo: la mediana, sin ordenar
+   Comparaciones por cada dato, para listas cada vez mayores.
+
+   ~~~~ Julia live
+   println("       n   mediana / n   ordenar / n")
+   for n in 10 .^ (2:5)
+       l = rand(n)
+       vueltas = 4 * 10^5 ÷ n
+       m = mean(veces(c -> el_que_ocupa(n ÷ 2, l; comparar = c), cmp)
+                for _ in 1:max(40, vueltas))
+       o = mean(veces(c -> rapido(l; comparar = c), cmp) for _ in 1:5)
+       @printf("%8d %12.2f %13.2f\n", n, m / n, o / n)
+   end
+   ~~~~
+
+Ordenar cuesta cada vez más por dato, como corresponde a un $n \log n$. La mediana, no: algo más de **tres comparaciones por dato**, con cien o con cien mil. ¿De dónde salen esos números, si todo depende del azar?
+
+## La teoría
+
+### Sumar parejas
+
+!!!alg:#rapido Ordenación rápida
+   Para ordenar una lista de dos o más elementos [@hoare1962]:
+
+   1. Se elige uno al azar, todos con la misma probabilidad. Es el pivote.
+   2. Se comparan los demás con él: menores a un lado, mayores al otro.
+   3. Se ordena cada lado, del mismo modo.
+
+Contar directamente el coste es difícil, porque los trozos dependen de los pivotes. Hay una idea que lo hace fácil: en vez de contar por pasos, contar **por parejas**. ¿Con qué probabilidad llegan a compararse dos elementos concretos?
+
+!!!teorema:#coste-rapido Lo que cuesta, de media
+   Con una lista de $n$ elementos distintos, **sea cual sea**, el número medio de comparaciones es menor que $2n \ln n$ (para $n \ge 2$), que es aproximadamente $1.39\,n \log_2 n$.
+
+!!!demo: Demostración
+   Llamamos $z_1 < z_2 < \cdots < z_n$ a los elementos, ya en orden. Fijamos dos, $z_i$ y $z_j$, con $i < j$, y miramos los $j - i + 1$ que van de uno a otro.
+
+   Mientras no se elija como pivote ninguno de ellos, siguen todos juntos en el mismo trozo. Tarde o temprano se elige **el primero** de ellos. Si es $z_i$ o $z_j$, los dos se comparan, porque uno es el pivote. Si es uno de en medio, los separa, y ya no se compararán nunca. Todos tienen la misma probabilidad de ser el primero, así que
+
+   $$P(z_i \text{ y } z_j \text{ se comparan}) = \frac{2}{j - i + 1}$$
+
+   La media de una suma es la suma de las medias. La de una cosa que vale $1$ o $0$ es la probabilidad de que valga $1$. Por tanto, el número medio de comparaciones es
+
+   $$\sum_{i < j} \frac{2}{j - i + 1} \;\le\; \sum_{i=1}^{n} \left(\frac{2}{2} + \frac{2}{3} + \cdots + \frac{2}{n}\right) = 2n\left(\frac{1}{2} + \cdots + \frac{1}{n}\right) < 2n \ln n$$
+
+   porque $\frac{1}{2} + \cdots + \frac{1}{n}$ es menor que el área bajo $\frac{1}{x}$ entre $1$ y $n$.
+
+Fíjate en lo que **no** aparece en el teorema: ninguna condición sobre la lista. La media es sobre los pivotes, no sobre las listas. No hay listas malas. Solo hay mala suerte, y la mala suerte no la elige quien prepara los datos.
+
+Los que están cerca se comparan casi siempre: dos vecinos, con probabilidad $\frac{2}{2} = 1$. El menor y el mayor, casi nunca: $\frac{2}{n}$.
+
+### La mediana
+
+!!!teorema:#coste-mediana Buscar uno cuesta un múltiplo de $n$
+   Encontrar el elemento que ocupa el lugar $k$ en una lista de $n$ elementos distintos, partiendo y siguiendo solo por su lado, cuesta de media a lo sumo $4n$ comparaciones, para cualquier $k$.
+
+!!!demo: Demostración
+   Llamamos $M(n)$ a la mayor de esas medias para listas de tamaño $n$ o menor. Partir cuesta $n - 1$. En el peor de los casos hay que seguir por el lado más largo. Según el lugar del pivote, el lado más largo mide $n - 1$, $n - 2$, … hasta $\lfloor n/2 \rfloor$, y cada tamaño sale a lo sumo con dos pivotes de los $n$. Así que
+
+   $$M(n) \le n + \frac{2}{n} \sum_{t = \lfloor n/2 \rfloor}^{n - 1} M(t)$$
+
+   Si ya sabemos que $M(t) \le 4t$ para los tamaños menores, la suma es a lo sumo $4 \cdot \frac{3n^2}{8}$, y queda $M(n) \le n + \frac{2}{n} \cdot \frac{3n^2}{2} = 4n$. Y para $n = 1$ se cumple.
+
+Es la suma geométrica de [Multiplicar con menos](../Multiplicar_con_Menos/index.html): si cada paso tira una fracción de los datos, el trabajo total es un múltiplo del primer paso.
+
+## Verificar
+
+### Lo que el teorema predice
+
+La media exacta se puede calcular sumando las probabilidades de todas las parejas.
+
+!!!code: Pruébalo: teoría y experimento
+   ~~~~ Julia live
+   exacta(n) = sum(2 * (n - d) / (d + 1) for d in 1:n-1)
+   println("     n     medida     exacta    2n ln n")
+   for n in (10, 100, 1000, 10_000)
+       medida = mean(veces(c -> rapido(1:n; comparar = c), cmp)
+                     for _ in 1:max(20, 20_000 ÷ n))
+       @printf("%6d %10.1f %10.1f %10.1f\n", n, medida, exacta(n),
+               2n * log(n))
+   end
+
+   # ¿con qué probabilidad se comparan el 3 y el 7, entre 1 y 20?
+   comparan(a, b) = begin
+       visto = false
+       rapido(1:20; comparar = (x, y) ->
+              (visto |= minmax(x, y) == (a, b); cmp(x, y)))
+       visto
+   end
+   println("\nel 3 con el 7:  ", mean(comparan(3, 7) for _ in 1:20_000),
+           "   teoría ", 2 / 5)
+   println("el 1 con el 20: ", mean(comparan(1, 20) for _ in 1:20_000),
+           "   teoría ", 2 / 20)
+   ~~~~
+
+### Romper una hipótesis: quitar el dado
+
+¿Hace falta el azar? Elegir siempre el **primero** es más sencillo, y si la lista viene desordenada, da lo mismo.
+
+!!!code: Pruébalo: el primero como pivote
+   Mil números, con las dos maneras de elegir y dos clases de listas.
+
+   ~~~~ Julia live
+   for (nombre, l) in ("desordenada" => shuffle(1:1000),
+                       "ya ordenada" => 1:1000)
+       al_azar = veces(c -> rapido(l; comparar = c), cmp)
+       primero = veces(c -> rapido(l; comparar = c, elegir = first), cmp)
+       println(nombre, ":  al azar ", al_azar, "   el primero ", primero)
+   end
+   ~~~~
+
+Con una lista **ya ordenada**, el pivote fijo hace las $499\,500$ comparaciones del peor caso. Cada pivote deja todo a un lado. Y las listas ya ordenadas, o casi, no son una rareza: son de las que más aparecen. Peor aún, si alguien quiere atascar el programa, sabe exactamente qué enviarle.
+
+### Romper otra: muchos repetidos
+
+El teorema pide elementos **distintos**. Los sueldos se repiten. Nuestra función separa los iguales al pivote, pero una versión más corta los echaría con los mayores.
+
+!!!code: Pruébalo: todos iguales
+   ~~~~ Julia live
+   function rapido_en_dos(l; menor = <)
+       length(l) <= 1 && return l
+       k = rand(1:length(l))
+       resto = l[[1:k-1; k+1:end]]
+       van_antes = [menor(x, l[k]) for x in resto]
+       return vcat(rapido_en_dos(resto[van_antes]; menor), l[k],
+                   rapido_en_dos(resto[.!van_antes]; menor))
+   end
+   println("valores distintos   en dos grupos   en tres grupos")
+   for v in (1000, 100, 10, 1)
+       l = rand(1:v, 1000)
+       @printf("%17d %15d %16d\n", v,
+               veces(m -> rapido_en_dos(l; menor = m), <),
+               veces(c -> rapido(l; comparar = c), cmp))
+   end
+   ~~~~
+
+Con pocos valores distintos, la versión en dos grupos se hunde, y ningún dado la salva. La de tres grupos es cada vez **más rápida**. Una hipótesis que parecía un tecnicismo decide cómo hay que escribir el programa.
+
+## Resultados
+
+| Qué se quiere | Método | Media | Peor caso |
+|---|---|:---:|:---:|
+| Ordenar | mezcla | $\approx n \log_2 n$ | $n \lceil \log_2 n \rceil$ |
+| Ordenar | pivote al azar | $1.39\, n \log_2 n$ | $\frac{n(n-1)}{2}$ |
+| La mediana | ordenar y mirar | $n \log_2 n$ | $n \lceil \log_2 n \rceil$ |
+| La mediana | pivote al azar | $\approx 3.4\,n$ | $\frac{n(n-1)}{2}$ |
+| El menor | una pasada | $n - 1$ | $n - 1$ |
+
+## De vuelta a los sueldos
+
+Para un millón de personas, unos **tres millones cuatrocientas mil** comparaciones, frente a los diecinueve de ordenar. Y tardaría lo mismo si la lista viniera ordenada, al revés o preparada por alguien con malas intenciones.
+
+¿Puede salir mal? Puede, pero la probabilidad de que tarde diez veces más es ridícula. Es mucho más probable que el ordenador se estropee mientras tanto.
+
+## Más allá de la mediana
+
+### Sin dados
+
+¿Se puede encontrar la mediana en $O(n)$ **siempre**, también en el peor caso y sin azar? En 1973 se descubrió que sí [@blum1973]. La idea es gastar un poco en elegir bien el pivote: se hacen grupos de cinco, se toma la mediana de cada grupo, y de pivote, la mediana de esas medianas. Ese pivote deja a cada lado al menos tres décimas partes de los datos, más o menos. Es un resultado precioso, y en la práctica casi nadie lo usa: el dado es más rápido.
+
+### El que usa casi todo el mundo
+
+Si la mezcla nunca falla y hace menos comparaciones, ¿por qué la ordenación rápida está en tantos programas? Porque se puede hacer **en el sitio**, cambiando elementos sin copiar la lista, y porque lee la memoria seguida, que como vimos en [El doble de datos](../El_Doble_de_Datos/index.html) importa mucho. Es peor en la cuenta y mejor en el reloj.
+
+### Dos clases de azar
+
+Aquí el algoritmo **acierta siempre**, y el azar solo decide cuánto tarda. Hay otra clase de algoritmos, los que tardan siempre lo mismo y a veces se **equivocan**. Los veremos en [Dudar un poco](../Dudar_un_Poco/index.html).
+
+## Qué ganamos
+
+!!!note: Lo que dio el experimento
+   La seguridad de que el azar es de fiar: miles de repeticiones y ninguna mala. Y dos maneras de estropearlo, quitar el dado y no tratar aparte los repetidos.
+
+!!!note: Lo que dio la teoría
+   - **Contar por parejas.** La probabilidad de que dos elementos se comparen es $\frac{2}{j - i + 1}$, y la suma de todas es el coste.
+   - **Una garantía sin condiciones.** La media vale para cualquier lista, porque el azar lo pone el algoritmo.
+   - **La mediana es barata.** Un múltiplo de $n$, sin ordenar.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **si el azar lo pones tú, nadie puede prepararte un caso difícil**.
+
+## Ejercicios
+
+!!!ejercicio:#ej-mejores Los $k$ menores
+   Escribe una función que devuelva los $k$ menores elementos de una lista, en cualquier orden, sin ordenarla. Puedes usar `partir`.
+
+   ~~~~ Julia live ejercicio
+   function los_menores(l, k)
+       return []   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   sort(los_menores([5, 2, 9, 1, 7], 2)) == [1, 2]
+   sort(los_menores(shuffle(1:10^5), 10)) == 1:10
+   isempty(los_menores([3, 1, 2], 0))
+   sort(los_menores([4, 4, 4, 1], 3)) == [1, 4, 4]
+   ~~~~
+
+   ~~~~ Julia solucion
+   function los_menores(l, k)
+       k <= 0 && return similar(l, 0)
+       k >= length(l) && return l
+       menores, iguales, mayores = partir(l, rand(1:length(l)))
+       m, i = length(menores), length(iguales)
+       k <= m && return los_menores(menores, k)
+       k <= m + i && return [menores; iguales[1:k-m]]
+       return [menores; iguales; los_menores(mayores, k - m - i)]
+   end
+   ~~~~
+
+!!!ejercicio:#ej-bandera En el sitio
+   Una lista solo tiene los números $1$, $2$ y $3$. Ordénala en una pasada, cambiando elementos de sitio y sin crear otra lista ni contar cuántos hay de cada uno.
+
+   ~~~~ Julia live ejercicio
+   function tres_colores!(l)
+       return l   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   tres_colores!([3, 1, 2]) == [1, 2, 3]
+   tres_colores!([2, 2, 1, 3, 1]) == [1, 1, 2, 2, 3]
+   issorted(tres_colores!(rand(1:3, 10^5)))
+   (l = rand(1:3, 50); r = sort(l); tres_colores!(l) == r)
+   ~~~~
+
+   ~~~~ Julia solucion
+   function tres_colores!(l)
+       a, i, b = 1, 1, length(l)       # antes de a, unos; tras b, treses
+       while i <= b
+           if l[i] == 1
+               l[a], l[i] = l[i], l[a]; a += 1; i += 1
+           elseif l[i] == 3
+               l[b], l[i] = l[i], l[b]; b -= 1
+           else
+               i += 1
+           end
+       end
+       return l
+   end
+   ~~~~
+
+!!!ejercicio:#ej-exacta La media exacta de la mediana
+   Al buscar el que ocupa el lugar $k$, dos elementos $z_i$ y $z_j$ se comparan si uno de ellos es el primer pivote entre todos los que van **del menor de $i$, $j$, $k$ al mayor**. Con esa idea, escribe la media exacta de comparaciones.
+
+   ~~~~ Julia live ejercicio
+   function media_exacta(k, n)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   media_exacta(1, 2) ≈ 1
+   media_exacta(2, 3) ≈ 8 / 3
+   3.2 < media_exacta(500, 1000) / 1000 < 3.4
+   media_exacta(1, 1000) / 1000 < 2             # el menor es más barato
+   ~~~~
+
+   ~~~~ Julia solucion
+   media_exacta(k, n) = sum(2 / (max(j, k) - min(i, k) + 1)
+                            for i in 1:n for j in i+1:n; init = 0.0)
+   ~~~~
+
+!!!ejercicio:#ej-tornillos Tuercas y tornillos
+   Hay $n$ tornillos de tamaños distintos y sus $n$ tuercas, revueltos. Solo se puede probar un tornillo con una tuerca, y ver si encaja, si va grande o si va pequeño. Dos tornillos no se pueden comparar. ¿Cómo se emparejan con unas $n \log n$ pruebas, de media?
+
+!!!ejercicio:#ej-buenos Pivotes buenos
+   Llamamos bueno a un pivote que deja al menos una cuarta parte de los datos a cada lado. ¿Con qué probabilidad sale uno? ¿Cuántos buenos caben, como mucho, en un camino desde la lista entera hasta un trozo de un elemento? Deduce que cada elemento pasa por $O(\log n)$ niveles, de media.
+
+!!!ejercicio:#ej-tres-medio El de en medio de tres
+   En muchos programas el pivote es la mediana de tres elementos elegidos al azar. Escribe tu propia versión de `rapido` que lo haga (`elegir` no basta: solo recibe los lugares, y no los valores), contando también las comparaciones que cuesta elegirlo, y mira si compensa.
+
+## Referencias
+
+<div class="referencias" data-lecturas="cormen2022,sedgewick2011"></div>

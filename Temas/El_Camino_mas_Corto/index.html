@@ -1,0 +1,359 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# El camino más corto
+
+El teléfono te da la mejor ruta entre dos ciudades en menos de un segundo. No puede haber mirado todas las rutas: hay más que átomos en el universo. En este capítulo vemos cómo se encuentra **la mejor** sin mirarlas, y qué tiene que cumplir el mapa para que el método no se equivoque.
+
+## El problema
+
+!!!note: De una punta a otra
+   Tienes un mapa con las carreteras entre muchos pueblos, y lo que se tarda en recorrer cada tramo. **¿Cuál es la manera más rápida de ir de uno a otro?**
+
+Lo primero que se ocurre es probar todos los caminos. Veamos cuántos hay en un mapa muy sencillo, una cuadrícula de calles, para ir de una esquina a la contraria sin repetir cruce.
+
+!!!code: Pruébalo: contar caminos
+   ~~~~ Julia live
+   include("Caminos.jl")
+   using Random, Statistics, Plots, Printf
+
+   function caminos_distintos(red, u, llegada, visto = falses(length(red)))
+       u == llegada && return 1
+       visto[u] = true
+       total = 0
+       for (v, _) in red[u]
+           visto[v] || (total += caminos_distintos(red, v, llegada, visto))
+       end
+       visto[u] = false
+       return total
+   end
+   for k in 1:5
+       red = cuadricula(k + 1, k + 1, () -> 1)
+       println(k, " × ", k, " manzanas: ",
+               caminos_distintos(red, 1, length(red)), " caminos")
+   end
+   ~~~~
+
+Con cinco manzanas de lado, más de un millón. Con seis son $575$ millones, y con diez, más de $10^{24}$. Hay que hacer otra cosa.
+
+## La idea
+
+Imagina que desde la salida se derrama agua, y que avanza por las carreteras tardando lo que se tarda en cada tramo. El agua va por todas partes **a la vez**. ¿Cuándo llega al destino? Exactamente cuando ha pasado el tiempo del camino más corto.
+
+:::pieza mapa
+
+Las zonas oscuras son monte, y cruzarlas cuesta más. La mancha crece por orden de distancia: siempre se añade la casilla **más cercana** de las que faltan. Cuando alcanza el destino, el camino ya está. Pulsa en cualquier casilla para llevar allí el destino.
+
+!!!observacion: La idea
+   No hace falta seguir los caminos. Basta con seguir los **lugares**, por orden de lo cerca que están. Y a cada lugar, una vez alcanzado, no hay que volver.
+
+## Experimentar
+
+!!!code: Pruébalo: caminos y lugares
+   Mapas cuadrados cada vez mayores, con tramos de $1$ a $9$ minutos. Contamos cuántas sumas de tiempos hace el método.
+
+   ~~~~ Julia live
+   Random.seed!(1)
+   println(" lugares   tramos    sumas   lo más lejano")
+   for lado in (5, 10, 50, 100, 300)
+       red = cuadricula(lado, lado, () -> rand(1:9))
+       sumas = veces(s -> dijkstra(red, 1; sumar = s), +)
+       dist, _ = dijkstra(red, 1)
+       @printf("%8d %8d %8d %11d min\n", lado^2, sum(length, red) ÷ 2,
+               sumas, maximum(dist))
+   end
+   ~~~~
+
+Con noventa mil lugares hace **dos sumas por tramo**, una en cada sentido, y encuentra el mejor camino a **todos** los demás. El número de caminos entre dos esquinas de ese mapa tiene más de veinte mil cifras.
+
+## La teoría
+
+Una red (o **grafo**) tiene $n$ lugares y $m$ tramos entre ellos, cada uno con un coste. La **distancia** $d(u, v)$ es lo que cuesta el camino más barato de $u$ a $v$.
+
+### Si todos los tramos cuestan lo mismo
+
+Entonces lo que importa es el número de tramos, y basta con ir por capas: primero los vecinos de la salida; después, los vecinos de los vecinos que no se hubieran visto; y así. Se llama **búsqueda en anchura**. Cada lugar se mira una vez, y cada tramo, dos: $O(n + m)$.
+
+Con costes distintos, un camino con más tramos puede ser más corto. Hay que afinar.
+
+### Dijkstra
+
+En 1956, Edsger Dijkstra pensó el método sin papel, en veinte minutos, mientras tomaba un café en una terraza de Ámsterdam. Es una de las tres páginas de {@dijkstra1959}.
+
+!!!alg:#dijkstra Dijkstra
+   Cada lugar tiene una distancia **provisional**: al principio, $0$ la salida, e infinito los demás.
+
+   1. De los lugares sin cerrar, se toma el de menor distancia provisional, $u$, y se **cierra**.
+   2. Para cada vecino $v$ de $u$: si pasando por $u$ se llega antes, se apunta la nueva distancia de $v$ y que se viene de $u$.
+   3. Se repite hasta cerrarlos todos, o hasta cerrar el destino.
+
+!!!teorema:#correcto Dijkstra acierta
+   Si ningún tramo tiene coste negativo, al cerrar un lugar su distancia provisional es ya la verdadera.
+
+!!!demo: Demostración
+   Siempre se cumple que la distancia provisional de un lugar es lo que cuesta **algún** camino hasta él, así que no puede ser menor que la verdadera. Falta ver que no es mayor.
+
+   Supongamos que todos los cerrados hasta ahora están bien y que ahora se cierra $u$. Sea cual sea el camino de la salida a $u$, en algún momento **sale** de los cerrados. Sea $x \to y$ el primer tramo que lleva a un lugar sin cerrar, $y$. Al cerrar $x$ se apuntó a $y$ una distancia que no pasa de $d(x) + \text{coste}(x, y)$. Eso es lo que cuesta, como mínimo, el camino hasta $y$. Y desde $y$ hasta $u$ el coste no baja, porque **no hay tramos negativos**. Así que el camino entero cuesta al menos la distancia provisional de $y$. Y esta es al menos la de $u$, porque hemos elegido la menor.
+
+   Ningún camino mejora lo apuntado para $u$.
+
+Es un algoritmo voraz, como los de [Coger lo mejor ahora](../Coger_lo_Mejor_Ahora/index.html): cierra el que parece mejor y no vuelve atrás. Y otra vez, lo que cuesta no es la regla, sino la razón.
+
+!!!teorema:#coste-dijkstra Lo que cuesta
+   Con los pendientes en un montículo, Dijkstra cuesta $O((n + m) \log n)$.
+
+!!!demo: Demostración
+   Cada lugar se cierra una vez, y entonces se miran sus tramos. En total, cada tramo se mira a lo sumo dos veces, y cada vez se apunta como mucho un pendiente. Hay, pues, $O(n + m)$ entradas y salidas de la lista de pendientes. Un **montículo** guarda una lista de modo que añadir uno o sacar el menor cuesta el logaritmo de su tamaño, y $\log(2m) \le \log(2n^2)$ es $O(\log n)$.
+
+El montículo es un árbol guardado en un vector: cada elemento no es mayor que los dos que tiene debajo. Está en la librería en veinte líneas.
+
+### Y si hay tramos negativos
+
+Un coste negativo no es una rareza. Puede ser un tramo en el que se **gana** algo: energía al bajar un puerto con un coche eléctrico, dinero al cambiar de moneda. En estas redes cada tramo tiene un **sentido**: lo que se gana al bajar se paga al subir. Si un tramo negativo se pudiera recorrer en los dos sentidos, ir y volver por él ya sería una vuelta con la que siempre se gana.
+
+!!!teorema:#bellman Bellman y Ford
+   Si no hay ninguna vuelta de coste total negativo, repasando **todos** los tramos $n - 1$ veces, y apuntando cada mejora, se obtienen las distancias verdaderas. Cuesta $O(n\,m)$.
+
+!!!demo: Demostración
+   Después de $k$ repasos, la distancia de cada lugar no pasa de lo que cuesta el mejor camino hasta él **con $k$ tramos o menos**. Para $k = 0$ es verdad. Y si lo es para $k$, el mejor camino con $k + 1$ tramos es uno con $k$ hasta el penúltimo lugar más un tramo, que se mira en el repaso siguiente.
+
+   Un camino que repite un lugar da una vuelta, y quitarla no lo encarece. Así que hay un camino más corto sin repetir, y tiene como mucho $n - 1$ tramos. Y lo apuntado nunca baja de la distancia verdadera, porque, como en Dijkstra, es siempre lo que cuesta algún recorrido.
+
+Es programación dinámica [@bellman1958], con la pregunta «¿cuál es el mejor camino con $k$ tramos?».
+
+## Verificar
+
+### Lo que el teorema predice
+
+Comparamos Dijkstra con la fuerza bruta en mapas pequeños, y con Bellman–Ford en mapas mayores.
+
+!!!code: Pruébalo: tres métodos, un resultado
+   ~~~~ Julia live
+   function a_lo_bruto(red, u, t, visto = falses(length(red)))
+       u == t && return 0.0
+       visto[u] = true
+       mejor = minimum(c + a_lo_bruto(red, v, t, visto)
+                       for (v, c) in red[u] if !visto[v]; init = Inf)
+       visto[u] = false
+       return mejor
+   end
+   Random.seed!(3)
+   bien = all(1:100) do _
+       red = cuadricula(4, 4, () -> rand(1:20))
+       a_lo_bruto(red, 1, 16) == dijkstra(red, 1)[1][16]
+   end
+   println("con la fuerza bruta, en 100 mapas: ", bien)
+   red = cuadricula(100, 100, () -> rand(1:20))
+   ultima = 100 * 100                      # salimos de la última esquina
+   dijkstra(red, 1); bellman(red, 1)
+   t1 = @elapsed d1 = dijkstra(red, ultima)[1]
+   t2 = @elapsed d2 = bellman(red, ultima)[1]
+   println("con Bellman–Ford: ", d1 == d2, ", y Dijkstra es ",
+           round(Int, t2 / t1), " veces más rápido")
+   ~~~~
+
+Bellman–Ford repasa los tramos siempre en el mismo orden, y cuánto tarda depende de ese orden. Saliendo de la última esquina, le va a contrapelo. Si sales de la primera, tardan casi lo mismo: pruébalo.
+
+### Romper una hipótesis: un tramo negativo
+
+En la demostración, «el coste no baja» era la clave. Un solo tramo negativo basta para que falle.
+
+!!!code: Pruébalo: Dijkstra se equivoca
+   De $1$ a $4$ hay dos maneras: por $2$, que parece mejor, y por $3$, que luego tiene premio.
+
+   ~~~~ Julia live
+   tramos = [(1, 2, 2), (1, 3, 5), (3, 2, -4), (2, 4, 1)]
+   red = red_con(4, tramos; dirigida = true)
+   d1, p1 = dijkstra(red, 1)
+   d2, p2, ciclo = bellman(red, 1)
+   println("Dijkstra: el 4 está a ", d1[4])
+   println("Bellman:  el 4 está a ", d2[4], ", por ", camino(p2, 4))
+   ~~~~
+
+Dijkstra cierra el $2$ con distancia $2$, porque el $3$ está a $5$. Cuando descubre que por el $3$ se llegaba antes, ya es tarde. No sirve sumar una cantidad a todos los tramos para quitar los negativos: los caminos con más tramos se encarecerían más que los otros. Está en los ejercicios.
+
+### Romper otra: que haya un camino más corto
+
+Si hay una **vuelta** de coste negativo, dando vueltas se gana cada vez más. Entonces no hay camino más corto, y ningún método puede encontrarlo. Bellman–Ford lo detecta: si en el repaso $n$ aún hay mejoras, hay una vuelta así.
+
+!!!code: Pruébalo: ganar dinero dando vueltas
+   Cambiar de moneda multiplica el dinero. Con logaritmos, los productos se vuelven sumas. Si el coste de cada cambio es el logaritmo **con el signo cambiado**, una vuelta de coste negativo es una serie de cambios con la que se acaba con **más** de lo que se tenía.
+
+   ~~~~ Julia live
+   # (de, a, cuánto dan por cada una)
+   cambios = [(1, 2, 1.08), (2, 1, 0.92), (2, 3, 0.86), (3, 2, 1.15),
+              (1, 3, 0.92), (3, 1, 1.09)]
+   se_gana(cs) = bellman(red_con(3, [(a, b, round(Int, -10^4 * log(x)))
+                                 for (a, b, x) in cs]; dirigida = true), 1)[3]
+   println("¿se puede ganar?              ", se_gana(cambios))
+   println("¿y si dan 1.07 en vez de 1.09? ",
+           se_gana([cambios[1:5]; (3, 1, 1.07)]))
+   ~~~~
+
+## Resultados
+
+| Situación | Método | Coste |
+|---|---|:---:|
+| Todos los tramos iguales | por capas | $O(n + m)$ |
+| Costes que no son negativos | Dijkstra | $O((n + m) \log n)$ |
+| Alguno negativo, sin vueltas negativas | Bellman–Ford | $O(n\,m)$ |
+| Con una vuelta negativa | no hay camino más corto | |
+| El camino más **largo**, sin repetir | no se conoce ninguno bueno | |
+
+## De vuelta al mapa
+
+Para un mapa con miles de pueblos, Dijkstra tarda milésimas de segundo, y de paso da el mejor camino a todos los demás. Para el de un continente, con decenas de millones de cruces, ya son segundos. Los navegadores lo mejoran preparando de antemano **atajos** entre los cruces importantes. Debajo sigue estando la misma idea.
+
+## Más allá del mapa
+
+### Mirar hacia el destino
+
+El agua se derrama en todas direcciones, también hacia donde no hay que ir. Si se tiene una idea de lo que falta, por ejemplo la distancia en línea recta, se puede cerrar primero lo que parezca mejor **contando lo que queda**, siempre que esa idea nunca se pase de lo que falta de verdad. Se llama A* (léase «A estrella») y es la puerta de entrada a la búsqueda en inteligencia artificial.
+
+!!!code: Pruébalo: con una brújula
+   En una cuadrícula, a cada tramo se le resta lo que acerca al destino y se le suma lo que aleja. Lo que falta se calcula por lo bajo: los tramos que quedan, a $4$ minutos cada uno, que es lo menos que cuesta uno. Por eso los costes siguen sin ser negativos, y Dijkstra con ellos **es** A*.
+
+   ~~~~ Julia live
+   Random.seed!(5)
+   lado = 60
+   red = cuadricula(lado, lado, () -> rand(4:6))
+   llegada = 30 * lado - 10                       # hacia la derecha
+   falta(u) = 4 * (abs((u - 1) ÷ lado - (llegada - 1) ÷ lado) +
+                   abs((u - 1) % lado - (llegada - 1) % lado))
+   con_brujula = [[(v, c + falta(v) - falta(u)) for (v, c) in red[u]]
+                  for u in eachindex(red)]
+   salida = 29 * lado + 10
+   for (nombre, r) in ("Dijkstra" => red, "con brújula" => con_brujula)
+       sumas = veces(s -> dijkstra(r, salida; hasta = llegada, sumar = s), +)
+       ruta = camino(dijkstra(r, salida; hasta = llegada)[2], llegada)
+       coste = sum(c for k in 1:length(ruta)-1
+                   for (v, c) in red[ruta[k]] if v == ruta[k+1])
+       println(rpad(nombre, 12), sumas, " sumas, y un camino de ", coste)
+   end
+   ~~~~
+
+El mismo coste, con mucho menos trabajo.
+
+### Caminos donde no hay mapas
+
+Una red no tiene por qué ser de carreteras. Los lugares pueden ser **posiciones** de un rompecabezas y los tramos, movimientos: el camino más corto es la mejor solución. O palabras que se diferencian en una letra. O las casillas de la tabla de [No calcular dos veces](../No_Calcular_Dos_Veces/index.html): la distancia de edición es el camino más corto de una esquina a la otra.
+
+## Qué ganamos
+
+!!!note: Lo que dio el experimento
+   La diferencia entre contar caminos, que son incontables, y contar tramos. Y un mapa de cuatro lugares en el que el mejor método conocido se equivoca.
+
+!!!note: Lo que dio la teoría
+   - **Una garantía** con una condición, y el lugar exacto de la demostración en que se usa.
+   - **Un coste** casi igual que el de leer el mapa.
+   - **Qué hacer sin la condición.** Más trabajo si hay tramos negativos, y nada si hay una vuelta que siempre gana.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **hay demasiados caminos para mirarlos, pero muy pocos lugares; ve por orden de cercanía y no vuelvas atrás**.
+
+## Ejercicios
+
+!!!ejercicio:#ej-caballo Saltos de caballo
+   ¿Cuántos saltos necesita como mínimo un caballo para ir de una casilla a otra en un tablero de $n \times n$? Las casillas son parejas (fila, columna). Si no puede llegar, `-1`.
+
+   ~~~~ Julia live ejercicio
+   function saltos(n, desde, hasta)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   saltos(8, (1, 1), (8, 8)) == 6
+   saltos(8, (1, 1), (2, 2)) == 4
+   saltos(8, (4, 4), (4, 4)) == 0
+   saltos(3, (1, 1), (2, 2)) == -1
+   ~~~~
+
+   ~~~~ Julia solucion
+   function saltos(n, desde, hasta)
+       pasos, cola = Dict(desde => 0), [desde]
+       for (f, c) in cola
+           (f, c) == hasta && return pasos[hasta]
+           for (df, dc) in ((1, 2), (2, 1), (-1, 2), (-2, 1),
+                            (1, -2), (2, -1), (-1, -2), (-2, -1))
+               v = (f + df, c + dc)
+               if all(x -> 1 <= x <= n, v) && !haskey(pasos, v)
+                   pasos[v] = pasos[(f, c)] + 1
+                   push!(cola, v)
+               end
+           end
+       end
+       return -1
+   end
+   ~~~~
+
+!!!ejercicio:#ej-camion El camión más alto
+   Ahora el número de cada tramo es la altura de su puente más bajo. ¿Cuál es el camión más alto que puede ir de `s` a `t`? La red tiene la forma de la librería: `red[u]` es una lista de parejas (vecino, altura). Si no se puede llegar, `0`.
+
+   ~~~~ Julia live ejercicio
+   function el_mas_alto(red, s, t)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   el_mas_alto(red_con(3, [(1, 2, 4), (2, 3, 3), (1, 3, 2)]), 1, 3) == 3
+   el_mas_alto(red_con(3, [(1, 2, 4), (2, 3, 1), (1, 3, 2)]), 1, 3) == 2
+   el_mas_alto(red_con(3, [(1, 2, 4)]), 1, 3) == 0
+   el_mas_alto(red_con(5, [(k, k + 1, 10 - k) for k in 1:4]), 1, 5) == 6
+   ~~~~
+
+   ~~~~ Julia solucion
+   function el_mas_alto(red, s, t)
+       altura, cerrado = zeros(length(red)), falses(length(red))
+       altura[s] = Inf
+       while !cerrado[t]
+           u = argmax(v -> cerrado[v] ? -1.0 : altura[v], eachindex(red))
+           cerrado[u] = true
+           for (v, h) in red[u]
+               altura[v] = max(altura[v], min(altura[u], h))
+           end
+       end
+       return altura[t]
+   end
+   ~~~~
+
+!!!ejercicio:#ej-cuantos ¿Cuántos caminos más cortos?
+   En una cuadrícula puede haber muchos caminos igual de cortos. Escribe una función que cuente cuántos caminos con el menor número de **tramos** hay de `s` a `t`.
+
+   ~~~~ Julia live ejercicio
+   function cuantos_mas_cortos(red, s, t)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   cuantos_mas_cortos(cuadricula(2, 2, () -> 1), 1, 4) == 2
+   cuantos_mas_cortos(cuadricula(3, 3, () -> 1), 1, 9) == 6
+   cuantos_mas_cortos(cuadricula(11, 11, () -> 1), 1, 121) == 184756
+   cuantos_mas_cortos(red_con(3, [(1, 2, 1)]), 1, 3) == 0
+   ~~~~
+
+   ~~~~ Julia solucion
+   function cuantos_mas_cortos(red, s, t)
+       pasos, _ = por_capas(red, s)
+       cuantos = zeros(Int, length(red))
+       cuantos[s] = 1
+       for u in sort(findall(>=(0), pasos); by = u -> pasos[u])
+           for (v, _) in red[u]
+               pasos[v] == pasos[u] + 1 && (cuantos[v] += cuantos[u])
+           end
+       end
+       return cuantos[t]
+   end
+   ~~~~
+
+!!!ejercicio:#ej-sumar Quitar los negativos
+   Para usar Dijkstra con tramos negativos, alguien propone sumar a todos la misma cantidad. Encuentra una red de sentido único, de tres o cuatro lugares, en la que el camino más corto cambie al hacerlo.
+
+!!!ejercicio:#ej-dos-puntas Desde las dos puntas
+   Dos personas derraman agua a la vez, una desde la salida y otra desde el destino, hasta que se tocan. En un mapa llano, ¿cuánta superficie se moja, comparada con la de una sola? Cuidado: el primer lugar cerrado por los dos lados no siempre está en el camino más corto. Busca un ejemplo.
+
+!!!ejercicio:#ej-segundo El segundo mejor
+   Describe un método para encontrar el segundo camino más corto entre dos lugares. (Pista: se diferencia del primero en que no usa alguno de sus tramos.)
+
+## Referencias
+
+<div class="referencias" data-lecturas="erickson2019,cormen2022"></div>

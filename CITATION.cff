@@ -1,0 +1,35 @@
+# CITATION.cff — cómo citar este códice. Lo escribe «Aplicar la configuración del códice»
+# (herramientas/configuracion/aplicar.jl) desde libro.toml: no se edita a mano.
+cff-version: 1.2.0
+message: "Si usas este códice, cítalo así."
+type: software
+title: "Algoritmos y complejidad"
+authors:
+  - family-names: "Sancho Caparrini"
+    given-names: "Fernando"
+    affiliation: "Universidad de Sevilla"
+version: "2026"
+url: "https://fsancho.github.io/Algoritmos-y-complejidad/"
+license:
+  - "CC-BY-NC-SA-4.0"
+  - "MIT"
+keywords:
+  - "algoritmos"
+  - "complejidad"
+  - "programación dinámica"
+  - "grafos"
+  - "NP-completo"
+  - "P y NP"
+abstract: "Contar primero, demostrar después"
+preferred-citation:
+  type: book
+  title: "Algoritmos y complejidad"
+  authors:
+    - family-names: "Sancho Caparrini"
+      given-names: "Fernando"
+      affiliation: "Universidad de Sevilla"
+  year: 2026
+  edition: "2026"
+  url: "https://fsancho.github.io/Algoritmos-y-complejidad/"
+  languages:
+    - "es"

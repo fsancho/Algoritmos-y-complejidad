@@ -1,0 +1,3368 @@
+{
+ "curso": {
+  "titulo": "Algoritmos y complejidad",
+  "base": "../Temas/",
+  "descripcion": "Conceptos del libro y sus dependencias"
+ },
+ "bloques": [
+  {
+   "id": "introduccion",
+   "titulo": "Introducción"
+  },
+  {
+   "id": "parte_i_cont",
+   "titulo": "Parte I · Contar el trabajo"
+  },
+  {
+   "id": "parte_ii_par",
+   "titulo": "Parte II · Partir y repartir"
+  },
+  {
+   "id": "parte_iii_de",
+   "titulo": "Parte III · Decidir por partes"
+  },
+  {
+   "id": "parte_iv_red",
+   "titulo": "Parte IV · Redes"
+  },
+  {
+   "id": "parte_v_cuan",
+   "titulo": "Parte V · Cuando cuesta demasiado"
+  },
+  {
+   "id": "apendices",
+   "titulo": "Apéndices"
+  }
+ ],
+ "unidades": [
+  {
+   "id": "introduccion",
+   "titulo": "Introducción",
+   "bloque": "introduccion",
+   "numero": "",
+   "orden": 0,
+   "pagina": "Introduccion/index.html"
+  },
+  {
+   "id": "adivinar_un_numero",
+   "titulo": "Adivinar un número",
+   "bloque": "parte_i_cont",
+   "numero": "1",
+   "orden": 1,
+   "pagina": "Adivinar_un_Numero/index.html"
+  },
+  {
+   "id": "el_doble_de_datos",
+   "titulo": "El doble de datos",
+   "bloque": "parte_i_cont",
+   "numero": "2",
+   "orden": 2,
+   "pagina": "El_Doble_de_Datos/index.html"
+  },
+  {
+   "id": "ordenar_una_baraja",
+   "titulo": "Ordenar una baraja",
+   "bloque": "parte_i_cont",
+   "numero": "3",
+   "orden": 3,
+   "pagina": "Ordenar_una_Baraja/index.html"
+  },
+  {
+   "id": "multiplicar_con_menos",
+   "titulo": "Multiplicar con menos",
+   "bloque": "parte_ii_par",
+   "numero": "4",
+   "orden": 4,
+   "pagina": "Multiplicar_con_Menos/index.html"
+  },
+  {
+   "id": "un_pivote_al_azar",
+   "titulo": "Un pivote al azar",
+   "bloque": "parte_ii_par",
+   "numero": "5",
+   "orden": 5,
+   "pagina": "Un_Pivote_al_Azar/index.html"
+  },
+  {
+   "id": "encontrar_sin_buscar",
+   "titulo": "Encontrar sin buscar",
+   "bloque": "parte_ii_par",
+   "numero": "6",
+   "orden": 6,
+   "pagina": "Encontrar_sin_Buscar/index.html"
+  },
+  {
+   "id": "no_calcular_dos_veces",
+   "titulo": "No calcular dos veces",
+   "bloque": "parte_iii_de",
+   "numero": "7",
+   "orden": 7,
+   "pagina": "No_Calcular_Dos_Veces/index.html"
+  },
+  {
+   "id": "coger_lo_mejor_ahora",
+   "titulo": "Coger lo mejor ahora",
+   "bloque": "parte_iii_de",
+   "numero": "8",
+   "orden": 8,
+   "pagina": "Coger_lo_Mejor_Ahora/index.html"
+  },
+  {
+   "id": "el_camino_mas_corto",
+   "titulo": "El camino más corto",
+   "bloque": "parte_iv_red",
+   "numero": "9",
+   "orden": 9,
+   "pagina": "El_Camino_mas_Corto/index.html"
+  },
+  {
+   "id": "unir_todos_los_pueblos",
+   "titulo": "Unir todos los pueblos",
+   "bloque": "parte_iv_red",
+   "numero": "10",
+   "orden": 10,
+   "pagina": "Unir_Todos_los_Pueblos/index.html"
+  },
+  {
+   "id": "el_cuello_de_botella",
+   "titulo": "El cuello de botella",
+   "bloque": "parte_iv_red",
+   "numero": "11",
+   "orden": 11,
+   "pagina": "El_Cuello_de_Botella/index.html"
+  },
+  {
+   "id": "facil_de_comprobar",
+   "titulo": "Fácil de comprobar",
+   "bloque": "parte_v_cuan",
+   "numero": "12",
+   "orden": 12,
+   "pagina": "Facil_de_Comprobar/index.html"
+  },
+  {
+   "id": "el_mismo_problema_disfrazado",
+   "titulo": "El mismo problema, disfrazado",
+   "bloque": "parte_v_cuan",
+   "numero": "13",
+   "orden": 13,
+   "pagina": "El_Mismo_Problema_Disfrazado/index.html"
+  },
+  {
+   "id": "casi_lo_mejor",
+   "titulo": "Casi lo mejor",
+   "bloque": "parte_v_cuan",
+   "numero": "14",
+   "orden": 14,
+   "pagina": "Casi_lo_Mejor/index.html"
+  },
+  {
+   "id": "buscar_sin_mirarlo_todo",
+   "titulo": "Buscar sin mirarlo todo",
+   "bloque": "parte_v_cuan",
+   "numero": "15",
+   "orden": 15,
+   "pagina": "Buscar_sin_Mirarlo_Todo/index.html"
+  },
+  {
+   "id": "dudar_un_poco",
+   "titulo": "Dudar un poco",
+   "bloque": "parte_v_cuan",
+   "numero": "16",
+   "orden": 16,
+   "pagina": "Dudar_un_Poco/index.html"
+  },
+  {
+   "id": "matematicas_que_se_usan",
+   "titulo": "Matemáticas que se usan",
+   "bloque": "apendices",
+   "numero": "A",
+   "orden": 17,
+   "pagina": "Matematicas_que_se_Usan/index.html"
+  },
+  {
+   "id": "contar_y_medir_en_julia",
+   "titulo": "Contar y medir en Julia",
+   "bloque": "apendices",
+   "numero": "B",
+   "orden": 18,
+   "pagina": "Contar_y_Medir_en_Julia/index.html"
+  },
+  {
+   "id": "mas_alla_de_np",
+   "titulo": "Más allá de P y NP",
+   "bloque": "apendices",
+   "numero": "C",
+   "orden": 19,
+   "pagina": "Mas_Alla_de_NP/index.html"
+  }
+ ],
+ "conceptos": [
+  {
+   "id": "adivinar_un_numero.coste_peor_caso",
+   "nombre": "Coste en el peor caso",
+   "tipo": "definicion",
+   "unidad": "adivinar_un_numero",
+   "descripcion": "El mayor número de operaciones que un algoritmo puede llegar a hacer con datos de un tamaño dado.",
+   "alias": [
+    "coste en el peor caso",
+    "peor caso"
+   ],
+   "codigo": [
+    "Julia/Librerias/Contar.jl: veces"
+   ],
+   "definido_en": {
+    "unidad": "adivinar_un_numero",
+    "seccion": "Qué se cuenta",
+    "ancla": "la_teor%C3%ADa/qu%C3%A9_se_cuenta"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_doble_de_datos",
+     "seccion": "Olvidar lo que no importa",
+     "ancla": "la_teor%C3%ADa/olvidar_lo_que_no_importa",
+     "rol": "usa"
+    },
+    {
+     "unidad": "contar_y_medir_en_julia",
+     "seccion": "Contar",
+     "ancla": "contar",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "id": "adivinar_un_numero.busqueda_binaria",
+   "nombre": "Búsqueda binaria",
+   "tipo": "algoritmo",
+   "unidad": "adivinar_un_numero",
+   "descripcion": "Buscar en algo ordenado preguntando siempre por el de en medio, y descartando la mitad cada vez.",
+   "alias": [
+    "búsqueda binaria",
+    "búsqueda dicotómica"
+   ],
+   "codigo": [
+    "Julia/Librerias/Busqueda.jl: buscar",
+    "Julia/Librerias/Busqueda.jl: primera"
+   ],
+   "definido_en": {
+    "unidad": "adivinar_un_numero",
+    "seccion": "La búsqueda binaria",
+    "ancla": "la_teor%C3%ADa/la_b%C3%BAsqueda_binaria"
+   },
+   "aparece_en": [
+    {
+     "unidad": "encontrar_sin_buscar",
+     "seccion": "Romper otra: preguntar por el siguiente",
+     "ancla": "verificar/romper_otra_preguntar_por_el_siguiente",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "adivinar_un_numero.coste_peor_caso",
+     "por_que": "lo que la distingue es el número de preguntas en el peor caso"
+    }
+   ]
+  },
+  {
+   "id": "adivinar_un_numero.invariante",
+   "nombre": "Invariante",
+   "tipo": "tecnica",
+   "unidad": "adivinar_un_numero",
+   "descripcion": "Algo que es verdad antes de un bucle y que cada vuelta conserva: al terminar, dice que el resultado es correcto.",
+   "alias": [
+    "invariante"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "adivinar_un_numero",
+    "seccion": "La búsqueda binaria",
+    "ancla": "la_teor%C3%ADa/la_b%C3%BAsqueda_binaria"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_camino_mas_corto",
+     "seccion": "Dijkstra",
+     "ancla": "la_teor%C3%ADa/dijkstra",
+     "rol": "usa"
+    },
+    {
+     "unidad": "matematicas_que_se_usan",
+     "seccion": "Invariantes",
+     "ancla": "demostrar_que_algo_pasa_siempre/invariantes",
+     "rol": "también se presenta aquí"
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "id": "adivinar_un_numero.cota_inferior",
+   "nombre": "Límite inferior: nadie puede hacerlo con menos",
+   "tipo": "teorema",
+   "unidad": "adivinar_un_numero",
+   "descripcion": "Con k preguntas de sí o no se distinguen como mucho 2ᵏ casos, así que para n hacen falta log₂ n.",
+   "alias": [
+    "límite inferior",
+    "cota inferior"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "adivinar_un_numero",
+    "seccion": "Nadie puede hacerlo con menos",
+    "ancla": "la_teor%C3%ADa/nadie_puede_hacerlo_con_menos"
+   },
+   "aparece_en": [
+    {
+     "unidad": "ordenar_una_baraja",
+     "seccion": "El límite",
+     "ancla": "la_teor%C3%ADa/el_l%C3%ADmite",
+     "rol": "usa"
+    },
+    {
+     "unidad": "encontrar_sin_buscar",
+     "seccion": "De vuelta al aparcamiento",
+     "ancla": "de_vuelta_al_aparcamiento",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "adivinar_un_numero.coste_peor_caso",
+     "por_que": "es una afirmación sobre el peor caso de cualquier método"
+    }
+   ]
+  },
+  {
+   "id": "adivinar_un_numero.busqueda_en_respuesta",
+   "nombre": "Buscar la respuesta por mitades",
+   "tipo": "tecnica",
+   "unidad": "adivinar_un_numero",
+   "descripcion": "Si una propiedad pasa de falsa a verdadera una sola vez, el punto de cambio se encuentra partiendo por la mitad.",
+   "alias": [],
+   "codigo": [
+    "Julia/Librerias/Busqueda.jl: primera"
+   ],
+   "definido_en": {
+    "unidad": "adivinar_un_numero",
+    "seccion": "La raíz de dos",
+    "ancla": "m%C3%A1s_all%C3%A1_del_juego/la_ra%C3%ADz_de_dos"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "adivinar_un_numero.busqueda_binaria",
+     "por_que": "es la misma idea, sin lista"
+    }
+   ]
+  },
+  {
+   "id": "el_doble_de_datos.notacion_o",
+   "nombre": "Notación O, Ω y Θ",
+   "tipo": "definicion",
+   "unidad": "el_doble_de_datos",
+   "descripcion": "Compara cómo crecen dos funciones, sin mirar las constantes ni lo que pasa con pocos datos.",
+   "alias": [
+    "notación O",
+    "notación asintótica"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "el_doble_de_datos",
+    "seccion": "Olvidar lo que no importa",
+    "ancla": "la_teor%C3%ADa/olvidar_lo_que_no_importa"
+   },
+   "aparece_en": [
+    {
+     "unidad": "matematicas_que_se_usan",
+     "seccion": "Tamaños",
+     "ancla": "tama%C3%B1os",
+     "rol": "también se presenta aquí"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "adivinar_un_numero.coste_peor_caso",
+     "por_que": "se usa para resumir costes"
+    }
+   ]
+  },
+  {
+   "id": "el_doble_de_datos.prueba_doble",
+   "nombre": "La prueba del doble",
+   "tipo": "tecnica",
+   "unidad": "el_doble_de_datos",
+   "descripcion": "Medir con n y con 2n datos: el cociente de los costes dice con qué exponente crece.",
+   "alias": [
+    "prueba del doble"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "el_doble_de_datos",
+    "seccion": "La prueba del doble",
+    "ancla": "la_teor%C3%ADa/la_prueba_del_doble"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_doble_de_datos",
+     "seccion": "Romper una hipótesis: datos pequeños",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_datos_peque%C3%B1os",
+     "rol": "ejemplo"
+    },
+    {
+     "unidad": "contar_y_medir_en_julia",
+     "seccion": "Medir el tiempo",
+     "ancla": "medir_el_tiempo",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_doble_de_datos.notacion_o",
+     "por_que": "detecta el orden de crecimiento"
+    }
+   ]
+  },
+  {
+   "id": "el_doble_de_datos.escalera_ordenes",
+   "nombre": "La escalera de los órdenes de crecimiento",
+   "tipo": "teorema",
+   "unidad": "el_doble_de_datos",
+   "descripcion": "Logarítmico, lineal, n log n, cuadrático, cúbico y exponencial: cada uno acaba superando al anterior por mucho.",
+   "alias": [
+    "escalera de los órdenes",
+    "órdenes de crecimiento"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "el_doble_de_datos",
+    "seccion": "Una escalera con peldaños enormes",
+    "ancla": "la_teor%C3%ADa/una_escalera_con_pelda%C3%B1os_enormes"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_doble_de_datos",
+     "seccion": "El inventor del ajedrez",
+     "ancla": "m%C3%A1s_all%C3%A1_de_los_correos/el_inventor_del_ajedrez",
+     "rol": "ejemplo"
+    },
+    {
+     "unidad": "facil_de_comprobar",
+     "seccion": "Preguntas de sí o no",
+     "ancla": "la_teor%C3%ADa/preguntas_de_s%C3%AD_o_no",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_doble_de_datos.notacion_o",
+     "por_que": "ordena las clases de crecimiento"
+    }
+   ]
+  },
+  {
+   "id": "el_doble_de_datos.parejas_repetidos",
+   "nombre": "Buscar repetidos: comparar o ordenar",
+   "tipo": "problema",
+   "unidad": "el_doble_de_datos",
+   "descripcion": "Comparar todas las parejas cuesta n²; ordenando antes, los repetidos quedan juntos.",
+   "alias": [],
+   "codigo": [
+    "Julia/Librerias/Repetidos.jl: repetidos_por_parejas",
+    "Julia/Librerias/Repetidos.jl: repetidos_ordenando"
+   ],
+   "definido_en": {
+    "unidad": "el_doble_de_datos",
+    "seccion": "¿Se podía hacer mejor?",
+    "ancla": "la_teor%C3%ADa/se_pod%C3%ADa_hacer_mejor"
+   },
+   "aparece_en": [
+    {
+     "unidad": "encontrar_sin_buscar",
+     "seccion": "Está en todas partes",
+     "ancla": "m%C3%A1s_all%C3%A1_de_las_matr%C3%ADculas/est%C3%A1_en_todas_partes",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_doble_de_datos.notacion_o",
+     "por_que": "los dos métodos se comparan por su orden"
+    }
+   ]
+  },
+  {
+   "id": "el_doble_de_datos.mejor_tramo",
+   "nombre": "El tramo de mayor suma",
+   "tipo": "problema",
+   "unidad": "el_doble_de_datos",
+   "descripcion": "El mismo problema con tres métodos: cúbico, cuadrático y lineal.",
+   "alias": [
+    "tramo de mayor suma"
+   ],
+   "codigo": [
+    "Julia/Librerias/Repetidos.jl: tramo_cubico",
+    "Julia/Librerias/Repetidos.jl: tramo_cuadratico",
+    "Julia/Librerias/Repetidos.jl: tramo_lineal"
+   ],
+   "definido_en": {
+    "unidad": "el_doble_de_datos",
+    "seccion": "El mejor tramo",
+    "ancla": "m%C3%A1s_all%C3%A1_de_los_correos/el_mejor_tramo"
+   },
+   "aparece_en": [
+    {
+     "unidad": "contar_y_medir_en_julia",
+     "seccion": "Probar que funciona",
+     "ancla": "probar_que_funciona",
+     "rol": "ejemplo"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_doble_de_datos.prueba_doble",
+     "por_que": "se ve la diferencia al doblar los datos"
+    }
+   ]
+  },
+  {
+   "id": "ordenar_una_baraja.inversiones",
+   "nombre": "Inversiones",
+   "tipo": "definicion",
+   "unidad": "ordenar_una_baraja",
+   "descripcion": "Las parejas que están en orden contrario al debido: miden lo desordenada que está una lista.",
+   "alias": [
+    "parejas mal colocadas"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "ordenar_una_baraja",
+    "seccion": "Cartas mal colocadas",
+    "ancla": "la_teor%C3%ADa/cartas_mal_colocadas"
+   },
+   "aparece_en": [],
+   "requisitos": []
+  },
+  {
+   "id": "ordenar_una_baraja.ordenar_insercion",
+   "nombre": "Ordenar por inserción",
+   "tipo": "algoritmo",
+   "unidad": "ordenar_una_baraja",
+   "descripcion": "Se coge cada elemento y se lleva a su sitio entre los anteriores, ya ordenados.",
+   "alias": [
+    "ordenación por inserción"
+   ],
+   "codigo": [
+    "Julia/Librerias/Ordenar.jl: por_insercion"
+   ],
+   "definido_en": {
+    "unidad": "ordenar_una_baraja",
+    "seccion": "Cartas mal colocadas",
+    "ancla": "la_teor%C3%ADa/cartas_mal_colocadas"
+   },
+   "aparece_en": [
+    {
+     "unidad": "ordenar_una_baraja",
+     "seccion": "Romper una hipótesis: la baraja ya está casi ordenada",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_la_baraja_ya_est%C3%A1_casi_ordenada",
+     "rol": "usa"
+    },
+    {
+     "unidad": "contar_y_medir_en_julia",
+     "seccion": "Contar",
+     "ancla": "contar",
+     "rol": "ejemplo"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "ordenar_una_baraja.inversiones",
+     "por_que": "cada paso deshace exactamente una"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "el_doble_de_datos.notacion_o",
+     "por_que": "cuesta del orden de n² en el peor caso"
+    }
+   ]
+  },
+  {
+   "id": "ordenar_una_baraja.divide_y_venceras",
+   "nombre": "Divide y vencerás",
+   "tipo": "tecnica",
+   "unidad": "ordenar_una_baraja",
+   "descripcion": "Partir un problema en trozos del mismo tipo, resolverlos por separado y juntar las soluciones.",
+   "alias": [
+    "divide y vencerás"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "ordenar_una_baraja",
+    "seccion": "A mitades",
+    "ancla": "la_teor%C3%ADa/mitades"
+   },
+   "aparece_en": [
+    {
+     "unidad": "multiplicar_con_menos",
+     "seccion": "La cuenta por niveles",
+     "ancla": "la_teor%C3%ADa/la_cuenta_por_niveles",
+     "rol": "usa"
+    },
+    {
+     "unidad": "un_pivote_al_azar",
+     "seccion": "Sumar parejas",
+     "ancla": "la_teor%C3%ADa/sumar_parejas",
+     "rol": "usa"
+    },
+    {
+     "unidad": "buscar_sin_mirarlo_todo",
+     "seccion": "Partir en dos mitades",
+     "ancla": "la_teor%C3%ADa/partir_en_dos_mitades",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "id": "ordenar_una_baraja.ordenar_mezcla",
+   "nombre": "Ordenar por mezcla",
+   "tipo": "algoritmo",
+   "unidad": "ordenar_una_baraja",
+   "descripcion": "Ordenar cada mitad y mezclarlas comparando las primeras: n log₂ n comparaciones como mucho.",
+   "alias": [
+    "ordenación por mezcla"
+   ],
+   "codigo": [
+    "Julia/Librerias/Ordenar.jl: mezclar",
+    "Julia/Librerias/Ordenar.jl: por_mezcla"
+   ],
+   "definido_en": {
+    "unidad": "ordenar_una_baraja",
+    "seccion": "A mitades",
+    "ancla": "la_teor%C3%ADa/mitades"
+   },
+   "aparece_en": [
+    {
+     "unidad": "ordenar_una_baraja",
+     "seccion": "Ordenar por dos criterios",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_baraja/ordenar_por_dos_criterios",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "ordenar_una_baraja.divide_y_venceras",
+     "por_que": "ordena las dos mitades y las junta"
+    }
+   ]
+  },
+  {
+   "id": "ordenar_una_baraja.limite_comparar",
+   "nombre": "El límite de ordenar comparando",
+   "tipo": "teorema",
+   "unidad": "ordenar_una_baraja",
+   "descripcion": "Ningún método que solo compare parejas ordena n elementos con menos de log₂ n! comparaciones en el peor caso.",
+   "alias": [
+    "límite de comparar"
+   ],
+   "codigo": [
+    "Julia/Librerias/Ordenar.jl: todos_los_ordenes"
+   ],
+   "definido_en": {
+    "unidad": "ordenar_una_baraja",
+    "seccion": "El límite",
+    "ancla": "la_teor%C3%ADa/el_l%C3%ADmite"
+   },
+   "aparece_en": [
+    {
+     "unidad": "ordenar_una_baraja",
+     "seccion": "Romper otra: no comparar",
+     "ancla": "verificar/romper_otra_no_comparar",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "adivinar_un_numero.cota_inferior",
+     "por_que": "cada comparación es una pregunta de sí o no, y hay n! órdenes"
+    }
+   ]
+  },
+  {
+   "id": "ordenar_una_baraja.estabilidad",
+   "nombre": "Ordenación estable",
+   "tipo": "definicion",
+   "unidad": "ordenar_una_baraja",
+   "descripcion": "La que no cambia el orden relativo de los elementos que empatan.",
+   "alias": [
+    "ordenación estable"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "ordenar_una_baraja",
+    "seccion": "Ordenar por dos criterios",
+    "ancla": "m%C3%A1s_all%C3%A1_de_la_baraja/ordenar_por_dos_criterios"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "ordenar_una_baraja.ordenar_mezcla",
+     "por_que": "la mezcla lo es, si en los empates va antes el de la izquierda"
+    }
+   ]
+  },
+  {
+   "id": "multiplicar_con_menos.karatsuba",
+   "nombre": "Multiplicación de Karatsuba",
+   "tipo": "algoritmo",
+   "unidad": "multiplicar_con_menos",
+   "descripcion": "Multiplica dos números con tres productos de la mitad de cifras en vez de cuatro.",
+   "alias": [
+    "multiplicación de Karatsuba",
+    "algoritmo de Karatsuba"
+   ],
+   "codigo": [
+    "Julia/Librerias/Multiplicar.jl: karatsuba"
+   ],
+   "definido_en": {
+    "unidad": "multiplicar_con_menos",
+    "seccion": "Tres en vez de cuatro",
+    "ancla": "la_teor%C3%ADa/tres_en_vez_de_cuatro"
+   },
+   "aparece_en": [
+    {
+     "unidad": "multiplicar_con_menos",
+     "seccion": "Lo que el teorema predice",
+     "ancla": "verificar/lo_que_el_teorema_predice",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "ordenar_una_baraja.divide_y_venceras",
+     "por_que": "parte cada número en dos mitades"
+    }
+   ]
+  },
+  {
+   "id": "multiplicar_con_menos.teorema_maestro",
+   "nombre": "Teorema maestro",
+   "tipo": "teorema",
+   "unidad": "multiplicar_con_menos",
+   "descripcion": "Da el coste de partir en a trozos de tamaño n/b y juntar con coste nᶜ, comparando a con bᶜ.",
+   "alias": [
+    "teorema maestro"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "multiplicar_con_menos",
+    "seccion": "La cuenta por niveles",
+    "ancla": "la_teor%C3%ADa/la_cuenta_por_niveles"
+   },
+   "aparece_en": [
+    {
+     "unidad": "ordenar_una_baraja",
+     "seccion": "A mitades",
+     "ancla": "la_teor%C3%ADa/mitades",
+     "rol": "se anticipa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "ordenar_una_baraja.divide_y_venceras",
+     "por_que": "calcula el coste de los métodos de este tipo"
+    },
+    {
+     "fuerza": "recomendable",
+     "id": "el_doble_de_datos.escalera_ordenes",
+     "por_que": "compara el trabajo de los niveles, que crece o decrece como una potencia"
+    }
+   ]
+  },
+  {
+   "id": "multiplicar_con_menos.strassen",
+   "nombre": "Algoritmo de Strassen",
+   "tipo": "algoritmo",
+   "unidad": "multiplicar_con_menos",
+   "descripcion": "Multiplica matrices con siete productos de bloques en vez de ocho: n elevado a 2.81.",
+   "alias": [
+    "algoritmo de Strassen"
+   ],
+   "codigo": [
+    "Julia/Librerias/Multiplicar.jl: strassen"
+   ],
+   "definido_en": {
+    "unidad": "multiplicar_con_menos",
+    "seccion": "La misma trampa, con matrices",
+    "ancla": "la_teor%C3%ADa/la_misma_trampa_con_matrices"
+   },
+   "aparece_en": [
+    {
+     "unidad": "multiplicar_con_menos",
+     "seccion": "Las matrices, aún abiertas",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_multiplicaci%C3%B3n/las_matrices_a%C3%BAn_abiertas",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "multiplicar_con_menos.karatsuba",
+     "por_que": "es la misma idea con matrices"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "multiplicar_con_menos.teorema_maestro",
+     "por_que": "da su exponente"
+    }
+   ]
+  },
+  {
+   "id": "multiplicar_con_menos.potencia_rapida",
+   "nombre": "Potencia rápida",
+   "tipo": "algoritmo",
+   "unidad": "multiplicar_con_menos",
+   "descripcion": "Eleva a n con unas 2·log₂ n multiplicaciones, elevando al cuadrado una y otra vez.",
+   "alias": [
+    "potencia rápida",
+    "exponenciación rápida",
+    "cuadrados sucesivos"
+   ],
+   "codigo": [
+    "Julia/Librerias/Primos.jl: potencia"
+   ],
+   "definido_en": {
+    "unidad": "multiplicar_con_menos",
+    "seccion": "Elevar a una potencia",
+    "ancla": "m%C3%A1s_all%C3%A1_de_la_multiplicaci%C3%B3n/elevar_una_potencia"
+   },
+   "aparece_en": [
+    {
+     "unidad": "dudar_un_poco",
+     "seccion": "Experimentar",
+     "ancla": "experimentar",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "ordenar_una_baraja.divide_y_venceras",
+     "por_que": "reduce el exponente a la mitad en cada paso"
+    }
+   ]
+  },
+  {
+   "id": "un_pivote_al_azar.ordenacion_rapida",
+   "nombre": "Ordenación rápida",
+   "tipo": "algoritmo",
+   "unidad": "un_pivote_al_azar",
+   "descripcion": "Separar los menores y los mayores que un pivote elegido al azar, y repetir en cada grupo.",
+   "alias": [
+    "ordenación rápida",
+    "quicksort"
+   ],
+   "codigo": [
+    "Julia/Librerias/Pivote.jl: partir",
+    "Julia/Librerias/Pivote.jl: rapido"
+   ],
+   "definido_en": {
+    "unidad": "un_pivote_al_azar",
+    "seccion": "Sumar parejas",
+    "ancla": "la_teor%C3%ADa/sumar_parejas"
+   },
+   "aparece_en": [
+    {
+     "unidad": "un_pivote_al_azar",
+     "seccion": "El que usa casi todo el mundo",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_mediana/el_que_usa_casi_todo_el_mundo",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "ordenar_una_baraja.divide_y_venceras",
+     "por_que": "parte la lista alrededor del pivote"
+    }
+   ]
+  },
+  {
+   "id": "un_pivote_al_azar.coste_esperado",
+   "nombre": "Coste esperado con azar propio",
+   "tipo": "definicion",
+   "unidad": "un_pivote_al_azar",
+   "descripcion": "La media del coste sobre las decisiones al azar del algoritmo, para el peor de los datos.",
+   "alias": [
+    "coste esperado"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "un_pivote_al_azar",
+    "seccion": "Sumar parejas",
+    "ancla": "la_teor%C3%ADa/sumar_parejas"
+   },
+   "aparece_en": [
+    {
+     "unidad": "un_pivote_al_azar",
+     "seccion": "Romper una hipótesis: quitar el dado",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_quitar_el_dado",
+     "rol": "usa"
+    },
+    {
+     "unidad": "encontrar_sin_buscar",
+     "seccion": "Elegir al azar",
+     "ancla": "la_teor%C3%ADa/elegir_al_azar",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "adivinar_un_numero.coste_peor_caso",
+     "por_que": "el dato sigue siendo el peor; la media es sobre los dados"
+    }
+   ]
+  },
+  {
+   "id": "un_pivote_al_azar.suma_de_parejas",
+   "nombre": "Sumar parejas (linealidad de la esperanza)",
+   "tipo": "tecnica",
+   "unidad": "un_pivote_al_azar",
+   "descripcion": "Contar algo aleatorio sumando, pareja a pareja, la probabilidad de que esa pareja cuente.",
+   "alias": [],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "un_pivote_al_azar",
+    "seccion": "Sumar parejas",
+    "ancla": "la_teor%C3%ADa/sumar_parejas"
+   },
+   "aparece_en": [
+    {
+     "unidad": "encontrar_sin_buscar",
+     "seccion": "Elegir al azar",
+     "ancla": "la_teor%C3%ADa/elegir_al_azar",
+     "rol": "usa"
+    },
+    {
+     "unidad": "matematicas_que_se_usan",
+     "seccion": "Un poco de probabilidad",
+     "ancla": "un_poco_de_probabilidad",
+     "rol": "también se presenta aquí"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "un_pivote_al_azar.coste_esperado",
+     "por_que": "es la manera de calcularlo"
+    }
+   ]
+  },
+  {
+   "id": "un_pivote_al_azar.seleccion_rapida",
+   "nombre": "La mediana sin ordenar",
+   "tipo": "algoritmo",
+   "unidad": "un_pivote_al_azar",
+   "descripcion": "Encontrar el que ocupa un puesto partiendo con un pivote y siguiendo solo por un lado: coste lineal de media.",
+   "alias": [
+    "selección rápida"
+   ],
+   "codigo": [
+    "Julia/Librerias/Pivote.jl: el_que_ocupa"
+   ],
+   "definido_en": {
+    "unidad": "un_pivote_al_azar",
+    "seccion": "La mediana",
+    "ancla": "la_teor%C3%ADa/la_mediana"
+   },
+   "aparece_en": [
+    {
+     "unidad": "un_pivote_al_azar",
+     "seccion": "Sin dados",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_mediana/sin_dados",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "un_pivote_al_azar.ordenacion_rapida",
+     "por_que": "es la misma partición, con una sola llamada"
+    }
+   ]
+  },
+  {
+   "id": "un_pivote_al_azar.dos_clases_azar",
+   "nombre": "Las Vegas y Montecarlo",
+   "tipo": "definicion",
+   "unidad": "un_pivote_al_azar",
+   "descripcion": "O el azar afecta solo al tiempo y el resultado es seguro, o el tiempo es fijo y el resultado puede fallar.",
+   "alias": [
+    "algoritmos de Las Vegas",
+    "algoritmos de Montecarlo"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "un_pivote_al_azar",
+    "seccion": "Dos clases de azar",
+    "ancla": "m%C3%A1s_all%C3%A1_de_la_mediana/dos_clases_de_azar"
+   },
+   "aparece_en": [
+    {
+     "unidad": "dudar_un_poco",
+     "seccion": "La teoría",
+     "ancla": "la_teor%C3%ADa",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "un_pivote_al_azar.coste_esperado",
+     "por_que": "en el primer tipo, lo aleatorio es el coste"
+    }
+   ]
+  },
+  {
+   "id": "encontrar_sin_buscar.tabla_dispersion",
+   "nombre": "Tabla de dispersión",
+   "tipo": "definicion",
+   "unidad": "encontrar_sin_buscar",
+   "descripcion": "Guarda cada clave en el cajón que dice una función, y así la encuentra casi a la primera.",
+   "alias": [
+    "tabla de dispersión",
+    "tablas de dispersión",
+    "función de dispersión",
+    "tabla hash"
+   ],
+   "codigo": [
+    "Julia/Librerias/Dispersion.jl: meter!",
+    "Julia/Librerias/Dispersion.jl: esta",
+    "Julia/Librerias/Dispersion.jl: el_mas_lleno"
+   ],
+   "definido_en": {
+    "unidad": "encontrar_sin_buscar",
+    "seccion": "La idea",
+    "ancla": "la_idea"
+   },
+   "aparece_en": [
+    {
+     "unidad": "encontrar_sin_buscar",
+     "seccion": "Está en todas partes",
+     "ancla": "m%C3%A1s_all%C3%A1_de_las_matr%C3%ADculas/est%C3%A1_en_todas_partes",
+     "rol": "ejemplo"
+    },
+    {
+     "unidad": "encontrar_sin_buscar",
+     "seccion": "Las colisiones llegan pronto",
+     "ancla": "m%C3%A1s_all%C3%A1_de_las_matr%C3%ADculas/las_colisiones_llegan_pronto",
+     "rol": "amplía"
+    },
+    {
+     "unidad": "buscar_sin_mirarlo_todo",
+     "seccion": "Partir en dos mitades",
+     "ancla": "la_teor%C3%ADa/partir_en_dos_mitades",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "id": "encontrar_sin_buscar.familia_universal",
+   "nombre": "Familia universal",
+   "tipo": "definicion",
+   "unidad": "encontrar_sin_buscar",
+   "descripcion": "Un conjunto de funciones de dispersión en el que dos claves distintas chocan con probabilidad 1/m como mucho.",
+   "alias": [
+    "familia universal"
+   ],
+   "codigo": [
+    "Julia/Librerias/Dispersion.jl: universal"
+   ],
+   "definido_en": {
+    "unidad": "encontrar_sin_buscar",
+    "seccion": "Elegir al azar",
+    "ancla": "la_teor%C3%ADa/elegir_al_azar"
+   },
+   "aparece_en": [
+    {
+     "unidad": "encontrar_sin_buscar",
+     "seccion": "Una familia de verdad",
+     "ancla": "la_teor%C3%ADa/una_familia_de_verdad",
+     "rol": "ejemplo"
+    },
+    {
+     "unidad": "dudar_un_poco",
+     "seccion": "Romper otra: un azar que no lo es",
+     "ancla": "verificar/romper_otra_un_azar_que_no_lo_es",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "encontrar_sin_buscar.tabla_dispersion",
+     "por_que": "garantiza su coste para cualesquiera claves"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "un_pivote_al_azar.suma_de_parejas",
+     "por_que": "el coste sale sumando la probabilidad de choque de cada clave"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "un_pivote_al_azar.coste_esperado",
+     "por_que": "el azar está en la función, no en las claves"
+    }
+   ]
+  },
+  {
+   "id": "encontrar_sin_buscar.coste_amortizado",
+   "nombre": "Coste amortizado",
+   "tipo": "definicion",
+   "unidad": "encontrar_sin_buscar",
+   "descripcion": "El coste por operación repartiendo el total: algunas son caras, pero tan pocas que en conjunto no pesan.",
+   "alias": [
+    "coste amortizado",
+    "amortizado"
+   ],
+   "codigo": [
+    "Julia/Librerias/Dispersion.jl: ampliar"
+   ],
+   "definido_en": {
+    "unidad": "encontrar_sin_buscar",
+    "seccion": "La tabla que crece",
+    "ancla": "la_teor%C3%ADa/la_tabla_que_crece"
+   },
+   "aparece_en": [
+    {
+     "unidad": "encontrar_sin_buscar",
+     "seccion": "Romper una hipótesis: ampliar poco a poco",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_ampliar_poco_poco",
+     "rol": "usa"
+    },
+    {
+     "unidad": "matematicas_que_se_usan",
+     "seccion": "Sumas",
+     "ancla": "sumas",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "encontrar_sin_buscar.tabla_dispersion",
+     "por_que": "se aplica a doblar el número de cajones"
+    }
+   ]
+  },
+  {
+   "id": "no_calcular_dos_veces.programacion_dinamica",
+   "nombre": "Programación dinámica",
+   "tipo": "tecnica",
+   "unidad": "no_calcular_dos_veces",
+   "descripcion": "Escribir la solución en función de las de problemas menores, y guardar cada respuesta para no repetirla.",
+   "alias": [
+    "programación dinámica",
+    "subestructura óptima"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "no_calcular_dos_veces",
+    "seccion": "Lo mejor está hecho de lo mejor",
+    "ancla": "la_teor%C3%ADa/lo_mejor_est%C3%A1_hecho_de_lo_mejor"
+   },
+   "aparece_en": [
+    {
+     "unidad": "no_calcular_dos_veces",
+     "seccion": "Cuántas preguntas hay",
+     "ancla": "la_teor%C3%ADa/cu%C3%A1ntas_preguntas_hay",
+     "rol": "usa"
+    },
+    {
+     "unidad": "no_calcular_dos_veces",
+     "seccion": "Romper otra: que lo mejor esté hecho de lo mejor",
+     "ancla": "verificar/romper_otra_que_lo_mejor_est%C3%A9_hecho_de_lo_mejor",
+     "rol": "contraejemplo"
+    },
+    {
+     "unidad": "el_camino_mas_corto",
+     "seccion": "Y si hay tramos negativos",
+     "ancla": "la_teor%C3%ADa/y_si_hay_tramos_negativos",
+     "rol": "usa"
+    },
+    {
+     "unidad": "facil_de_comprobar",
+     "seccion": "Romper una hipótesis: los números son pequeños",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_los_n%C3%BAmeros_son_peque%C3%B1os",
+     "rol": "usa"
+    },
+    {
+     "unidad": "buscar_sin_mirarlo_todo",
+     "seccion": "Recordar conjuntos",
+     "ancla": "la_teor%C3%ADa/recordar_conjuntos",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "recomendable",
+     "id": "ordenar_una_baraja.divide_y_venceras",
+     "por_que": "también parte el problema, pero aquí los trozos se repiten"
+    }
+   ]
+  },
+  {
+   "id": "no_calcular_dos_veces.distancia_edicion",
+   "nombre": "Distancia de edición",
+   "tipo": "problema",
+   "unidad": "no_calcular_dos_veces",
+   "descripcion": "El menor número de letras que hay que cambiar, quitar o poner para pasar de una palabra a otra.",
+   "alias": [
+    "distancia de edición",
+    "distancia de Levenshtein"
+   ],
+   "codigo": [
+    "Julia/Librerias/Edicion.jl: distancia",
+    "Julia/Librerias/Edicion.jl: tabla_de_edicion",
+    "Julia/Librerias/Edicion.jl: cambios"
+   ],
+   "definido_en": {
+    "unidad": "no_calcular_dos_veces",
+    "seccion": "Lo mejor está hecho de lo mejor",
+    "ancla": "la_teor%C3%ADa/lo_mejor_est%C3%A1_hecho_de_lo_mejor"
+   },
+   "aparece_en": [
+    {
+     "unidad": "no_calcular_dos_veces",
+     "seccion": "Cadenas de ADN",
+     "ancla": "m%C3%A1s_all%C3%A1_de_las_palabras/cadenas_de_adn",
+     "rol": "ejemplo"
+    },
+    {
+     "unidad": "mas_alla_de_np",
+     "seccion": "Hacia abajo: lo difícil dentro de P",
+     "ancla": "hacia_abajo_lo_dif%C3%ADcil_dentro_de_p",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "no_calcular_dos_veces.programacion_dinamica",
+     "por_que": "se resuelve con una tabla de comienzos de las dos palabras"
+    }
+   ]
+  },
+  {
+   "id": "no_calcular_dos_veces.cambio_monedas",
+   "nombre": "Dar el cambio",
+   "tipo": "problema",
+   "unidad": "no_calcular_dos_veces",
+   "descripcion": "Pagar una cantidad con el menor número de monedas, sean cuales sean sus valores.",
+   "alias": [
+    "problema del cambio"
+   ],
+   "codigo": [
+    "Julia/Librerias/Edicion.jl: menos_monedas"
+   ],
+   "definido_en": {
+    "unidad": "no_calcular_dos_veces",
+    "seccion": "Dar el cambio",
+    "ancla": "m%C3%A1s_all%C3%A1_de_las_palabras/dar_el_cambio"
+   },
+   "aparece_en": [
+    {
+     "unidad": "coger_lo_mejor_ahora",
+     "seccion": "El cambio",
+     "ancla": "la_teor%C3%ADa/el_cambio",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "no_calcular_dos_veces.programacion_dinamica",
+     "por_que": "la mejor manera de pagar x sale de las de x menos una moneda"
+    }
+   ]
+  },
+  {
+   "id": "coger_lo_mejor_ahora.algoritmo_voraz",
+   "nombre": "Algoritmo voraz",
+   "tipo": "definicion",
+   "unidad": "coger_lo_mejor_ahora",
+   "descripcion": "El que construye la solución eligiendo en cada paso lo que mejor parece, sin volver atrás.",
+   "alias": [
+    "algoritmo voraz",
+    "algoritmos voraces",
+    "estrategia voraz"
+   ],
+   "codigo": [
+    "Julia/Librerias/Avaricia.jl: por_regla"
+   ],
+   "definido_en": {
+    "unidad": "coger_lo_mejor_ahora",
+    "seccion": "La teoría",
+    "ancla": "la_teor%C3%ADa"
+   },
+   "aparece_en": [
+    {
+     "unidad": "coger_lo_mejor_ahora",
+     "seccion": "Romper una hipótesis: las charlas valen distinto",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_las_charlas_valen_distinto",
+     "rol": "contraejemplo"
+    },
+    {
+     "unidad": "unir_todos_los_pueblos",
+     "seccion": "Por qué funciona",
+     "ancla": "la_teor%C3%ADa/por_qu%C3%A9_funciona",
+     "rol": "usa"
+    },
+    {
+     "unidad": "casi_lo_mejor",
+     "seccion": "Los vigilantes",
+     "ancla": "la_teor%C3%ADa/los_vigilantes",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "id": "coger_lo_mejor_ahora.elegir_charlas",
+   "nombre": "Elegir charlas que no se solapen",
+   "tipo": "problema",
+   "unidad": "coger_lo_mejor_ahora",
+   "descripcion": "Asistir a cuantas más charlas mejor: acierta la regla de elegir siempre la que antes acaba.",
+   "alias": [],
+   "codigo": [
+    "Julia/Librerias/Avaricia.jl: por_regla",
+    "Julia/Librerias/Avaricia.jl: se_solapan"
+   ],
+   "definido_en": {
+    "unidad": "coger_lo_mejor_ahora",
+    "seccion": "El argumento del intercambio",
+    "ancla": "la_teor%C3%ADa/el_argumento_del_intercambio"
+   },
+   "aparece_en": [
+    {
+     "unidad": "coger_lo_mejor_ahora",
+     "seccion": "Cuántas salas hacen falta",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_sala/cu%C3%A1ntas_salas_hacen_falta",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "coger_lo_mejor_ahora.algoritmo_voraz",
+     "por_que": "se resuelve con una regla voraz"
+    }
+   ]
+  },
+  {
+   "id": "coger_lo_mejor_ahora.intercambio",
+   "nombre": "Argumento del intercambio",
+   "tipo": "tecnica",
+   "unidad": "coger_lo_mejor_ahora",
+   "descripcion": "Demostrar que una regla voraz acierta, transformando sin empeorarla una solución perfecta en la nuestra.",
+   "alias": [
+    "argumento del intercambio"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "coger_lo_mejor_ahora",
+    "seccion": "El argumento del intercambio",
+    "ancla": "la_teor%C3%ADa/el_argumento_del_intercambio"
+   },
+   "aparece_en": [
+    {
+     "unidad": "coger_lo_mejor_ahora",
+     "seccion": "El cambio",
+     "ancla": "la_teor%C3%ADa/el_cambio",
+     "rol": "usa"
+    },
+    {
+     "unidad": "unir_todos_los_pueblos",
+     "seccion": "Por qué funciona",
+     "ancla": "la_teor%C3%ADa/por_qu%C3%A9_funciona",
+     "rol": "usa"
+    },
+    {
+     "unidad": "matematicas_que_se_usan",
+     "seccion": "Intercambio",
+     "ancla": "demostrar_que_algo_pasa_siempre/intercambio",
+     "rol": "también se presenta aquí"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "coger_lo_mejor_ahora.algoritmo_voraz",
+     "por_que": "es la manera de demostrar que acierta"
+    }
+   ]
+  },
+  {
+   "id": "coger_lo_mejor_ahora.charlas_con_valor",
+   "nombre": "Charlas con distinto valor",
+   "tipo": "problema",
+   "unidad": "coger_lo_mejor_ahora",
+   "descripcion": "Si cada charla vale una cantidad, ninguna regla voraz sencilla acierta, y hace falta una tabla.",
+   "alias": [],
+   "codigo": [
+    "Julia/Librerias/Avaricia.jl: el_mejor_valor"
+   ],
+   "definido_en": {
+    "unidad": "coger_lo_mejor_ahora",
+    "seccion": "Romper una hipótesis: las charlas valen distinto",
+    "ancla": "verificar/romper_una_hip%C3%B3tesis_las_charlas_valen_distinto"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "coger_lo_mejor_ahora.elegir_charlas",
+     "por_que": "es el mismo problema con valores"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "no_calcular_dos_veces.programacion_dinamica",
+     "por_que": "se resuelve así"
+    }
+   ]
+  },
+  {
+   "id": "coger_lo_mejor_ahora.codigo_huffman",
+   "nombre": "Código de Huffman",
+   "tipo": "algoritmo",
+   "unidad": "coger_lo_mejor_ahora",
+   "descripcion": "Codifica con menos bits las letras más frecuentes, uniendo siempre las dos menos frecuentes.",
+   "alias": [
+    "código de Huffman"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "coger_lo_mejor_ahora",
+    "seccion": "Escribir con menos letras",
+    "ancla": "m%C3%A1s_all%C3%A1_de_la_sala/escribir_con_menos_letras"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "coger_lo_mejor_ahora.algoritmo_voraz",
+     "por_que": "une cada vez los dos grupos de menor peso"
+    }
+   ]
+  },
+  {
+   "id": "el_camino_mas_corto.recorrido_anchura",
+   "nombre": "Recorrido en anchura",
+   "tipo": "algoritmo",
+   "unidad": "el_camino_mas_corto",
+   "descripcion": "Visita una red por capas, desde la salida: encuentra los caminos con menos tramos.",
+   "alias": [
+    "recorrido en anchura",
+    "búsqueda en anchura"
+   ],
+   "codigo": [
+    "Julia/Librerias/Caminos.jl: por_capas"
+   ],
+   "definido_en": {
+    "unidad": "el_camino_mas_corto",
+    "seccion": "Si todos los tramos cuestan lo mismo",
+    "ancla": "la_teor%C3%ADa/si_todos_los_tramos_cuestan_lo_mismo"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_cuello_de_botella",
+     "seccion": "La teoría",
+     "ancla": "la_teor%C3%ADa",
+     "rol": "usa"
+    },
+    {
+     "unidad": "mas_alla_de_np",
+     "seccion": "La memoria",
+     "ancla": "la_memoria",
+     "rol": "se relaciona"
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "id": "el_camino_mas_corto.dijkstra",
+   "nombre": "Algoritmo de Dijkstra",
+   "tipo": "algoritmo",
+   "unidad": "el_camino_mas_corto",
+   "descripcion": "Encuentra los caminos más cortos cerrando siempre el lugar abierto más cercano a la salida.",
+   "alias": [
+    "algoritmo de Dijkstra"
+   ],
+   "codigo": [
+    "Julia/Librerias/Caminos.jl: dijkstra",
+    "Julia/Librerias/Caminos.jl: camino"
+   ],
+   "definido_en": {
+    "unidad": "el_camino_mas_corto",
+    "seccion": "Dijkstra",
+    "ancla": "la_teor%C3%ADa/dijkstra"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_camino_mas_corto",
+     "seccion": "Romper una hipótesis: un tramo negativo",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_un_tramo_negativo",
+     "rol": "contraejemplo"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_camino_mas_corto.recorrido_anchura",
+     "por_que": "lo generaliza a tramos de distinto coste"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "coger_lo_mejor_ahora.algoritmo_voraz",
+     "por_que": "nunca vuelve sobre un lugar cerrado"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "adivinar_un_numero.invariante",
+     "por_que": "se demuestra viendo que cada lugar cerrado tiene ya su distancia definitiva"
+    }
+   ]
+  },
+  {
+   "id": "el_camino_mas_corto.monticulo",
+   "nombre": "Montículo",
+   "tipo": "tecnica",
+   "unidad": "el_camino_mas_corto",
+   "descripcion": "Guarda elementos de modo que añadir uno o sacar el menor cuesta log n.",
+   "alias": [
+    "montículo",
+    "cola de prioridad"
+   ],
+   "codigo": [
+    "Julia/Librerias/Caminos.jl: apuntar!",
+    "Julia/Librerias/Caminos.jl: sacar_menor!"
+   ],
+   "definido_en": {
+    "unidad": "el_camino_mas_corto",
+    "seccion": "Dijkstra",
+    "ancla": "la_teor%C3%ADa/dijkstra"
+   },
+   "aparece_en": [
+    {
+     "unidad": "coger_lo_mejor_ahora",
+     "seccion": "Escribir con menos letras",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_sala/escribir_con_menos_letras",
+     "rol": "se anticipa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_doble_de_datos.notacion_o",
+     "por_que": "lo que aporta es el coste de cada operación"
+    }
+   ]
+  },
+  {
+   "id": "el_camino_mas_corto.bellman_ford",
+   "nombre": "Algoritmo de Bellman–Ford",
+   "tipo": "algoritmo",
+   "unidad": "el_camino_mas_corto",
+   "descripcion": "Caminos más cortos con costes negativos: n − 1 repasos de todos los tramos; si aún hay mejoras, hay un ciclo negativo.",
+   "alias": [
+    "algoritmo de Bellman–Ford",
+    "Bellman–Ford"
+   ],
+   "codigo": [
+    "Julia/Librerias/Caminos.jl: bellman"
+   ],
+   "definido_en": {
+    "unidad": "el_camino_mas_corto",
+    "seccion": "Y si hay tramos negativos",
+    "ancla": "la_teor%C3%ADa/y_si_hay_tramos_negativos"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_camino_mas_corto",
+     "seccion": "Romper otra: que haya un camino más corto",
+     "ancla": "verificar/romper_otra_que_haya_un_camino_m%C3%A1s_corto",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "no_calcular_dos_veces.programacion_dinamica",
+     "por_que": "tras k repasos se conocen los mejores caminos de k tramos"
+    }
+   ]
+  },
+  {
+   "id": "el_camino_mas_corto.busqueda_con_brujula",
+   "nombre": "Mirar hacia el destino (A*)",
+   "tipo": "algoritmo",
+   "unidad": "el_camino_mas_corto",
+   "descripcion": "Dijkstra sumando a lo recorrido una estimación, nunca exagerada, de lo que falta.",
+   "alias": [
+    "algoritmo A*",
+    "búsqueda A*"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "el_camino_mas_corto",
+    "seccion": "Mirar hacia el destino",
+    "ancla": "m%C3%A1s_all%C3%A1_del_mapa/mirar_hacia_el_destino"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_camino_mas_corto.dijkstra",
+     "por_que": "cambia el orden en que se cierran los lugares"
+    }
+   ]
+  },
+  {
+   "id": "unir_todos_los_pueblos.arbol_recubridor",
+   "nombre": "Árbol recubridor más barato",
+   "tipo": "problema",
+   "unidad": "unir_todos_los_pueblos",
+   "descripcion": "La manera más barata de unir todos los lugares de una red: no tiene ciclos, y tiene n − 1 tramos.",
+   "alias": [
+    "árbol recubridor",
+    "árbol recubridor mínimo"
+   ],
+   "codigo": [
+    "Julia/Librerias/Arboles.jl: todos_los_arboles"
+   ],
+   "definido_en": {
+    "unidad": "unir_todos_los_pueblos",
+    "seccion": "Árboles",
+    "ancla": "la_teor%C3%ADa/%C3%A1rboles"
+   },
+   "aparece_en": [
+    {
+     "unidad": "casi_lo_mejor",
+     "seccion": "La vuelta",
+     "ancla": "la_teor%C3%ADa/la_vuelta",
+     "rol": "usa"
+    },
+    {
+     "unidad": "matematicas_que_se_usan",
+     "seccion": "Redes",
+     "ancla": "redes",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "id": "unir_todos_los_pueblos.regla_corte",
+   "nombre": "Regla del corte",
+   "tipo": "teorema",
+   "unidad": "unir_todos_los_pueblos",
+   "descripcion": "Al partir los lugares en dos grupos, el tramo más barato que los une está en algún árbol más barato.",
+   "alias": [
+    "regla del corte",
+    "propiedad del corte"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "unir_todos_los_pueblos",
+    "seccion": "Por qué funciona",
+    "ancla": "la_teor%C3%ADa/por_qu%C3%A9_funciona"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "unir_todos_los_pueblos.arbol_recubridor",
+     "por_que": "dice qué tramos se pueden coger sin miedo"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "coger_lo_mejor_ahora.intercambio",
+     "por_que": "se demuestra cambiando un tramo por otro"
+    }
+   ]
+  },
+  {
+   "id": "unir_todos_los_pueblos.kruskal",
+   "nombre": "Algoritmo de Kruskal",
+   "tipo": "algoritmo",
+   "unidad": "unir_todos_los_pueblos",
+   "descripcion": "Del tramo más barato al más caro, se coge cada uno si une dos grupos que estaban separados.",
+   "alias": [
+    "algoritmo de Kruskal"
+   ],
+   "codigo": [
+    "Julia/Librerias/Arboles.jl: kruskal"
+   ],
+   "definido_en": {
+    "unidad": "unir_todos_los_pueblos",
+    "seccion": "Por qué funciona",
+    "ancla": "la_teor%C3%ADa/por_qu%C3%A9_funciona"
+   },
+   "aparece_en": [
+    {
+     "unidad": "unir_todos_los_pueblos",
+     "seccion": "Encontrar grupos",
+     "ancla": "m%C3%A1s_all%C3%A1_de_los_pueblos/encontrar_grupos",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "unir_todos_los_pueblos.regla_corte",
+     "por_que": "justifica cada tramo que se coge"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "coger_lo_mejor_ahora.algoritmo_voraz",
+     "por_que": "decide tramo a tramo sin volver atrás"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "unir_todos_los_pueblos.conjuntos_disjuntos",
+     "por_que": "pregunta a cada paso si dos lugares están ya unidos"
+    }
+   ]
+  },
+  {
+   "id": "unir_todos_los_pueblos.conjuntos_disjuntos",
+   "nombre": "Conjuntos que se unen",
+   "tipo": "tecnica",
+   "unidad": "unir_todos_los_pueblos",
+   "descripcion": "Guarda grupos que se van uniendo, y responde casi al instante si dos elementos están en el mismo.",
+   "alias": [
+    "conjuntos disjuntos",
+    "union-find"
+   ],
+   "codigo": [
+    "Julia/Librerias/Arboles.jl: raiz!",
+    "Julia/Librerias/Arboles.jl: unir!"
+   ],
+   "definido_en": {
+    "unidad": "unir_todos_los_pueblos",
+    "seccion": "¿Están ya en el mismo grupo?",
+    "ancla": "la_teor%C3%ADa/est%C3%A1n_ya_en_el_mismo_grupo"
+   },
+   "aparece_en": [
+    {
+     "unidad": "unir_todos_los_pueblos",
+     "seccion": "Lo que el teorema predice",
+     "ancla": "verificar/lo_que_el_teorema_predice",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "encontrar_sin_buscar.coste_amortizado",
+     "por_que": "su coste se mide en conjunto, no pregunta a pregunta"
+    }
+   ]
+  },
+  {
+   "id": "unir_todos_los_pueblos.postes_steiner",
+   "nombre": "Unir con postes (Steiner)",
+   "tipo": "problema",
+   "unidad": "unir_todos_los_pueblos",
+   "descripcion": "Si se pueden añadir puntos intermedios se gasta menos cable, pero el problema pasa a ser NP-completo.",
+   "alias": [
+    "árbol de Steiner"
+   ],
+   "codigo": [
+    "Julia/Librerias/Reducciones.jl: sin_unir"
+   ],
+   "definido_en": {
+    "unidad": "unir_todos_los_pueblos",
+    "seccion": "Romper una hipótesis: solo se puede unir pueblo con pueblo",
+    "ancla": "verificar/romper_una_hip%C3%B3tesis_solo_se_puede_unir_pueblo_con_pueblo"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_mismo_problema_disfrazado",
+     "seccion": "Resultados",
+     "ancla": "resultados",
+     "rol": "ejemplo"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "unir_todos_los_pueblos.arbol_recubridor",
+     "por_que": "le quita la condición de unir solo pueblo con pueblo"
+    }
+   ]
+  },
+  {
+   "id": "unir_todos_los_pueblos.agrupar_kruskal",
+   "nombre": "Encontrar grupos con el árbol",
+   "tipo": "tecnica",
+   "unidad": "unir_todos_los_pueblos",
+   "descripcion": "Parar a Kruskal cuando quedan k grupos: los separa lo más posible.",
+   "alias": [
+    "agrupamiento de enlace simple"
+   ],
+   "codigo": [
+    "Julia/Librerias/Arboles.jl: kruskal",
+    "Julia/Librerias/Arboles.jl: tramos_entre"
+   ],
+   "definido_en": {
+    "unidad": "unir_todos_los_pueblos",
+    "seccion": "Encontrar grupos",
+    "ancla": "m%C3%A1s_all%C3%A1_de_los_pueblos/encontrar_grupos"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "unir_todos_los_pueblos.kruskal",
+     "por_que": "es el mismo algoritmo, parado antes de acabar"
+    }
+   ]
+  },
+  {
+   "id": "el_cuello_de_botella.flujo_maximo",
+   "nombre": "Flujo máximo",
+   "tipo": "problema",
+   "unidad": "el_cuello_de_botella",
+   "descripcion": "Cuánto se puede enviar de una fuente a un destino por una red de tuberías con capacidad limitada.",
+   "alias": [
+    "flujo máximo"
+   ],
+   "codigo": [
+    "Julia/Librerias/Flujo.jl: flujo_maximo"
+   ],
+   "definido_en": {
+    "unidad": "el_cuello_de_botella",
+    "seccion": "La teoría",
+    "ancla": "la_teor%C3%ADa"
+   },
+   "aparece_en": [],
+   "requisitos": []
+  },
+  {
+   "id": "el_cuello_de_botella.corte_minimo",
+   "nombre": "Corte y flujo: un tope mutuo",
+   "tipo": "proposicion",
+   "unidad": "el_cuello_de_botella",
+   "descripcion": "Lo que cabe por cualquier corte que separe la fuente del destino es un tope para cualquier flujo.",
+   "alias": [
+    "corte mínimo"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "el_cuello_de_botella",
+    "seccion": "La teoría",
+    "ancla": "la_teor%C3%ADa"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_cuello_de_botella",
+     "seccion": "Separar una figura del fondo",
+     "ancla": "m%C3%A1s_all%C3%A1_de_las_tuber%C3%ADas/separar_una_figura_del_fondo",
+     "rol": "ejemplo"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_cuello_de_botella.flujo_maximo",
+     "por_que": "acota su valor"
+    }
+   ]
+  },
+  {
+   "id": "el_cuello_de_botella.ford_fulkerson",
+   "nombre": "Algoritmo de Ford y Fulkerson",
+   "tipo": "algoritmo",
+   "unidad": "el_cuello_de_botella",
+   "descripcion": "Mientras haya un camino con sitio, se envía por él, pudiendo devolver lo enviado antes.",
+   "alias": [
+    "algoritmo de Ford y Fulkerson"
+   ],
+   "codigo": [
+    "Julia/Librerias/Flujo.jl: flujo_maximo",
+    "Julia/Librerias/Flujo.jl: a_lo_ancho"
+   ],
+   "definido_en": {
+    "unidad": "el_cuello_de_botella",
+    "seccion": "La teoría",
+    "ancla": "la_teor%C3%ADa"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_cuello_de_botella",
+     "seccion": "Romper una hipótesis: cualquier camino",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_cualquier_camino",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_cuello_de_botella.flujo_maximo",
+     "por_que": "lo calcula"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "el_camino_mas_corto.recorrido_anchura",
+     "por_que": "busca con él el camino con menos tramos"
+    }
+   ]
+  },
+  {
+   "id": "el_cuello_de_botella.flujo_corte",
+   "nombre": "Flujo máximo y corte mínimo",
+   "tipo": "teorema",
+   "unidad": "el_cuello_de_botella",
+   "descripcion": "El mayor flujo es igual a la capacidad del menor corte, y cada uno demuestra que el otro es el mejor.",
+   "alias": [
+    "teorema del flujo máximo y el corte mínimo"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "el_cuello_de_botella",
+    "seccion": "La teoría",
+    "ancla": "la_teor%C3%ADa"
+   },
+   "aparece_en": [
+    {
+     "unidad": "facil_de_comprobar",
+     "seccion": "Romper otra: cuando la respuesta es no",
+     "ancla": "verificar/romper_otra_cuando_la_respuesta_es_no",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_cuello_de_botella.corte_minimo",
+     "por_que": "es el caso en que el tope se alcanza"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "el_cuello_de_botella.ford_fulkerson",
+     "por_que": "se demuestra mirando qué pasa cuando el algoritmo se para"
+    }
+   ]
+  },
+  {
+   "id": "el_cuello_de_botella.emparejamiento",
+   "nombre": "Repartir tareas (emparejamiento)",
+   "tipo": "problema",
+   "unidad": "el_cuello_de_botella",
+   "descripcion": "Formar el mayor número de parejas entre dos grupos, con parejas permitidas y sin repetir a nadie.",
+   "alias": [
+    "emparejamiento máximo"
+   ],
+   "codigo": [
+    "Julia/Librerias/Flujo.jl: emparejar"
+   ],
+   "definido_en": {
+    "unidad": "el_cuello_de_botella",
+    "seccion": "Repartir tareas",
+    "ancla": "verificar/repartir_tareas"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_mismo_problema_disfrazado",
+     "seccion": "Usar el traductor a favor",
+     "ancla": "m%C3%A1s_all%C3%A1_de_los_disfraces/usar_el_traductor_favor",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_cuello_de_botella.ford_fulkerson",
+     "por_que": "se traduce a una red con capacidades de uno"
+    }
+   ]
+  },
+  {
+   "id": "el_cuello_de_botella.teorema_hall",
+   "nombre": "Teorema de Hall",
+   "tipo": "teorema",
+   "unidad": "el_cuello_de_botella",
+   "descripcion": "Todo un grupo tiene pareja si, y solo si, cada subgrupo tiene en conjunto al menos tantas opciones como personas.",
+   "alias": [
+    "teorema de Hall"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "el_cuello_de_botella",
+    "seccion": "Quien no encuentra pareja",
+    "ancla": "m%C3%A1s_all%C3%A1_de_las_tuber%C3%ADas/quien_no_encuentra_pareja"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_cuello_de_botella.emparejamiento",
+     "por_que": "dice cuándo es completo"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "el_cuello_de_botella.flujo_corte",
+     "por_que": "se deduce de él"
+    }
+   ]
+  },
+  {
+   "id": "facil_de_comprobar.clase_p",
+   "nombre": "La clase P",
+   "tipo": "definicion",
+   "unidad": "facil_de_comprobar",
+   "descripcion": "Los problemas de sí o no que se resuelven con un coste polinómico en el tamaño del dato.",
+   "alias": [
+    "clase P",
+    "tiempo polinómico"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "facil_de_comprobar",
+    "seccion": "Preguntas de sí o no",
+    "ancla": "la_teor%C3%ADa/preguntas_de_s%C3%AD_o_no"
+   },
+   "aparece_en": [
+    {
+     "unidad": "dudar_un_poco",
+     "seccion": "¿Hacía falta dudar?",
+     "ancla": "m%C3%A1s_all%C3%A1_de_los_primos/hac%C3%ADa_falta_dudar",
+     "rol": "usa"
+    },
+    {
+     "unidad": "mas_alla_de_np",
+     "seccion": "El mapa",
+     "ancla": "el_mapa",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_doble_de_datos.escalera_ordenes",
+     "por_que": "separa lo polinómico de lo exponencial"
+    }
+   ]
+  },
+  {
+   "id": "facil_de_comprobar.certificado",
+   "nombre": "Certificado y comprobador",
+   "tipo": "definicion",
+   "unidad": "facil_de_comprobar",
+   "descripcion": "Una prueba corta de que la respuesta es sí, y el programa que la comprueba en tiempo polinómico.",
+   "alias": [
+    "certificado corto",
+    "comprobador"
+   ],
+   "codigo": [
+    "Julia/Librerias/Reducciones.jl: cumple",
+    "Julia/Librerias/Certificados.jl: reparto_justo"
+   ],
+   "definido_en": {
+    "unidad": "facil_de_comprobar",
+    "seccion": "Las que se comprueban",
+    "ancla": "la_teor%C3%ADa/las_que_se_comprueban"
+   },
+   "aparece_en": [
+    {
+     "unidad": "facil_de_comprobar",
+     "seccion": "Comprobadores para todo",
+     "ancla": "verificar/comprobadores_para_todo",
+     "rol": "ejemplo"
+    },
+    {
+     "unidad": "mas_alla_de_np",
+     "seccion": "Jugar contra alguien",
+     "ancla": "la_memoria/jugar_contra_alguien",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "facil_de_comprobar.clase_p",
+     "por_que": "el comprobador tiene que ser de coste polinómico"
+    }
+   ]
+  },
+  {
+   "id": "facil_de_comprobar.clase_np",
+   "nombre": "La clase NP",
+   "tipo": "definicion",
+   "unidad": "facil_de_comprobar",
+   "descripcion": "Los problemas en los que un sí tiene un certificado corto que se comprueba en tiempo polinómico.",
+   "alias": [
+    "clase NP"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "facil_de_comprobar",
+    "seccion": "Las que se comprueban",
+    "ancla": "la_teor%C3%ADa/las_que_se_comprueban"
+   },
+   "aparece_en": [
+    {
+     "unidad": "mas_alla_de_np",
+     "seccion": "La memoria",
+     "ancla": "la_memoria",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "facil_de_comprobar.certificado",
+     "por_que": "se define con él"
+    }
+   ]
+  },
+  {
+   "id": "facil_de_comprobar.p_np",
+   "nombre": "La pregunta P = NP",
+   "tipo": "problema",
+   "unidad": "facil_de_comprobar",
+   "descripcion": "¿Todo lo que se comprueba deprisa se puede resolver deprisa? No se sabe.",
+   "alias": [
+    "P = NP",
+    "P y NP"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "facil_de_comprobar",
+    "seccion": "La pregunta",
+    "ancla": "la_teor%C3%ADa/la_pregunta"
+   },
+   "aparece_en": [
+    {
+     "unidad": "facil_de_comprobar",
+     "seccion": "Usar la dificultad",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_herencia/usar_la_dificultad",
+     "rol": "amplía"
+    },
+    {
+     "unidad": "el_mismo_problema_disfrazado",
+     "seccion": "El primero de todos",
+     "ancla": "la_teor%C3%ADa/el_primero_de_todos",
+     "rol": "usa"
+    },
+    {
+     "unidad": "mas_alla_de_np",
+     "seccion": "El mapa",
+     "ancla": "el_mapa",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "facil_de_comprobar.clase_p",
+     "por_que": "es una de las dos clases que se comparan"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "facil_de_comprobar.clase_np",
+     "por_que": "es la otra"
+    }
+   ]
+  },
+  {
+   "id": "facil_de_comprobar.pseudopolinomico",
+   "nombre": "Coste según el tamaño de los números",
+   "tipo": "definicion",
+   "unidad": "facil_de_comprobar",
+   "descripcion": "Una tabla puede ser rápida con números pequeños y exponencial en sus cifras.",
+   "alias": [
+    "pseudopolinómico"
+   ],
+   "codigo": [
+    "Julia/Librerias/Certificados.jl: repartir",
+    "Julia/Librerias/Certificados.jl: repartir_con_tabla"
+   ],
+   "definido_en": {
+    "unidad": "facil_de_comprobar",
+    "seccion": "Romper una hipótesis: los números son pequeños",
+    "ancla": "verificar/romper_una_hip%C3%B3tesis_los_n%C3%BAmeros_son_peque%C3%B1os"
+   },
+   "aparece_en": [
+    {
+     "unidad": "casi_lo_mejor",
+     "seccion": "Tan cerca como se quiera",
+     "ancla": "la_teor%C3%ADa/tan_cerca_como_se_quiera",
+     "rol": "usa"
+    },
+    {
+     "unidad": "dudar_un_poco",
+     "seccion": "El problema",
+     "ancla": "el_problema",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "no_calcular_dos_veces.programacion_dinamica",
+     "por_que": "el método es una tabla"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "facil_de_comprobar.clase_p",
+     "por_que": "no basta para estar en ella, porque el tamaño se mide en cifras"
+    }
+   ]
+  },
+  {
+   "id": "facil_de_comprobar.clase_conp",
+   "nombre": "Certificados del no (coNP)",
+   "tipo": "definicion",
+   "unidad": "facil_de_comprobar",
+   "descripcion": "Los problemas en los que es el no lo que tiene un certificado corto.",
+   "alias": [
+    "coNP"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "facil_de_comprobar",
+    "seccion": "Romper otra: cuando la respuesta es no",
+    "ancla": "verificar/romper_otra_cuando_la_respuesta_es_no"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "facil_de_comprobar.clase_np",
+     "por_que": "es la misma definición, cambiando el sí por el no"
+    }
+   ]
+  },
+  {
+   "id": "el_mismo_problema_disfrazado.reduccion",
+   "nombre": "Reducción",
+   "tipo": "definicion",
+   "unidad": "el_mismo_problema_disfrazado",
+   "descripcion": "Traducir en tiempo polinómico los casos de un problema a casos de otro, conservando la respuesta.",
+   "alias": [
+    "reducción polinómica"
+   ],
+   "codigo": [
+    "Julia/Librerias/Reducciones.jl: al_reves"
+   ],
+   "definido_en": {
+    "unidad": "el_mismo_problema_disfrazado",
+    "seccion": "Reducir",
+    "ancla": "la_teor%C3%ADa/reducir"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_mismo_problema_disfrazado",
+     "seccion": "Tres trajes",
+     "ancla": "la_teor%C3%ADa/tres_trajes",
+     "rol": "ejemplo"
+    },
+    {
+     "unidad": "el_mismo_problema_disfrazado",
+     "seccion": "Romper otra: traducir al revés",
+     "ancla": "verificar/romper_otra_traducir_al_rev%C3%A9s",
+     "rol": "contraejemplo"
+    },
+    {
+     "unidad": "el_mismo_problema_disfrazado",
+     "seccion": "Usar el traductor a favor",
+     "ancla": "m%C3%A1s_all%C3%A1_de_los_disfraces/usar_el_traductor_favor",
+     "rol": "usa"
+    },
+    {
+     "unidad": "mas_alla_de_np",
+     "seccion": "Hacia abajo: lo difícil dentro de P",
+     "ancla": "hacia_abajo_lo_dif%C3%ADcil_dentro_de_p",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "facil_de_comprobar.clase_p",
+     "por_que": "la traducción tiene que ser rápida, y con ella la facilidad se hereda"
+    }
+   ]
+  },
+  {
+   "id": "el_mismo_problema_disfrazado.np_completo",
+   "nombre": "Problema NP-completo",
+   "tipo": "definicion",
+   "unidad": "el_mismo_problema_disfrazado",
+   "descripcion": "Un problema de NP al que se reducen todos los de NP: si uno se resolviera deprisa, todos.",
+   "alias": [
+    "NP-completo",
+    "NP-completos",
+    "NP-completa"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "el_mismo_problema_disfrazado",
+    "seccion": "El primero de todos",
+    "ancla": "la_teor%C3%ADa/el_primero_de_todos"
+   },
+   "aparece_en": [
+    {
+     "unidad": "casi_lo_mejor",
+     "seccion": "El problema",
+     "ancla": "el_problema",
+     "rol": "usa"
+    },
+    {
+     "unidad": "buscar_sin_mirarlo_todo",
+     "seccion": "Qué hacer con un problema difícil",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_mochila/qu%C3%A9_hacer_con_un_problema_dif%C3%ADcil",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "facil_de_comprobar.clase_np",
+     "por_que": "tiene que estar en ella"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "el_mismo_problema_disfrazado.reduccion",
+     "por_que": "todos los demás se traducen a él"
+    }
+   ]
+  },
+  {
+   "id": "el_mismo_problema_disfrazado.sat",
+   "nombre": "Cumplir una fórmula (SAT)",
+   "tipo": "problema",
+   "unidad": "el_mismo_problema_disfrazado",
+   "descripcion": "¿Hay valores de verdad que cumplan a la vez todas las condiciones de una fórmula?",
+   "alias": [
+    "SAT",
+    "satisfacibilidad"
+   ],
+   "codigo": [
+    "Julia/Librerias/Reducciones.jl: cumple",
+    "Julia/Librerias/Reducciones.jl: una_solucion"
+   ],
+   "definido_en": {
+    "unidad": "el_mismo_problema_disfrazado",
+    "seccion": "El primero de todos",
+    "ancla": "la_teor%C3%ADa/el_primero_de_todos"
+   },
+   "aparece_en": [
+    {
+     "unidad": "buscar_sin_mirarlo_todo",
+     "seccion": "Deducir lo obligado",
+     "ancla": "la_teor%C3%ADa/deducir_lo_obligado",
+     "rol": "usa"
+    },
+    {
+     "unidad": "mas_alla_de_np",
+     "seccion": "Jugar contra alguien",
+     "ancla": "la_memoria/jugar_contra_alguien",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "id": "el_mismo_problema_disfrazado.cook_levin",
+   "nombre": "Teorema de Cook y Levin",
+   "tipo": "teorema",
+   "unidad": "el_mismo_problema_disfrazado",
+   "descripcion": "Cumplir una fórmula es NP-completo: cualquier comprobador se puede escribir como una fórmula.",
+   "alias": [
+    "teorema de Cook y Levin",
+    "teorema de Cook"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "el_mismo_problema_disfrazado",
+    "seccion": "El primero de todos",
+    "ancla": "la_teor%C3%ADa/el_primero_de_todos"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_mismo_problema_disfrazado",
+     "seccion": "El efecto dominó",
+     "ancla": "la_teor%C3%ADa/el_efecto_domin%C3%B3",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_mismo_problema_disfrazado.np_completo",
+     "por_que": "da el primero, y con él se demuestran los demás"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "el_mismo_problema_disfrazado.sat",
+     "por_que": "es el problema del que habla"
+    }
+   ]
+  },
+  {
+   "id": "el_mismo_problema_disfrazado.fiesta_museo",
+   "nombre": "La fiesta, el museo y las amistades",
+   "tipo": "teorema",
+   "unidad": "el_mismo_problema_disfrazado",
+   "descripcion": "Tres preguntas sobre una red (sin roces, todo vigilado, todos amigos) que son la misma.",
+   "alias": [
+    "conjunto independiente",
+    "recubrimiento de vértices"
+   ],
+   "codigo": [
+    "Julia/Librerias/Reducciones.jl: sin_roces",
+    "Julia/Librerias/Reducciones.jl: vigila",
+    "Julia/Librerias/Reducciones.jl: todos_con_todos"
+   ],
+   "definido_en": {
+    "unidad": "el_mismo_problema_disfrazado",
+    "seccion": "Tres trajes",
+    "ancla": "la_teor%C3%ADa/tres_trajes"
+   },
+   "aparece_en": [
+    {
+     "unidad": "el_mismo_problema_disfrazado",
+     "seccion": "El efecto dominó",
+     "ancla": "la_teor%C3%ADa/el_efecto_domin%C3%B3",
+     "rol": "usa"
+    },
+    {
+     "unidad": "casi_lo_mejor",
+     "seccion": "Los vigilantes",
+     "ancla": "la_teor%C3%ADa/los_vigilantes",
+     "rol": "usa"
+    },
+    {
+     "unidad": "buscar_sin_mirarlo_todo",
+     "seccion": "Un número pequeño",
+     "ancla": "la_teor%C3%ADa/un_n%C3%BAmero_peque%C3%B1o",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "recomendable",
+     "id": "el_mismo_problema_disfrazado.reduccion",
+     "por_que": "son tres traducciones muy cortas"
+    }
+   ]
+  },
+  {
+   "id": "el_mismo_problema_disfrazado.np_intermedios",
+   "nombre": "Ni fácil ni NP-completo",
+   "tipo": "teorema",
+   "unidad": "el_mismo_problema_disfrazado",
+   "descripcion": "Si P y NP son distintos, hay problemas de NP que no están en P y tampoco son NP-completos.",
+   "alias": [
+    "teorema de Ladner"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "el_mismo_problema_disfrazado",
+    "seccion": "Ni una cosa ni la otra",
+    "ancla": "m%C3%A1s_all%C3%A1_de_los_disfraces/ni_una_cosa_ni_la_otra"
+   },
+   "aparece_en": [
+    {
+     "unidad": "dudar_un_poco",
+     "seccion": "Encontrar los divisores",
+     "ancla": "m%C3%A1s_all%C3%A1_de_los_primos/encontrar_los_divisores",
+     "rol": "ejemplo"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_mismo_problema_disfrazado.np_completo",
+     "por_que": "habla de lo que queda fuera"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "facil_de_comprobar.p_np",
+     "por_que": "supone que la respuesta es que no"
+    }
+   ]
+  },
+  {
+   "id": "casi_lo_mejor.viajante",
+   "nombre": "Problema del viajante",
+   "tipo": "problema",
+   "unidad": "casi_lo_mejor",
+   "descripcion": "La vuelta más corta que pasa por todas las ciudades y regresa al principio.",
+   "alias": [
+    "problema del viajante"
+   ],
+   "codigo": [
+    "Julia/Librerias/Aproximar.jl: lo_que_mide",
+    "Julia/Librerias/Aproximar.jl: distancias"
+   ],
+   "definido_en": {
+    "unidad": "casi_lo_mejor",
+    "seccion": "El problema",
+    "ancla": "el_problema"
+   },
+   "aparece_en": [
+    {
+     "unidad": "buscar_sin_mirarlo_todo",
+     "seccion": "Recordar conjuntos",
+     "ancla": "la_teor%C3%ADa/recordar_conjuntos",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_mismo_problema_disfrazado.np_completo",
+     "por_que": "decidir si hay una de menos de k kilómetros lo es"
+    }
+   ]
+  },
+  {
+   "id": "casi_lo_mejor.aproximacion",
+   "nombre": "Aproximación con garantía",
+   "tipo": "definicion",
+   "unidad": "casi_lo_mejor",
+   "descripcion": "Un algoritmo de coste polinómico cuya solución no pasa nunca de c veces la mejor.",
+   "alias": [
+    "algoritmo de aproximación",
+    "factor de aproximación"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "casi_lo_mejor",
+    "seccion": "La teoría",
+    "ancla": "la_teor%C3%ADa"
+   },
+   "aparece_en": [
+    {
+     "unidad": "casi_lo_mejor",
+     "seccion": "Resultados",
+     "ancla": "resultados",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "recomendable",
+     "id": "el_mismo_problema_disfrazado.np_completo",
+     "por_que": "se busca cuando el óptimo es demasiado caro"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "facil_de_comprobar.clase_p",
+     "por_que": "tiene que ser rápido"
+    }
+   ]
+  },
+  {
+   "id": "casi_lo_mejor.suelo_optimo",
+   "nombre": "Un suelo para lo mejor",
+   "tipo": "tecnica",
+   "unidad": "casi_lo_mejor",
+   "descripcion": "Algo fácil de calcular de lo que ninguna solución puede bajar: permite medir lo cerca que se está.",
+   "alias": [
+    "cota del óptimo"
+   ],
+   "codigo": [
+    "Julia/Librerias/Aproximar.jl: arbol_mas_barato"
+   ],
+   "definido_en": {
+    "unidad": "casi_lo_mejor",
+    "seccion": "La idea",
+    "ancla": "la_idea"
+   },
+   "aparece_en": [
+    {
+     "unidad": "casi_lo_mejor",
+     "seccion": "Lo que los teoremas predicen",
+     "ancla": "verificar/lo_que_los_teoremas_predicen",
+     "rol": "usa"
+    },
+    {
+     "unidad": "buscar_sin_mirarlo_todo",
+     "seccion": "Podar",
+     "ancla": "la_teor%C3%ADa/podar",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "id": "casi_lo_mejor.vigilantes_doble",
+   "nombre": "Vigilantes a pares",
+   "tipo": "teorema",
+   "unidad": "casi_lo_mejor",
+   "descripcion": "Poner un vigilante en cada extremo de un pasillo sin vigilar usa como mucho el doble de los necesarios.",
+   "alias": [],
+   "codigo": [
+    "Julia/Librerias/Aproximar.jl: vigilantes_a_pares"
+   ],
+   "definido_en": {
+    "unidad": "casi_lo_mejor",
+    "seccion": "Los vigilantes",
+    "ancla": "la_teor%C3%ADa/los_vigilantes"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "casi_lo_mejor.aproximacion",
+     "por_que": "es una de factor 2"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "casi_lo_mejor.suelo_optimo",
+     "por_que": "son los pasillos que no se tocan"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "el_mismo_problema_disfrazado.fiesta_museo",
+     "por_que": "es el problema del museo"
+    }
+   ]
+  },
+  {
+   "id": "casi_lo_mejor.vuelta_arbol",
+   "nombre": "La vuelta por el árbol",
+   "tipo": "teorema",
+   "unidad": "casi_lo_mejor",
+   "descripcion": "Rodear el árbol más barato, con atajos, da una vuelta de como mucho el doble que la mejor.",
+   "alias": [
+    "desigualdad triangular"
+   ],
+   "codigo": [
+    "Julia/Librerias/Aproximar.jl: por_el_arbol"
+   ],
+   "definido_en": {
+    "unidad": "casi_lo_mejor",
+    "seccion": "La vuelta",
+    "ancla": "la_teor%C3%ADa/la_vuelta"
+   },
+   "aparece_en": [
+    {
+     "unidad": "casi_lo_mejor",
+     "seccion": "Romper una hipótesis: atajos que no lo son",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_atajos_que_no_lo_son",
+     "rol": "contraejemplo"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "casi_lo_mejor.aproximacion",
+     "por_que": "es una de factor 2"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "casi_lo_mejor.suelo_optimo",
+     "por_que": "el árbol no pasa de la mejor vuelta"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "unir_todos_los_pueblos.arbol_recubridor",
+     "por_que": "se recorre el árbol más barato"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "casi_lo_mejor.viajante",
+     "por_que": "es una vuelta por todas las ciudades"
+    }
+   ]
+  },
+  {
+   "id": "casi_lo_mejor.esquema_aproximacion",
+   "nombre": "Tan cerca como se quiera",
+   "tipo": "teorema",
+   "unidad": "casi_lo_mejor",
+   "descripcion": "En la mochila, redondeando los valores se llega a menos de ε de lo mejor, con coste polinómico en 1/ε.",
+   "alias": [
+    "esquema de aproximación"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "casi_lo_mejor",
+    "seccion": "Tan cerca como se quiera",
+    "ancla": "la_teor%C3%ADa/tan_cerca_como_se_quiera"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "casi_lo_mejor.aproximacion",
+     "por_que": "tiene una para cada margen"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "facil_de_comprobar.pseudopolinomico",
+     "por_que": "redondear hace pequeños los números de la tabla"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "casi_lo_mejor.problema_mochila",
+     "por_que": "es el problema que se aproxima"
+    }
+   ]
+  },
+  {
+   "id": "casi_lo_mejor.problema_mochila",
+   "nombre": "Problema de la mochila",
+   "tipo": "problema",
+   "unidad": "casi_lo_mejor",
+   "descripcion": "Elegir objetos que valgan lo más posible sin pasar de un peso.",
+   "alias": [
+    "problema de la mochila"
+   ],
+   "codigo": [
+    "Julia/Librerias/Exacto.jl: mochila"
+   ],
+   "definido_en": {
+    "unidad": "casi_lo_mejor",
+    "seccion": "Tan cerca como se quiera",
+    "ancla": "la_teor%C3%ADa/tan_cerca_como_se_quiera"
+   },
+   "aparece_en": [
+    {
+     "unidad": "buscar_sin_mirarlo_todo",
+     "seccion": "El problema",
+     "ancla": "el_problema",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_mismo_problema_disfrazado.np_completo",
+     "por_que": "lo es, aunque se resuelve bien con números pequeños"
+    }
+   ]
+  },
+  {
+   "id": "casi_lo_mejor.inaproximable",
+   "nombre": "Donde no hay aproximación posible",
+   "tipo": "teorema",
+   "unidad": "casi_lo_mejor",
+   "descripcion": "Con precios cualesquiera, aproximar el viajante con un factor fijo serviría para resolver un problema NP-completo.",
+   "alias": [],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "casi_lo_mejor",
+    "seccion": "Romper una hipótesis: atajos que no lo son",
+    "ancla": "verificar/romper_una_hip%C3%B3tesis_atajos_que_no_lo_son"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "casi_lo_mejor.aproximacion",
+     "por_que": "demuestra que no la hay"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "el_mismo_problema_disfrazado.reduccion",
+     "por_que": "se demuestra con una"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "casi_lo_mejor.viajante",
+     "por_que": "es el problema, sin la desigualdad triangular"
+    }
+   ]
+  },
+  {
+   "id": "casi_lo_mejor.busqueda_local",
+   "nombre": "Búsqueda local",
+   "tipo": "tecnica",
+   "unidad": "casi_lo_mejor",
+   "descripcion": "Mejorar una solución con cambios pequeños mientras se pueda: suele ir muy bien, sin garantías.",
+   "alias": [
+    "búsqueda local"
+   ],
+   "codigo": [
+    "Julia/Librerias/Aproximar.jl: desenredar"
+   ],
+   "definido_en": {
+    "unidad": "casi_lo_mejor",
+    "seccion": "Sin garantía y a mucha honra",
+    "ancla": "m%C3%A1s_all%C3%A1_de_la_vuelta/sin_garant%C3%ADa_y_mucha_honra"
+   },
+   "aparece_en": [
+    {
+     "unidad": "casi_lo_mejor",
+     "seccion": "Experimentar",
+     "ancla": "experimentar",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "id": "buscar_sin_mirarlo_todo.ramificar_acotar",
+   "nombre": "Ramificar y acotar",
+   "tipo": "algoritmo",
+   "unidad": "buscar_sin_mirarlo_todo",
+   "descripcion": "Recorrer las decisiones abandonando cada rama que, ni en el mejor de los casos, mejora lo que ya se tiene.",
+   "alias": [
+    "ramificar y acotar",
+    "ramificación y poda"
+   ],
+   "codigo": [
+    "Julia/Librerias/Exacto.jl: mochila"
+   ],
+   "definido_en": {
+    "unidad": "buscar_sin_mirarlo_todo",
+    "seccion": "Podar",
+    "ancla": "la_teor%C3%ADa/podar"
+   },
+   "aparece_en": [
+    {
+     "unidad": "buscar_sin_mirarlo_todo",
+     "seccion": "Romper una hipótesis: que la cota sirva",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_que_la_cota_sirva",
+     "rol": "usa"
+    },
+    {
+     "unidad": "buscar_sin_mirarlo_todo",
+     "seccion": "De vuelta a la excursión",
+     "ancla": "de_vuelta_la_excursi%C3%B3n",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "casi_lo_mejor.suelo_optimo",
+     "por_que": "cada rama se descarta con una cota optimista"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "buscar_sin_mirarlo_todo.vuelta_atras",
+     "por_que": "le añade la cota"
+    }
+   ]
+  },
+  {
+   "id": "buscar_sin_mirarlo_todo.vuelta_atras",
+   "nombre": "Vuelta atrás",
+   "tipo": "tecnica",
+   "unidad": "buscar_sin_mirarlo_todo",
+   "descripcion": "Construir la solución paso a paso y deshacer el último en cuanto algo no se cumple.",
+   "alias": [
+    "vuelta atrás",
+    "backtracking"
+   ],
+   "codigo": [
+    "Julia/Librerias/Exacto.jl: reinas"
+   ],
+   "definido_en": {
+    "unidad": "buscar_sin_mirarlo_todo",
+    "seccion": "Ocho reinas",
+    "ancla": "m%C3%A1s_all%C3%A1_de_la_mochila/ocho_reinas"
+   },
+   "aparece_en": [
+    {
+     "unidad": "buscar_sin_mirarlo_todo",
+     "seccion": "Podar",
+     "ancla": "la_teor%C3%ADa/podar",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "id": "buscar_sin_mirarlo_todo.encuentro_medio",
+   "nombre": "Partir en dos mitades",
+   "tipo": "teorema",
+   "unidad": "buscar_sin_mirarlo_todo",
+   "descripcion": "Hacer las sumas de cada mitad y buscar las que se completan: 2^(n/2) en vez de 2ⁿ.",
+   "alias": [
+    "encuentro a medio camino"
+   ],
+   "codigo": [
+    "Julia/Librerias/Exacto.jl: todas_las_sumas",
+    "Julia/Librerias/Exacto.jl: suma_en_dos_mitades"
+   ],
+   "definido_en": {
+    "unidad": "buscar_sin_mirarlo_todo",
+    "seccion": "Partir en dos mitades",
+    "ancla": "la_teor%C3%ADa/partir_en_dos_mitades"
+   },
+   "aparece_en": [
+    {
+     "unidad": "buscar_sin_mirarlo_todo",
+     "seccion": "Lo que los teoremas predicen",
+     "ancla": "verificar/lo_que_los_teoremas_predicen",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "encontrar_sin_buscar.tabla_dispersion",
+     "por_que": "busca en ella lo que falta"
+    },
+    {
+     "fuerza": "recomendable",
+     "id": "facil_de_comprobar.pseudopolinomico",
+     "por_que": "resuelve la herencia aunque los números sean grandes"
+    }
+   ]
+  },
+  {
+   "id": "buscar_sin_mirarlo_todo.held_karp",
+   "nombre": "Algoritmo de Held y Karp",
+   "tipo": "algoritmo",
+   "unidad": "buscar_sin_mirarlo_todo",
+   "descripcion": "La mejor vuelta con n²·2ⁿ operaciones, recordando para cada conjunto de ciudades el mejor camino.",
+   "alias": [
+    "algoritmo de Held y Karp",
+    "Held y Karp"
+   ],
+   "codigo": [
+    "Julia/Librerias/Exacto.jl: mejor_vuelta"
+   ],
+   "definido_en": {
+    "unidad": "buscar_sin_mirarlo_todo",
+    "seccion": "Recordar conjuntos",
+    "ancla": "la_teor%C3%ADa/recordar_conjuntos"
+   },
+   "aparece_en": [
+    {
+     "unidad": "casi_lo_mejor",
+     "seccion": "Experimentar",
+     "ancla": "experimentar",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "no_calcular_dos_veces.programacion_dinamica",
+     "por_que": "guarda una respuesta por conjunto y final"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "casi_lo_mejor.viajante",
+     "por_que": "lo resuelve de forma exacta"
+    }
+   ]
+  },
+  {
+   "id": "buscar_sin_mirarlo_todo.dpll",
+   "nombre": "Suponer y deducir (DPLL)",
+   "tipo": "algoritmo",
+   "unidad": "buscar_sin_mirarlo_todo",
+   "descripcion": "Resolver una fórmula deduciendo lo obligado y suponiendo solo cuando no queda más remedio.",
+   "alias": [
+    "algoritmo DPLL",
+    "DPLL"
+   ],
+   "codigo": [
+    "Julia/Librerias/Exacto.jl: resolver",
+    "Julia/Librerias/Exacto.jl: suponiendo"
+   ],
+   "definido_en": {
+    "unidad": "buscar_sin_mirarlo_todo",
+    "seccion": "Deducir lo obligado",
+    "ancla": "la_teor%C3%ADa/deducir_lo_obligado"
+   },
+   "aparece_en": [
+    {
+     "unidad": "buscar_sin_mirarlo_todo",
+     "seccion": "Romper otra: ni pocas ni muchas condiciones",
+     "ancla": "verificar/romper_otra_ni_pocas_ni_muchas_condiciones",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_mismo_problema_disfrazado.sat",
+     "por_que": "es el problema que resuelve"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "buscar_sin_mirarlo_todo.vuelta_atras",
+     "por_que": "si una suposición lleva a contradicción, la deshace"
+    }
+   ]
+  },
+  {
+   "id": "buscar_sin_mirarlo_todo.parametro_fijo",
+   "nombre": "Un parámetro pequeño",
+   "tipo": "teorema",
+   "unidad": "buscar_sin_mirarlo_todo",
+   "descripcion": "Un coste exponencial solo en un número pequeño del problema, y no en el tamaño del dato.",
+   "alias": [
+    "complejidad parametrizada",
+    "parámetro fijo"
+   ],
+   "codigo": [
+    "Julia/Librerias/Exacto.jl: pocos_vigilantes"
+   ],
+   "definido_en": {
+    "unidad": "buscar_sin_mirarlo_todo",
+    "seccion": "Un número pequeño",
+    "ancla": "la_teor%C3%ADa/un_n%C3%BAmero_peque%C3%B1o"
+   },
+   "aparece_en": [
+    {
+     "unidad": "buscar_sin_mirarlo_todo",
+     "seccion": "Qué hacer con un problema difícil",
+     "ancla": "m%C3%A1s_all%C3%A1_de_la_mochila/qu%C3%A9_hacer_con_un_problema_dif%C3%ADcil",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_mismo_problema_disfrazado.fiesta_museo",
+     "por_que": "el ejemplo son los vigilantes del museo"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "buscar_sin_mirarlo_todo.vuelta_atras",
+     "por_que": "prueba uno y otro extremo de cada pasillo"
+    }
+   ]
+  },
+  {
+   "id": "buscar_sin_mirarlo_todo.transicion_fase_sat",
+   "nombre": "Dónde está lo difícil",
+   "tipo": "ejemplo",
+   "unidad": "buscar_sin_mirarlo_todo",
+   "descripcion": "Las fórmulas al azar difíciles están en una franja estrecha, entre las que casi siempre se cumplen y las que casi nunca.",
+   "alias": [
+    "transición de fase"
+   ],
+   "codigo": [
+    "Julia/Librerias/Exacto.jl: resolver"
+   ],
+   "definido_en": {
+    "unidad": "buscar_sin_mirarlo_todo",
+    "seccion": "Romper otra: ni pocas ni muchas condiciones",
+    "ancla": "verificar/romper_otra_ni_pocas_ni_muchas_condiciones"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "buscar_sin_mirarlo_todo.dpll",
+     "por_que": "se mide el trabajo de este método"
+    }
+   ]
+  },
+  {
+   "id": "dudar_un_poco.error_un_lado",
+   "nombre": "Algoritmo con error por un lado",
+   "tipo": "definicion",
+   "unidad": "dudar_un_poco",
+   "descripcion": "Una de sus dos respuestas es siempre correcta; la otra falla con probabilidad acotada, para cualquier dato.",
+   "alias": [
+    "error por un lado"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "dudar_un_poco",
+    "seccion": "La teoría",
+    "ancla": "la_teor%C3%ADa"
+   },
+   "aparece_en": [
+    {
+     "unidad": "dudar_un_poco",
+     "seccion": "Resultados",
+     "ancla": "resultados",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "un_pivote_al_azar.dos_clases_azar",
+     "por_que": "es del tipo en que puede fallar el resultado"
+    }
+   ]
+  },
+  {
+   "id": "dudar_un_poco.miller_rabin",
+   "nombre": "Prueba de Miller y Rabin",
+   "tipo": "algoritmo",
+   "unidad": "dudar_un_poco",
+   "descripcion": "Decide si un número es primo preguntando a testigos al azar: quien lo delata no se equivoca.",
+   "alias": [
+    "prueba de Miller y Rabin",
+    "prueba de Miller-Rabin"
+   ],
+   "codigo": [
+    "Julia/Librerias/Primos.jl: delata",
+    "Julia/Librerias/Primos.jl: parece_primo",
+    "Julia/Librerias/Primos.jl: primo_al_azar"
+   ],
+   "definido_en": {
+    "unidad": "dudar_un_poco",
+    "seccion": "La prueba",
+    "ancla": "la_teor%C3%ADa/la_prueba"
+   },
+   "aparece_en": [
+    {
+     "unidad": "dudar_un_poco",
+     "seccion": "Lo que los teoremas predicen",
+     "ancla": "verificar/lo_que_los_teoremas_predicen",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "dudar_un_poco.error_un_lado",
+     "por_que": "«es compuesto» es siempre seguro"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "multiplicar_con_menos.potencia_rapida",
+     "por_que": "cada pregunta es una potencia enorme"
+    },
+    {
+     "fuerza": "necesario",
+     "id": "dudar_un_poco.prueba_fermat",
+     "por_que": "añade una comprobación a la de Fermat"
+    }
+   ]
+  },
+  {
+   "id": "dudar_un_poco.prueba_fermat",
+   "nombre": "Prueba de Fermat",
+   "tipo": "proposicion",
+   "unidad": "dudar_un_poco",
+   "descripcion": "Si n es primo, aⁿ⁻¹ deja resto 1; hay compuestos, los de Carmichael, que casi siempre lo cumplen también.",
+   "alias": [
+    "prueba de Fermat",
+    "números de Carmichael",
+    "teorema de Fermat"
+   ],
+   "codigo": [
+    "Julia/Librerias/Primos.jl: delata_fermat"
+   ],
+   "definido_en": {
+    "unidad": "dudar_un_poco",
+    "seccion": "Experimentar",
+    "ancla": "experimentar"
+   },
+   "aparece_en": [
+    {
+     "unidad": "dudar_un_poco",
+     "seccion": "Romper una hipótesis: los que engañan a Fermat",
+     "ancla": "verificar/romper_una_hip%C3%B3tesis_los_que_enga%C3%B1an_fermat",
+     "rol": "contraejemplo"
+    },
+    {
+     "unidad": "matematicas_que_se_usan",
+     "seccion": "Restos",
+     "ancla": "restos",
+     "rol": "también se presenta aquí"
+    }
+   ],
+   "requisitos": []
+  },
+  {
+   "id": "dudar_un_poco.amplificacion",
+   "nombre": "Repetir para reducir el error",
+   "tipo": "teorema",
+   "unidad": "dudar_un_poco",
+   "descripcion": "Repetir k veces una prueba con error por un lado p deja el error en pᵏ.",
+   "alias": [],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "dudar_un_poco",
+    "seccion": "Repetir",
+    "ancla": "la_teor%C3%ADa/repetir"
+   },
+   "aparece_en": [
+    {
+     "unidad": "dudar_un_poco",
+     "seccion": "Si puede fallar por los dos lados",
+     "ancla": "m%C3%A1s_all%C3%A1_de_los_primos/si_puede_fallar_por_los_dos_lados",
+     "rol": "amplía"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "dudar_un_poco.error_un_lado",
+     "por_que": "el límite del error tiene que valer para cualquier dato"
+    }
+   ]
+  },
+  {
+   "id": "dudar_un_poco.freivalds",
+   "nombre": "Comprobar un producto (Freivalds)",
+   "tipo": "algoritmo",
+   "unidad": "dudar_un_poco",
+   "descripcion": "Comprueba un producto de matrices con vectores al azar, sin multiplicarlas.",
+   "alias": [
+    "algoritmo de Freivalds"
+   ],
+   "codigo": [
+    "Julia/Librerias/Primos.jl: parece_el_producto"
+   ],
+   "definido_en": {
+    "unidad": "dudar_un_poco",
+    "seccion": "Comprobar un producto",
+    "ancla": "la_teor%C3%ADa/comprobar_un_producto"
+   },
+   "aparece_en": [
+    {
+     "unidad": "dudar_un_poco",
+     "seccion": "Lo que los teoremas predicen",
+     "ancla": "verificar/lo_que_los_teoremas_predicen",
+     "rol": "usa"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "dudar_un_poco.error_un_lado",
+     "por_que": "si dice que no, es seguro"
+    },
+    {
+     "fuerza": "recomendable",
+     "id": "multiplicar_con_menos.strassen",
+     "por_que": "evita rehacer la multiplicación"
+    }
+   ]
+  },
+  {
+   "id": "mas_alla_de_np.jerarquia_tiempo",
+   "nombre": "Jerarquía del tiempo",
+   "tipo": "teorema",
+   "unidad": "mas_alla_de_np",
+   "descripcion": "Con bastante más tiempo se resuelven problemas nuevos: los hay exponenciales que no están en P.",
+   "alias": [
+    "teorema de la jerarquía",
+    "jerarquía del tiempo"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "mas_alla_de_np",
+    "seccion": "Con más tiempo se puede más",
+    "ancla": "con_m%C3%A1s_tiempo_se_puede_m%C3%A1s"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "facil_de_comprobar.clase_p",
+     "por_que": "demuestra que hay problemas fuera de ella"
+    }
+   ]
+  },
+  {
+   "id": "mas_alla_de_np.clase_pspace",
+   "nombre": "La clase PSPACE",
+   "tipo": "definicion",
+   "unidad": "mas_alla_de_np",
+   "descripcion": "Los problemas que se resuelven con una memoria polinómica, tarden lo que tarden.",
+   "alias": [
+    "clase PSPACE",
+    "PSPACE"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "mas_alla_de_np",
+    "seccion": "La memoria",
+    "ancla": "la_memoria"
+   },
+   "aparece_en": [
+    {
+     "unidad": "mas_alla_de_np",
+     "seccion": "Jugar contra alguien",
+     "ancla": "la_memoria/jugar_contra_alguien",
+     "rol": "ejemplo"
+    }
+   ],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "facil_de_comprobar.clase_np",
+     "por_que": "la contiene"
+    }
+   ]
+  },
+  {
+   "id": "mas_alla_de_np.parada",
+   "nombre": "El problema de la parada",
+   "tipo": "teorema",
+   "unidad": "mas_alla_de_np",
+   "descripcion": "Ningún programa puede decir, para cualquier programa y cualquier dato, si termina.",
+   "alias": [
+    "problema de la parada"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "mas_alla_de_np",
+    "seccion": "Lo que no se puede calcular",
+    "ancla": "lo_que_no_se_puede_calcular"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "recomendable",
+     "id": "mas_alla_de_np.jerarquia_tiempo",
+     "por_que": "es el mismo razonamiento, sin límite de pasos"
+    }
+   ]
+  },
+  {
+   "id": "mas_alla_de_np.grano_fino",
+   "nombre": "Complejidad de grano fino",
+   "tipo": "definicion",
+   "unidad": "mas_alla_de_np",
+   "descripcion": "Reducciones entre problemas de P que explican por qué no se mejora un exponente.",
+   "alias": [
+    "complejidad de grano fino"
+   ],
+   "codigo": [],
+   "definido_en": {
+    "unidad": "mas_alla_de_np",
+    "seccion": "Hacia abajo: lo difícil dentro de P",
+    "ancla": "hacia_abajo_lo_dif%C3%ADcil_dentro_de_p"
+   },
+   "aparece_en": [],
+   "requisitos": [
+    {
+     "fuerza": "necesario",
+     "id": "el_mismo_problema_disfrazado.reduccion",
+     "por_que": "usa traducciones, midiendo el coste con más cuidado"
+    }
+   ]
+  }
+ ]
+}

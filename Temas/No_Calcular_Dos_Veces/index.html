@@ -1,0 +1,327 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# No calcular dos veces
+
+Partir un problema en trozos funcionó de maravilla con [las cartas](../Ordenar_una_Baraja/index.html) y con [la multiplicación](../Multiplicar_con_Menos/index.html). Hay problemas en los que lleva al desastre, porque los trozos **se repiten** una y otra vez. El remedio es tan sencillo que parece mentira que funcione: apuntar lo que ya se sabe.
+
+## El problema
+
+!!!note: ¿Qué has querido escribir?
+   Alguien escribe «algoritno», y el corrector propone «algoritmo». Para acertar tiene que medir cuánto se parecen dos palabras. Una medida natural: cuántas letras hay que **borrar, añadir o cambiar** para pasar de una a otra. **¿Cuántos cambios hay de ALGORITMO a LOGARITMO?**
+
+Las dos tienen las mismas letras en otro orden. Comparadas lugar a lugar difieren en tres, así que con **tres** cambios basta. ¿Se puede con dos? ¿Y cómo estar seguros de que no? Además, comparar lugar a lugar no siempre sirve: TEJADO y TECLADO ni siquiera tienen la misma longitud.
+
+## La idea
+
+Miramos solo **la última letra** de cada palabra. Si acabamos de escribir la segunda palabra a partir de la primera, lo último que ha pasado es una de tres cosas: se ha borrado la última letra de la primera, se ha añadido la última de la segunda, o una se ha puesto en el lugar de la otra. En cada caso, lo que queda es **el mismo problema con palabras más cortas**.
+
+Esas palabras más cortas son siempre comienzos de las dos originales. Y comienzos hay pocos. Caben todos en una tabla.
+
+:::pieza edicion
+
+Cada casilla dice cuántos cambios hay entre un comienzo de una palabra y un comienzo de la otra. Se calcula con sus tres vecinas. La respuesta está en la última. Llega hasta el final, y prueba otras palabras.
+
+!!!observacion: La idea
+   Hay una cantidad enorme de maneras de pasar de una palabra a otra. Pero solo hay unas pocas decenas de **preguntas distintas** que hacerse por el camino. Basta con contestar cada una una vez.
+
+## Experimentar
+
+La recurrencia se puede programar tal cual: una función que se llama a sí misma tres veces. Contamos cuántas parejas de letras compara, y cuántas compara la tabla.
+
+!!!code: Pruébalo: a ciegas y con tabla
+   Palabras al azar, de longitud cada vez mayor.
+
+   ~~~~ Julia live
+   include("Edicion.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(1)
+   println("letras     a ciegas        ×   con tabla")
+   antes = NaN
+   for n in 2:2:10
+       a, b = randstring('a':'e', n), randstring('a':'e', n)
+       c1 = veces(ig -> distancia_a_ciegas(a, b; igual = ig), ==)
+       c2 = veces(ig -> distancia(a, b; igual = ig), ==)
+       @assert distancia_a_ciegas(a, b) == distancia(a, b)
+       @printf("%6d %12d %8.1f %11d\n", n, c1, c1 / antes, c2)
+       antes = c1
+   end
+   ~~~~
+
+Con dos letras más, el método a ciegas trabaja unas **treinta veces más**. Con diez letras hace más de cuatro millones de comparaciones, y la tabla, cien. Para palabras de veinte letras no acabaría en años.
+
+Los dos dan siempre el mismo resultado, y usan la misma fórmula. ¿En qué se le va el tiempo al primero?
+
+!!!code: Pruébalo: ¿cuántas veces se pregunta lo mismo?
+   Para dos palabras de nueve letras, cuántas veces pregunta el método a ciegas por cada pareja de comienzos.
+
+   ~~~~ Julia live
+   preguntas = zeros(Int, 9, 9)
+   function mirar(i, j)
+       (i == 0 || j == 0) && return
+       preguntas[i, j] += 1
+       mirar(i - 1, j); mirar(i, j - 1); mirar(i - 1, j - 1)
+   end
+   mirar(9, 9)
+   println("en total: ", sum(preguntas), " preguntas, y distintas, ",
+           count(>(0), preguntas))
+   println("por los dos comienzos de una letra: ", preguntas[1, 1])
+   heatmap(log10.(preguntas); yflip = true, color = :blues,
+           xlabel = "letras de la segunda", ylabel = "de la primera",
+           title = "veces que se pregunta (10ˣ)")
+   ~~~~
+
+Más de setecientas mil preguntas, y solo $81$ distintas. Una de ellas, la más tonta, se contesta más de un cuarto de millón de veces.
+
+## La teoría
+
+### Lo mejor está hecho de lo mejor
+
+!!!def:#distancia Distancia de edición
+   La **distancia de edición** entre dos palabras es el menor número de letras que hay que borrar, añadir o cambiar para pasar de una a otra.
+
+Llamamos $D(i, j)$ a la distancia entre las $i$ primeras letras de la palabra $a$ y las $j$ primeras de la palabra $b$.
+
+!!!teorema:#recurrencia La recurrencia
+   $D(i, 0) = i$ y $D(0, j) = j$. Si $i, j \ge 1$, entonces $D(i, j)$ es el menor de estos tres números:
+
+   $$D(i-1, j) + 1, \qquad D(i, j-1) + 1, \qquad D(i-1, j-1) + \begin{cases} 0 & \text{si } a_i = b_j \\ 1 & \text{si no} \end{cases}$$
+
+!!!demo: Demostración
+   Si una de las palabras está vacía, hay que borrar o añadir todas las letras de la otra.
+
+   En los demás casos, una manera de pasar de $a$ a $b$ empareja unas letras de $a$ con unas de $b$, sin cruzarse: unas se quedan igual, y otras se cambian. Las que no tienen pareja se borran o se añaden. Miramos las dos últimas letras. Si $a_i$ no tiene pareja, se borra, y el resto es una manera de pasar de $i - 1$ letras a $j$. Si $b_j$ no tiene pareja, se añade, y el resto va de $i$ a $j - 1$. Si las dos tienen pareja, son pareja una de otra, porque si no se cruzarían.
+
+   En cada caso, **el resto tiene que ser lo mejor posible**. Si hubiera una manera más corta de hacer el resto, cambiándola tendríamos una más corta del todo.
+
+La última frase tiene nombre: el problema tiene **subestructura óptima**. Lo mejor para el problema entero contiene lo mejor para sus partes. Es lo que permite calcular lo grande a partir de lo pequeño.
+
+### Cuántas preguntas hay
+
+!!!proposicion:#ciegas A ciegas es exponencial
+   El método que aplica la recurrencia sin apuntar nada hace, con dos palabras de $n$ letras, al menos $3^{n-1}$ comparaciones.
+
+!!!demo: Demostración
+   Mientras $i$ y $j$ no llegan a cero, cada pregunta hace otras tres. En los $n - 1$ primeros pasos, ninguna de las dos puede haber llegado a cero, porque cada paso quita a lo sumo una letra de cada palabra. Así que en el nivel $n - 1$ hay $3^{n-1}$ preguntas.
+
+!!!teorema:#tabla Con la tabla
+   La distancia entre una palabra de $n$ letras y otra de $m$ se calcula con $n\,m$ comparaciones de letras [@wagner1974].
+
+!!!demo: Demostración
+   Solo hay $n\,m$ preguntas con $i, j \ge 1$. Si la tabla se llena por filas, al llegar a una casilla ya están las tres que necesita. Cada una cuesta una comparación.
+
+Esta manera de trabajar se llama **programación dinámica**, un nombre que puso Richard Bellman en los años cincuenta. Tiene siempre los mismos cuatro pasos:
+
+1. Decidir qué **preguntas** se van a contestar. Aquí, la distancia entre dos comienzos.
+2. Encontrar la **recurrencia**: cómo sale cada respuesta de otras más pequeñas.
+3. Elegir un **orden** en el que, al llegar a una, ya estén las que necesita.
+4. Volver desde el final para saber no solo cuánto, sino **cómo**.
+
+El coste sale solo: el número de preguntas distintas por lo que cuesta cada una.
+
+### El camino de vuelta
+
+La última casilla dice **cuántos** cambios. Para saber **cuáles**, se pregunta de cuál de las tres vecinas ha venido ese número, y se va a ella. Son a lo sumo $n + m$ pasos. En la pieza es el camino en rojo.
+
+!!!code: Pruébalo: qué cambios
+   ~~~~ Julia live
+   for (a, b) in (("algoritmo", "logaritmo"), ("algoritno", "algoritmo"),
+                  ("tejado", "teclado"), ("murciélago", "ciénaga"))
+       c = cambios(a, b)
+       println(a, " → ", b, " (", length(c), "): ", join(c, ", "))
+   end
+   ~~~~
+
+## Verificar
+
+### Lo que el teorema predice
+
+!!!code: Pruébalo: el cuadrado, con un cronómetro
+   Textos cada vez más largos, y el tiempo que tarda la tabla.
+
+   ~~~~ Julia live
+   texto(n) = rand('a':'z', n)
+   distancia(texto(100), texto(100))
+   antes = NaN
+   for n in 500 .* 2 .^ (0:3)
+       a, b = texto(n), texto(n)
+       t = minimum(@elapsed(distancia(a, b)) for _ in 1:4)
+       @printf("%6d letras: %8.2f ms    × %.1f\n", n, 1000t, t / antes)
+       antes = t
+   end
+   ~~~~
+
+Se va acercando a multiplicarse por cuatro. Al principio es más, porque la tabla deja de caber en la memoria rápida del ordenador.
+
+### Romper una hipótesis: que las preguntas se repitan
+
+¿Sirve de algo apuntar resultados en cualquier método que parta un problema? Probemos con la ordenación por [mezcla](../Ordenar_una_Baraja/index.html).
+
+!!!code: Pruébalo: apuntar para nada
+   Cuántos trozos pide ordenar la mezcla, y cuántos son distintos.
+
+   ~~~~ Julia live
+   pedidos = Tuple{Int, Int}[]
+   function trozos(a, b)
+       push!(pedidos, (a, b))
+       a == b && return
+       m = (a + b) ÷ 2
+       trozos(a, m); trozos(m + 1, b)
+   end
+   trozos(1, 1000)
+   println(length(pedidos), " trozos, y distintos, ",
+           length(unique(pedidos)))
+   ~~~~
+
+Todos son distintos: cada carta está en una sola de las dos mitades. No hay nada que recordar. La programación dinámica no hace milagros. Ahorra **las repeticiones**, y si no las hay, no ahorra nada.
+
+### Romper otra: que lo mejor esté hecho de lo mejor
+
+En un mapa, el camino **más corto** de A a C que pasa por B contiene el más corto de A a B. ¿Y el **más largo**, sin repetir pueblos? En un triángulo A, B, C con las tres carreteras, el más largo de A a C es A–B–C. Su primer trozo es A–B. Pero lo más largo de A a B es A–C–B, que ya gasta C. Lo mejor para una parte **estorba** a la otra. No hay subestructura óptima y la tabla, tal cual, no vale. De hecho, no se conoce ninguna manera eficiente de encontrar el camino más largo, y [más adelante](../El_Mismo_Problema_Disfrazado/index.html) veremos que hay razones para no esperarla.
+
+## Resultados
+
+| | Preguntas | Coste |
+|---|:---:|:---:|
+| A ciegas | al menos $3^{n-1}$ | exponencial |
+| Con tabla | $n\,m$ | $\Theta(n\,m)$ |
+| Recuperar los cambios | $n + m$ como mucho | $O(n + m)$ |
+| Memoria para la tabla | | $n\,m$ |
+| Memoria, si solo se quiere el número | | dos filas |
+
+## De vuelta a las dos palabras
+
+De ALGORITMO a LOGARITMO hay **tres** cambios, los que se veían a simple vista. Lo nuevo es que ahora sabemos que con dos no se puede. No porque lo hayamos intentado mucho, sino porque la tabla ha tenido en cuenta **todas** las maneras. Y de TEJADO a TECLADO hay dos, aunque lugar a lugar no se parezcan.
+
+El corrector hace esto con cada palabra parecida de su diccionario, y propone la más cercana.
+
+## Más allá de las palabras
+
+### Cadenas de ADN
+
+La misma tabla, con otros precios para cada cambio, sirve para comparar dos trozos de ADN y buscar un parentesco. Son textos de millones de letras, y ahí el cuadrado duele. ¿Se puede hacer mejor? Mucha gente lo ha intentado durante cincuenta años. En 2015 se demostró algo sorprendente [@backurs2015]: si alguien encontrara un método con un exponente menor que $2$, tendría también uno para otro problema famoso, que veremos en [El mismo problema, disfrazado](../El_Mismo_Problema_Disfrazado/index.html), mucho mejor que todos los conocidos. No demuestra que no se pueda. Dice que es **tan difícil** como otra cosa en la que nadie ha avanzado.
+
+### Dar el cambio
+
+¿Cuál es el menor número de monedas para pagar $c$ céntimos? La última moneda que se pone es una de las que hay. Si es la de $m$, lo demás es pagar $c - m$ con las menos posibles. Ya tenemos la recurrencia.
+
+!!!code: Pruébalo: las menos posibles
+   Con las monedas del euro, y con unas de otro país imaginario.
+
+   ~~~~ Julia live
+   euro = [1, 2, 5, 10, 20, 50]
+   raras = [1, 15, 25]
+   for c in (30, 40, 99)
+       println(c, " céntimos: ", Int(menos_monedas(c, euro)[end]),
+               " monedas del euro, ",
+               Int(menos_monedas(c, raras)[end]), " de las raras")
+   end
+   ~~~~
+
+Con las raras, para $30$ céntimos bastan dos de $15$. Pero la mayoría de la gente, al dar el cambio, empieza por la moneda más grande: $25$, y luego cinco de $1$. Son **seis**. ¿Por qué con el euro funciona coger siempre la más grande, y aquí no? ¿Cuándo se puede uno ahorrar la tabla y decidir sobre la marcha? Es el tema de [Coger lo mejor ahora](../Coger_lo_Mejor_Ahora/index.html).
+
+## Qué ganamos
+
+!!!note: Lo que dio el experimento
+   La causa del desastre, vista en un mapa: setecientas mil preguntas y solo $81$ distintas. Eso señaló el remedio.
+
+!!!note: Lo que dio la teoría
+   - **Una recurrencia correcta**, porque lo mejor está hecho de lo mejor.
+   - **Un coste que se lee.** Preguntas distintas por lo que cuesta cada una.
+   - **Dos condiciones.** Que las preguntas se repitan, y que lo mejor de una parte no estorbe a la otra. Si falla la primera, no se ahorra nada. Si falla la segunda, el resultado es falso.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **antes de contar los caminos, cuenta las preguntas distintas**.
+
+## Ejercicios
+
+!!!ejercicio:#ej-escalera La escalera
+   Una escalera tiene $n$ peldaños y se pueden subir de uno en uno, de dos en dos o de tres en tres. ¿De cuántas maneras se puede subir?
+
+   ~~~~ Julia live ejercicio
+   function maneras(n)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   maneras(1) == 1
+   maneras(3) == 4
+   maneras(10) == 274
+   maneras(50) == 10562230626642
+   ~~~~
+
+   ~~~~ Julia solucion
+   function maneras(n)
+       a, b, c = 0, 0, 1        # las de los tres peldaños anteriores
+       for _ in 1:n
+           a, b, c = b, c, a + b + c
+       end
+       return c
+   end
+   ~~~~
+
+!!!ejercicio:#ej-comun Lo que comparten, en orden
+   La subsecuencia común más larga de dos palabras es la mayor cantidad de letras que aparecen en las dos en el mismo orden, aunque no estén seguidas. La de «casa» y «cosas» es «csa», de $3$. Calcula su longitud.
+
+   ~~~~ Julia live ejercicio
+   function comun(a, b)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   comun("casa", "cosas") == 3
+   comun("abc", "xyz") == 0
+   comun("algoritmo", "logaritmo") == 7
+   comun("ab"^300, "ba"^300) == 599
+   ~~~~
+
+   ~~~~ Julia solucion
+   function comun(a, b)
+       a, b = collect(a), collect(b)
+       L = zeros(Int, length(a) + 1, length(b) + 1)
+       for i in eachindex(a), j in eachindex(b)
+           L[i+1, j+1] = a[i] == b[j] ? L[i, j] + 1 :
+                         max(L[i, j+1], L[i+1, j])
+       end
+       return L[end, end]
+   end
+   ~~~~
+
+!!!ejercicio:#ej-vecinas Sin tocar a los vecinos
+   De una lista de números positivos hay que elegir los que más sumen, sin coger nunca dos que estén seguidos. ¿Cuál es la mayor suma?
+
+   ~~~~ Julia live ejercicio
+   function sin_vecinos(l)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   sin_vecinos([3, 5, 4]) == 7
+   sin_vecinos([5, 1, 1, 5]) == 10
+   sin_vecinos([2, 7, 9, 3, 1]) == 12
+   sin_vecinos(ones(Int, 1001)) == 501
+   ~~~~
+
+   ~~~~ Julia solucion
+   function sin_vecinos(l)
+       con, sin = 0, 0          # lo mejor, cogiendo el último o no
+       for x in l
+           con, sin = sin + x, max(con, sin)
+       end
+       return max(con, sin)
+   end
+   ~~~~
+
+!!!ejercicio:#ej-metrica ¿Es una distancia?
+   Demuestra que la distancia de edición cumple lo que se pide a una distancia: es cero solo si las palabras son iguales, vale lo mismo en los dos sentidos, y $d(a, c) \le d(a, b) + d(b, c)$.
+
+!!!ejercicio:#ej-filas Dos filas
+   Para saber solo la distancia, sin los cambios, basta con recordar la fila anterior. Escribe la función así y compara su memoria con la de la tabla. ¿Por qué entonces no se pueden recuperar los cambios?
+
+!!!ejercicio:#ej-trasponer Letras cambiadas de sitio
+   Al teclear es muy frecuente cambiar el orden de dos letras seguidas: «algortimo». Con nuestra definición eso son dos cambios. Añade a la recurrencia un cuarto caso que lo cuente como uno solo.
+
+## Referencias
+
+<div class="referencias" data-lecturas="erickson2019,kleinberg2005"></div>

@@ -1,0 +1,297 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# El cuello de botella
+
+Por una red de tuberías, de carreteras o de cables se puede enviar una cantidad limitada. En este capítulo averiguamos cuánta. Y encontramos algo que no pasa a menudo: un método que, al terminar, entrega también **la prueba** de que nadie puede hacerlo mejor. Con las mismas ideas repartiremos tareas entre personas, que no parece tener nada que ver.
+
+## El problema
+
+!!!note: De la fuente a la ciudad
+   El agua va de una fuente a una ciudad por una red de tuberías que se cruzan. De cada una se sabe cuántos litros por segundo caben. En los cruces no se puede acumular: lo que entra, sale. **¿Cuánta agua puede llegar a la ciudad?**
+
+No basta con sumar lo que cabe en las tuberías que salen de la fuente: puede haber un estrechamiento más adelante. Tampoco con mirar la más estrecha: el agua puede ir por varios caminos a la vez.
+
+En 1955, el ejército de Estados Unidos se hacía la misma pregunta con la red de ferrocarriles de la Unión Soviética [@schrijver2002]. Con una segunda intención: saber qué vías había que cortar.
+
+## La idea
+
+Lo natural es ir por partes. Buscar un camino con sitio, enviar por él todo lo que quepa, y repetir hasta que no quede ninguno.
+
+:::pieza tuberias
+
+Llega hasta el final y mira el total. Después pulsa «Sin devolver». Se queda corto: el primer camino ha gastado un tubo que otro necesitaba, y ya no hay arreglo.
+
+La solución es permitir **echarse atrás**. Si por el tubo de A a C van $6$ litros, se puede «enviar» agua de C a A: en realidad es mandar menos por ahí, y llevar esa agua por otro lado.
+
+!!!observacion: La idea
+   Cuando no queda ningún camino, ni siquiera devolviendo, los lugares a los que aún se llega desde la fuente están **rodeados** de tuberías llenas. Esas tuberías son el cuello de botella. Y si el cuello está lleno, no cabe más.
+
+Pulsa en las tuberías para ensancharlas. Solo sirve de algo ensanchar las del cuello de botella.
+
+## Experimentar
+
+!!!code: Pruébalo: con marcha atrás y sin ella
+   Redes al azar de $12$ lugares. ¿Cuántas veces se queda corto el método que no puede devolver?
+
+   ~~~~ Julia live
+   include("Flujo.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(1)
+   function red_al_azar(n, p)
+       return [(u, v, rand(1:20)) for u in 1:n for v in 1:n
+               if u != v && rand() < p]
+   end
+   sin, con = Int[], Int[]
+   for _ in 1:500
+       tubos = red_al_azar(12, 0.25)
+       push!(con, flujo_maximo(12, tubos, 1, 12).total)
+       push!(sin, flujo_maximo(12, tubos, 1, 12; devolver = false).total)
+   end
+   println("se queda corto en ", count(sin .< con), " de 500 redes")
+   llegan = con .> 0
+   @printf("de media, envía el %.1f %%; la peor vez, el %.0f %%\n",
+           100 * mean(sin[llegan] ./ con[llegan]),
+           100 * minimum(sin[llegan] ./ con[llegan]))
+   ~~~~
+
+Sin poder devolver, el método casi acierta, y eso es lo peligroso: no avisa de cuándo falla. ¿Cómo saber que el otro no falla también?
+
+!!!code: Pruébalo: todos los cortes
+   Repartimos los lugares en dos lados, la fuente en uno y la ciudad en otro, y sumamos lo que cabe por las tuberías que pasan del primero al segundo. Con diez lugares hay $2^8 = 256$ maneras.
+
+   ~~~~ Julia live
+   Random.seed!(2)
+   tubos = red_al_azar(10, 0.35)
+   cabida(lado) = sum(c for (u, v, c) in tubos if u in lado && !(v in lado);
+                      init = 0)
+   cortes = [cabida([1; [v for v in 2:9 if (k >> (v - 2)) & 1 == 1]])
+             for k in 0:255]
+   r = flujo_maximo(10, tubos, 1, 10)
+   println("llega como máximo:       ", r.total)
+   println("el corte más estrecho:   ", minimum(cortes))
+   println("sus tuberías:            ", r.corte)
+   histogram(cortes; bins = 25, label = "los 256 cortes",
+             xlabel = "litros que caben")
+   vline!([r.total]; label = "lo que llega", linewidth = 3)
+   ~~~~
+
+El número más pequeño de una lista coincide **exactamente** con el más grande de otra que no tiene nada que ver. Eso no puede ser casualidad.
+
+## La teoría
+
+!!!def:#flujo Flujo y corte
+   Un **flujo** dice cuánto va por cada tubo, sin pasar de su capacidad, de modo que en cada cruce entra lo mismo que sale. Su **valor** es lo que sale de la fuente (menos lo que vuelva a ella).
+
+   Un **corte** es un reparto de los lugares en dos lados, con la fuente en uno y la ciudad en el otro. Su **capacidad** es la suma de las capacidades de los tubos que van del lado de la fuente al de la ciudad.
+
+!!!proposicion:#debil Ningún flujo pasa de ningún corte
+   El valor de un flujo es lo que cruza de un lado al otro de un corte menos lo que vuelve. Por tanto, no pasa de su capacidad.
+
+!!!demo: Demostración
+   Sumamos, en todos los lugares del lado de la fuente, lo que sale menos lo que entra. En los cruces da cero, y en la fuente, el valor del flujo. Pero los tubos que van de un lugar de ese lado a otro del mismo lado cuentan una vez como salida y otra como entrada, y se anulan. Solo quedan los que cruzan.
+
+Toda el agua tiene que pasar de un lado al otro. Es tan evidente que parece que no diga nada. Dice mucho: **un solo** corte sirve de prueba de que no puede llegar más de cierta cantidad. No hace falta mirar ningún flujo.
+
+!!!alg:#ford-fulkerson Ford y Fulkerson
+   Se empieza sin enviar nada. En cada paso [@ford1956]:
+
+   1. Se busca un camino de la fuente a la ciudad por tubos con **sitio libre**, o recorriendo al revés tubos que **llevan** agua.
+   2. Se envía por él todo lo que se pueda: se suma en los primeros y se resta en los segundos.
+   3. Si no hay camino, se ha terminado.
+
+!!!teorema:#flujo-corte Flujo máximo, corte mínimo
+   Si las capacidades son números enteros, el algoritmo termina, y lo hace con el mayor flujo posible. Ese flujo vale lo mismo que el corte de menor capacidad.
+
+!!!demo: Demostración
+   *Termina*: en cada paso el valor crece al menos en $1$, y no puede pasar de la capacidad de los tubos que salen de la fuente.
+
+   *Acierta*: al terminar, sea $L$ el conjunto de los lugares a los que todavía se llega desde la fuente, por tubos con sitio o devolviendo. La ciudad no está en $L$. Así que $L$ y los demás forman un corte. Un tubo que sale de $L$ está **lleno**; si no, se llegaría a su otro extremo. Uno que entra en $L$ está **vacío**; si no, se podría devolver por él. Entonces, por la proposición, el valor del flujo es exactamente la capacidad de este corte.
+
+   Ningún flujo puede superar a ese corte, luego este flujo es el mayor. Y ningún corte puede bajar de este flujo, luego este corte es el menor.
+
+Esta clase de resultado se llama de **dualidad**: buscar lo mejor de una cosa y lo peor de otra resultan ser el mismo problema visto desde dos lados. Cuando la hay, uno puede entregar la solución y, con ella, la demostración de que es la mejor.
+
+!!!proposicion:#enteros Sin partir litros
+   Si las capacidades son enteras, hay un flujo máximo en el que por cada tubo va un número entero de litros.
+
+!!!demo: Demostración
+   El que encuentra el algoritmo: empieza en cero, y en cada paso suma o resta enteros.
+
+Parece un detalle. Es lo que permite usar todo esto para repartir **personas**.
+
+## Verificar
+
+### Repartir tareas
+
+Hay cinco personas y cinco tareas, y cada una sabe hacer algunas. ¿Se puede dar a cada persona una tarea distinta de las que sabe? Ponemos una fuente con un tubo de capacidad $1$ a cada persona, un tubo de capacidad $1$ de cada persona a cada tarea que sabe, y otro de cada tarea a la ciudad. Un litro que llega es una persona con su tarea.
+
+!!!code: Pruébalo: personas y tareas
+   ~~~~ Julia live
+   tareas = ["cocina", "música", "sonido", "carteles", "puerta"]
+   saben = ["Alba" => [1, 2], "Bruno" => [2], "Carla" => [2, 3, 4],
+            "Darío" => [3], "Elsa" => [1, 4, 5]]
+   for ((nombre, _), t) in zip(saben, emparejar(last.(saben), 5))
+       println(rpad(nombre, 8), t == 0 ? "sin tarea" : tareas[t])
+   end
+   # ¿y si a Elsa le deja de gustar estar en la puerta?
+   sin_puerta = [last.(saben)[1:4]; [[1, 4]]]
+   println("\nsin puerta, tienen tarea ",
+           count(>(0), emparejar(sin_puerta, 5)), " de 5")
+   ~~~~
+
+El método reparte lo mejor posible, sin dejarse engañar por las primeras elecciones: si a Alba le hubiera dado la música, luego se la **quitaría** para dársela a Bruno. Eso es devolver agua. Y la proposición de los litros enteros garantiza que nadie acaba haciendo media tarea.
+
+### Romper una hipótesis: cualquier camino
+
+El teorema dice que el algoritmo termina, no **cuándo**. Elijamos los caminos con mala idea en una red de cuatro lugares: dos vías anchas y un tubito de capacidad $1$ que las cruza.
+
+!!!code: Pruébalo: la peor manera de elegir
+   ~~~~ Julia live
+   function por_el_tubito(libre, s, t)         # siempre que puede, cruza
+       for ruta in ([1, 2, 3, 4], [1, 3, 2, 4], [1, 2, 4], [1, 3, 4])
+           all(libre[ruta[k], ruta[k+1]] > 0 for k in 1:length(ruta)-1) &&
+               return ruta
+       end
+       return Int[]
+   end
+   println("capacidad   por el tubito   el camino más corto")
+   for C in (10, 100, 1000, 10_000)
+       red = [(1, 2, C), (1, 3, C), (2, 3, 1), (2, 4, C), (3, 4, C)]
+       a = flujo_maximo(4, red, 1, 4; buscar = por_el_tubito)
+       b = flujo_maximo(4, red, 1, 4)
+       @assert a.total == b.total == 2C
+       @printf("%9d %15d %21d\n", C, a.rondas, b.rondas)
+   end
+   ~~~~
+
+Yendo siempre por el tubito, cada paso añade **un** litro: con capacidad $10\,000$ son veinte mil pasos. Eligiendo el camino con menos tubos, dos. {@edmonds1972} demostraron que con esa regla bastan siempre $O(n\,m)$ caminos, sean cuales sean las capacidades. Los nombres de los cruces y el orden en que se miran no deberían importar. Aquí importan.
+
+### Romper otra: dos clases de agua
+
+Si por la misma red van **dos** productos, cada uno con su origen y su destino, y no se pueden cambiar uno por otro, casi todo se pierde. El corte más estrecho ya no dice cuánto cabe. Y si además no se pueden partir las unidades, no se conoce ningún método eficiente.
+
+## Resultados
+
+| Se quiere | Se busca | La prueba de que no hay más |
+|---|---|---|
+| Enviar lo más posible | un flujo | un corte igual de estrecho |
+| Emparejar a los más posibles | un flujo de unos y ceros | un grupo con pocas opciones |
+| Separar dos lugares | el corte más barato | un flujo igual de grande |
+
+| Manera de elegir el camino | Pasos |
+|---|:---:|
+| Cualquiera, con capacidades enteras | como mucho, el valor del flujo |
+| El de menos tubos | $O(n\,m)$ |
+
+## De vuelta a la fuente
+
+En la red de la pieza llegan $11$ litros. ¿Por qué no más? Porque la ciudad está separada de la fuente por dos tubos, el de $7$ y el de $4$, que juntos dan justo $11$. Esa frase convence a cualquiera, y no menciona ningún algoritmo. Quien quiera más agua ya sabe qué dos tubos hay que cambiar. Ensanchar los otros seis es tirar el dinero.
+
+Aquel informe sobre los ferrocarriles daba el mismo servicio a las dos partes: a quien quiere enviar, y a quien quiere impedirlo.
+
+## Más allá de las tuberías
+
+### Quien no encuentra pareja
+
+Al quitarle la puerta a Elsa, alguien se queda sin tarea. ¿Hay una explicación que se pueda dar sin hablar de flujos? La hay: las cinco personas saben, entre todas, solo **cuatro** tareas. El teorema dice que siempre es así.
+
+!!!teorema:#hall El teorema de Hall
+   Se puede dar a cada persona una tarea distinta de las que sabe si, y solo si, cualquier grupo de $k$ personas sabe, entre todas, al menos $k$ tareas.
+
+!!!demo: Demostración
+   Si un grupo de $k$ sabe menos de $k$, no hay para todas. Al revés, supongamos que no se puede. En una red con $p$ personas, el mayor flujo es menor que $p$, y hay un corte de capacidad menor que $p$. Damos a los tubos de persona a tarea una capacidad enorme, que no cambia nada, para que ninguno esté en ese corte. Sean $A$ las personas del lado de la fuente. Todas las tareas que saben están también en ese lado. El corte vale, al menos, las $p - |A|$ personas del otro lado más las tareas que sabe $A$. Como es menor que $p$, las tareas que sabe $A$ son menos que $|A|$.
+
+### Separar una figura del fondo
+
+Cada punto de una foto es un lugar. Los tubos entre puntos vecinos son anchos si tienen colores parecidos y estrechos si no. El corte más barato entre un punto de la figura y uno del fondo pasa por donde los colores cambian: por el **contorno**. Muchos programas de retoque lo han hecho así.
+
+## Qué ganamos
+
+!!!note: Lo que dio el experimento
+   La coincidencia entre el mayor flujo y el menor corte, antes de sospechar ningún motivo. Y una red de cuatro lugares que obliga a trabajar veinte mil veces.
+
+!!!note: Lo que dio la teoría
+   - **Una prueba que se puede enseñar.** El corte convence sin repetir los cálculos.
+   - **La marcha atrás.** Permitir deshacer convierte un método que casi acierta en uno que acierta siempre.
+   - **Un traductor.** Repartir tareas es enviar agua, si el agua no se parte.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **lo máximo que pasa es lo mínimo que lo impide**.
+
+## Ejercicios
+
+!!!ejercicio:#ej-corte Cuánto cabe por un corte
+   Escribe una función que reciba los tubos y los lugares del lado de la fuente, y devuelva la capacidad del corte.
+
+   ~~~~ Julia live ejercicio
+   function capacidad(tubos, lado)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   capacidad([(1, 2, 3), (1, 3, 2), (2, 3, 5)], [1]) == 5
+   capacidad([(1, 2, 3), (1, 3, 2), (2, 3, 5)], [1, 2]) == 7
+   capacidad([(1, 2, 3), (3, 1, 9), (2, 3, 5)], [1, 2]) == 5   # el que vuelve no cuenta
+   ~~~~
+
+   ~~~~ Julia solucion
+   capacidad(tubos, lado) =
+       sum(c for (u, v, c) in tubos if u in lado && !(v in lado); init = 0)
+   ~~~~
+
+!!!ejercicio:#ej-disjuntos Caminos que no comparten calle
+   ¿Cuántas personas pueden ir a la vez de `s` a `t` sin que dos pasen por la misma calle? Las calles son parejas, de un solo sentido. (Pista: una capacidad muy pequeña.)
+
+   ~~~~ Julia live ejercicio
+   function sin_compartir(n, calles, s, t)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   sin_compartir(4, [(1, 2), (2, 4), (1, 3), (3, 4)], 1, 4) == 2
+   sin_compartir(4, [(1, 2), (1, 3), (2, 3), (3, 4)], 1, 4) == 1
+   sin_compartir(3, [(1, 2)], 1, 3) == 0
+   ~~~~
+
+   ~~~~ Julia solucion
+   sin_compartir(n, calles, s, t) =
+       flujo_maximo(n, [(u, v, 1) for (u, v) in calles], s, t).total
+   ~~~~
+
+!!!ejercicio:#ej-aforo Cruces con aforo
+   Ahora también los cruces tienen un máximo. `aforo[v]` es lo que puede pasar por el lugar `v`. Calcula el flujo máximo. (Pista: parte cada cruce en dos, la entrada y la salida.)
+
+   ~~~~ Julia live ejercicio
+   function con_aforo(n, tubos, aforo, s, t)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   con_aforo(3, [(1, 2, 9), (2, 3, 9)], [99, 4, 99], 1, 3) == 4
+   con_aforo(4, [(1, 2, 5), (1, 3, 5), (2, 4, 5), (3, 4, 5)], [99, 2, 3, 99], 1, 4) == 5
+   con_aforo(3, [(1, 2, 9), (2, 3, 9)], [6, 99, 99], 1, 3) == 6
+   ~~~~
+
+   ~~~~ Julia solucion
+   function con_aforo(n, tubos, aforo, s, t)
+       # el lugar v: su entrada es v y su salida, n + v
+       todos = [[(v, n + v, aforo[v]) for v in 1:n];
+                [(n + u, v, c) for (u, v, c) in tubos]]
+       return flujo_maximo(2n, todos, s, n + t).total
+   end
+   ~~~~
+
+!!!ejercicio:#ej-fuentes Varias fuentes
+   Hay tres fuentes y dos ciudades. Explica cómo reducirlo a una fuente y una ciudad. ¿Qué cambia si cada ciudad necesita una cantidad concreta?
+
+!!!ejercicio:#ej-ensanchar Ensanchar para nada
+   Una red tiene dos cortes distintos de capacidad mínima, que no comparten ningún tubo. ¿Qué pasa si se ensancha un solo tubo? ¿Cómo se puede saber, a partir del flujo que deja el algoritmo, si ensanchar un tubo concreto servirá de algo?
+
+!!!ejercicio:#ej-regular Una fiesta
+   En una fiesta, cada persona de un grupo conoce a exactamente tres del otro grupo, y al revés. Demuestra con el teorema de Hall que se pueden formar parejas de conocidos sin que sobre nadie.
+
+## Referencias
+
+<div class="referencias" data-lecturas="kleinberg2005,hopcroft1973"></div>

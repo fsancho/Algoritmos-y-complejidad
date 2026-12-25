@@ -1,0 +1,359 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Ordenar una baraja
+
+Los dos capítulos anteriores se han apoyado en listas ordenadas: para [encontrar un nombre](../Adivinar_un_Numero/index.html) y para [descubrir repetidos](../El_Doble_de_Datos/index.html). Alguien tuvo que ordenarlas. En este capítulo pagamos esa deuda. Veremos dos maneras de ordenar, cuánto cuesta cada una, y un límite que ninguna manera basada en comparar puede bajar.
+
+## El problema
+
+!!!note: Cincuenta y dos cartas
+   Tienes una baraja de $52$ cartas bien mezclada, numeradas del $1$ al $52$. Solo puedes hacer una cosa con ellas: tomar **dos** y ver cuál es menor. **¿Cuántas comparaciones hacen falta para ordenarla?**
+
+Comparar cada carta con todas las demás serían $\frac{52 \cdot 51}{2} = 1326$. Con eso sobra, porque se sabe todo de todas. ¿Se puede con la mitad? ¿Con doscientas? ¿Con cincuenta?
+
+## La idea
+
+Cuando jugamos a las cartas, casi todos ordenamos igual: tomamos una carta y la **insertamos** en su sitio entre las que ya tenemos ordenadas. Es el primer método. El segundo es menos natural: partir la baraja en dos mitades, ordenar cada una, y **mezclar** los dos montones, que es muy fácil si están ordenados. ¿Y cómo se ordena cada mitad? De la misma manera.
+
+:::pieza baraja
+
+Los dos métodos avanzan a la vez, comparación a comparación. Con una baraja al azar, la mezcla acaba mucho antes. Prueba también «Casi ordenada», y después «Al revés».
+
+El de inserción mueve cada carta **de lugar en lugar**. La mezcla las lleva de un salto a la otra punta de su trozo.
+
+!!!observacion: La idea
+   Unir dos montones ordenados cuesta muy poco: solo hay que mirar las dos cartas de encima. Así que **partir, resolver las partes y unirlas** sale más barato que ir carta a carta.
+
+## Experimentar
+
+!!!code: Pruébalo: la baraja, mil veces
+   Mil barajas de $52$ cartas ordenadas con cada método. El tercero es el `sort` que trae Julia.
+
+   ~~~~ Julia live
+   include("Ordenar.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(1)
+   barajas = [shuffle(1:52) for _ in 1:1000]
+   metodos = ["inserción" => (b, m) -> por_insercion(b; menor = m),
+              "mezcla" => (b, m) -> por_mezcla(b; menor = m),
+              "sort de Julia" => (b, m) -> sort(b; lt = m)]
+   println("                 mínimo    media   máximo")
+   for (nombre, metodo) in metodos
+       c = [veces(m -> metodo(b, m), <) for b in barajas]
+       @printf("%-14s %7d %9.1f %7d\n", nombre, extrema(c)[1], mean(c),
+               maximum(c))
+   end
+   ~~~~
+
+Unas $710$ comparaciones por inserción, y unas $234$ por mezcla. El `sort` de Julia queda en medio: con listas cortas usa la inserción, que en un ordenador de verdad es más rápida de lo que dice la cuenta. Con más cartas la distancia crece.
+
+!!!code: Pruébalo: la prueba del doble
+   Cuántas comparaciones, de media, al doblar las cartas.
+
+   ~~~~ Julia live
+   println("  cartas   inserción      ×    mezcla      ×")
+   a1 = a2 = NaN
+   for n in 50 .* 2 .^ (0:5)
+       listas = [shuffle(1:n) for _ in 1:30]
+       c1 = mean(veces(m -> por_insercion(l; menor = m), <)
+                 for l in listas)
+       c2 = mean(veces(m -> por_mezcla(l; menor = m), <)
+                 for l in listas)
+       @printf("%8d %11.0f %6.2f %9.0f %6.2f\n", n, c1, c1 / a1, c2,
+               c2 / a2)
+       a1, a2 = c1, c2
+   end
+   ~~~~
+
+El primero se multiplica por cuatro: es $n^2$. El segundo, por algo más de dos: huele a $n \log_2 n$. Vamos a ver por qué. Y luego, lo más interesante: si algún método puede bajar de ahí.
+
+## La teoría
+
+### Cartas mal colocadas
+
+!!!def:#inversion Inversión
+   En una lista, una **inversión** es una pareja mal colocada: la mayor de las dos está delante.
+
+La lista $3, 1, 2$ tiene dos: el $3$ con el $1$ y el $3$ con el $2$. Una lista ordenada no tiene ninguna, y una al revés las tiene todas, $\frac{n(n-1)}{2}$. Es una buena medida del desorden, y es justo lo que paga la inserción.
+
+!!!alg:#insercion Por inserción
+   Para cada carta, de la segunda a la última:
+
+   1. Se compara con la que tiene a su izquierda.
+   2. Si es menor, las dos se cambian de sitio, y se vuelve al paso 1.
+   3. Si no lo es, o si ya no tiene ninguna a la izquierda, está en su sitio.
+
+!!!teorema:#coste-insercion Lo que cuesta la inserción
+   El método ordena siempre. Con una lista que tiene $I$ inversiones hace entre $I$ e $I + n - 1$ comparaciones. En una lista de números distintos ordenada al azar, $I$ vale de media $\frac{n(n-1)}{4}$.
+
+!!!demo: Demostración
+   *Ordena.* Antes de tratar la carta $i$, las $i - 1$ primeras están ordenadas. Es verdad al empezar, porque una sola carta está ordenada. Y tratar la carta $i$ lo mantiene: se para cuando la de su izquierda no es mayor, y todas las que ha adelantado sí lo eran. Al acabar, las $n$ están ordenadas.
+
+   *Coste.* Cada cambio de sitio deshace una inversión y no toca ninguna otra, porque las dos cartas eran vecinas. Hay, pues, $I$ cambios, cada uno con su comparación. Cada carta hace a lo sumo una comparación más, la que la detiene.
+
+   *Media.* Juntamos cada orden con el mismo orden **leído al revés**. Cada pareja de cartas está mal colocada en exactamente uno de los dos. Entre los dos suman $\frac{n(n-1)}{2}$ inversiones, y la media de cada uno es la mitad.
+
+La frase «las $i - 1$ primeras están ordenadas» es un **invariante**, como el de la [búsqueda binaria](../Adivinar_un_Numero/index.html): algo que es verdad antes de cada vuelta y sigue siéndolo después. Es la herramienta con la que se demuestra que un bucle hace lo que dice, y aparecerá en casi todos los capítulos.
+
+De paso, el teorema dice algo de muchos otros métodos: si solo se cambian de sitio cartas **vecinas**, no se puede bajar de $I$ cambios. Para correr más hay que mover las cartas lejos.
+
+### A mitades
+
+!!!alg:#mezcla Por mezcla
+   1. Si hay una carta o ninguna, ya está ordenada.
+   2. Si hay más, se parten en dos mitades, y cada una se ordena por mezcla.
+   3. Se mezclan las dos: se comparan las dos primeras, se saca la menor, y así hasta que una de las dos se acabe. Lo que quede de la otra va detrás.
+
+!!!teorema:#coste-mezcla Lo que cuesta la mezcla
+   Ordena siempre, y con $n$ cartas hace a lo sumo $n \lceil \log_2 n \rceil$ comparaciones.
+
+!!!demo: Demostración
+   *Ordena.* Una sola carta está ordenada. Si las dos mitades lo están, la menor de todas es la primera de una de las dos. Al sacarla, quedan dos montones ordenados, y se repite el argumento.
+
+   *Coste.* Miramos el trabajo **por niveles**. En el primero se mezcla la baraja entera; en el segundo, dos mitades; en el tercero, cuatro cuartos… En cada nivel, cada comparación saca una carta, así que hay como mucho $n$ comparaciones. ¿Cuántos niveles hay? Los que hacen falta para llegar a trozos de una carta partiendo por la mitad: $\lceil \log_2 n \rceil$.
+
+Para $52$ cartas son $52 \cdot 6 = 312$ como mucho. Ajustando la cuenta quedan $249$: la última carta de cada una de las $51$ mezclas sale gratis, y en el nivel más bajo hay $12$ cartas que ya están solas y no se comparan ($312 - 51 - 12$).
+
+### El límite
+
+¿Se puede hacer mejor? Podríamos probar método tras método. La teoría contesta de una vez por todos, incluidos los que nadie ha inventado todavía.
+
+!!!teorema:#limite El límite de comparar
+   Cualquier método que ordene comparando de dos en dos necesita, en el peor caso, al menos $\lceil \log_2 n! \rceil$ comparaciones.
+
+!!!demo: Demostración
+   Al principio, los $n!$ órdenes son posibles. Cada comparación tiene dos respuestas y reparte los órdenes que quedan en dos grupos. Uno de los dos tiene al menos la mitad. El adversario contesta siempre lo que deja el grupo mayor. Después de $k$ comparaciones quedan al menos $\frac{n!}{2^k}$ órdenes. Para saber cuál es el bueno tiene que quedar uno solo, y eso obliga a que $2^k \ge n!$.
+
+Es el mismo argumento de [Adivinar un número](../Adivinar_un_Numero/index.html). Ordenar es adivinar **cuál de los $n!$ órdenes** es el que tienes delante.
+
+!!!proposicion:#factorial Cuánto es eso
+   $$n \log_2 n - 1.45\, n \;\le\; \log_2 n! \;\le\; n \log_2 n$$
+
+!!!demo: Demostración
+   La segunda desigualdad es $n! \le n^n$. Para la primera, uno de los sumandos de $e^n = 1 + n + \frac{n^2}{2!} + \cdots$ es $\frac{n^n}{n!}$. Por eso $e^n \ge \frac{n^n}{n!}$, es decir, $n! \ge \left(\frac{n}{e}\right)^n$. Tomando logaritmos sale $n \log_2 n - n \log_2 e$, y $\log_2 e < 1.45$.
+
+El límite es $\Theta(n \log n)$, y la mezcla cuesta $O(n \log n)$. **Se tocan.** No hay ningún método de comparar que crezca más despacio. Es una de las pocas veces en que un problema queda cerrado del todo.
+
+## Verificar
+
+### Lo que el teorema predice
+
+Para listas pequeñas se pueden probar **todos** los órdenes y quedarse con el peor.
+
+!!!code: Pruébalo: el peor de todos los órdenes
+   ~~~~ Julia live
+   peor(metodo, n) = maximum(veces(m -> metodo(o; menor = m), <)
+                             for o in todos_los_ordenes(n))
+   println("cartas   órdenes   límite   mezcla   inserción")
+   for n in 2:8
+       limite = ceil(Int, log2(factorial(n)))
+       @printf("%6d %9d %8d %8d %11d\n", n, factorial(n), limite,
+               peor(por_mezcla, n), peor(por_insercion, n))
+   end
+   ~~~~
+
+La mezcla va pegada al límite, y nunca por debajo. A veces lo toca y a veces se queda a una de él. El límite dice que con menos no se puede. **No** dice que con eso baste: con doce cartas, el límite es $29$, y se sabe que hacen falta $30$.
+
+### Romper una hipótesis: la baraja ya está casi ordenada
+
+El límite habla del **peor caso**. ¿Y si las listas que nos llegan tienen poco desorden?
+
+!!!code: Pruébalo: poco desorden
+   Mil cartas ordenadas a las que se les hacen unos cuantos cambios entre vecinas.
+
+   ~~~~ Julia live
+   Random.seed!(4)
+   println("cambios   inversiones   inserción   mezcla")
+   for cambios in (0, 10, 100, 1000, 10_000)
+       l = collect(1:1000)
+       for _ in 1:cambios
+           i = rand(1:999)
+           l[i], l[i+1] = l[i+1], l[i]
+       end
+       inv = sum(l[i] > l[j] for i in 1:1000 for j in i+1:1000)
+       @printf("%7d %13d %11d %8d\n", cambios, inv,
+               veces(m -> por_insercion(l; menor = m), <),
+               veces(m -> por_mezcla(l; menor = m), <))
+   end
+   ~~~~
+
+Con pocas inversiones, la inserción hace poco más de $n$ comparaciones y gana con holgura. La mezcla no se da cuenta de que ya estaba casi hecho. No hay contradicción con el límite: entre los $n!$ órdenes, los que están casi ordenados son poquísimos.
+
+### Romper otra: no comparar
+
+El límite supone que lo único que se puede hacer es comparar. Pero las cartas llevan un **número**. Si ponemos $52$ huecos en la mesa y dejamos cada carta en el suyo, la baraja queda ordenada en una pasada. ¿Comparaciones? **Ninguna.**
+
+!!!code: Pruébalo: ordenar sin comparar
+   Un millón de notas del $0$ al $10$: se cuenta cuántas hay de cada una.
+
+   ~~~~ Julia live
+   function contando(notas)
+       cuantas = zeros(Int, 11)
+       for x in notas
+           cuantas[x+1] += 1
+       end
+       return reduce(vcat, fill(k - 1, cuantas[k]) for k in 1:11)
+   end
+   notas = rand(0:10, 10^6)
+   println("¿ordenadas? ", contando(notas) == sort(notas))
+   println("comparaciones entre notas: 0")
+   ~~~~
+
+El coste es $\Theta(n)$, por debajo del límite. No lo contradice: se sale de sus reglas. Aquí se usa el **valor** de cada dato para saber adónde va, y eso exige que haya pocos valores posibles. El límite no dice «ordenar cuesta $n \log n$». Dice «ordenar **comparando** cuesta $n \log n$».
+
+## Resultados
+
+| Método | $52$ cartas, de media | Peor caso | Crece como |
+|---|:---:|:---:|:---:|
+| Comparar todas las parejas | $1326$ | $1326$ | $n^2$ |
+| Inserción | $\approx 710$ | $1326$ | $n^2$ |
+| Mezcla | $\approx 234$ | $249$ | $n \log n$ |
+| El límite | | $226$ | $n \log n$ |
+| Un hueco por carta | $0$ | $0$ | $n$ |
+
+## De vuelta a la baraja
+
+La respuesta es que con $249$ comparaciones basta siempre, y que con $225$ no hay método que lo asegure. Entre las dos queda un hueco de unas pocas comparaciones, que con otros métodos se estrecha aún más.
+
+¿Significa eso que hay que ordenar las cartas a mitades cuando jugamos? No: con diez cartas en la mano, la inserción hace unas treinta comparaciones, y la mezcla ahorra pocas. Además obliga a tener dos montones sobre la mesa. Y para ordenar la baraja entera, lo que hace casi todo el mundo es separar primero **por palos**. Eso no es comparar: es dejar cada carta en su hueco.
+
+## Más allá de la baraja
+
+### El coste de mover
+
+Hay una manera de insertar con muchas menos comparaciones: buscar el sitio con la [búsqueda binaria](../Adivinar_un_Numero/index.html), porque las cartas de la izquierda ya están ordenadas. Son $\lceil \log_2 i \rceil$ para la carta $i$, y en total quedan muy cerca del límite. ¿Es entonces tan buena como la mezcla? No. Encontrar el hueco es barato, pero **abrirlo** obliga a correr las cartas una a una. Los movimientos siguen siendo $\frac{n^2}{4}$. Contar solo una operación puede engañar, si otra pasa a ser la que manda. En la práctica del capítulo se cuentan las dos.
+
+### Ordenar por dos criterios
+
+Una lista de clase, ordenada por apellido, se quiere ordenar por nota. Los que tienen la misma nota, ¿seguirán por apellido? Depende del método. Si los empates conservan su orden, se dice que es **estable**. Los nuestros lo son, por un detalle de una línea: en `mezclar`, la carta de la derecha solo pasa delante si es *estrictamente* menor.
+
+!!!code: Pruébalo: los empates
+   Los mismos datos con dos comparaciones casi iguales.
+
+   ~~~~ Julia live
+   clase = [("Alba", 7), ("Bruno", 9), ("Carla", 7), ("Darío", 5),
+            ("Elsa", 9), ("Fede", 7)]
+   bien = por_mezcla(clase; menor = (a, b) -> a[2] < b[2])
+   mal = por_mezcla(clase; menor = (a, b) -> a[2] <= b[2])
+   println("con <   ", join(first.(bien), ", "))
+   println("con <=  ", join(first.(mal), ", "))
+   ~~~~
+
+Un signo de más, y Fede aparece antes que Alba. Los dos resultados están ordenados por nota. Solo uno es el que se quería.
+
+## Qué ganamos
+
+!!!note: Lo que dio el experimento
+   La distancia entre los dos métodos, que con más cartas se hace enorme. Y tres situaciones en las que el método «peor» o uno que no compara es el que conviene.
+
+!!!note: Lo que dio la teoría
+   - **Una medida del desorden.** Las inversiones son exactamente lo que paga la inserción.
+   - **Una manera de sumar.** El trabajo de la mezcla se cuenta por niveles: $n$ en cada uno, y $\log_2 n$ niveles.
+   - **Un límite.** Vale para todos los métodos que comparan, conocidos o no.
+   - **La letra pequeña.** El límite es del peor caso, y solo si se compara. Quien cambia las reglas puede bajarlo.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **ordenar comparando es adivinar uno entre $n!$ órdenes, y eso no se puede hacer en menos de $\log_2 n!$ preguntas**.
+
+## Ejercicios
+
+!!!ejercicio:#ej-inversiones Contar inversiones deprisa
+   Mirar todas las parejas cuesta $\Theta(n^2)$. Al mezclar dos mitades ordenadas, cada vez que sale una carta de la derecha adelanta a **todas las que quedan** en la izquierda: son otras tantas inversiones. Aprovéchalo.
+
+   ~~~~ Julia live ejercicio
+   # devuelve la lista ordenada y su número de inversiones
+   function ordenar_y_contar(l)
+       return sort(l), 0   # tu código
+   end
+   inversiones(l) = ordenar_y_contar(collect(l))[2]
+   ~~~~
+
+   ~~~~ Julia pruebas
+   inversiones([3, 1, 2]) == 2
+   inversiones(10:-1:1) == 45
+   inversiones([2, 1, 4, 3, 6, 5]) == 3
+   inversiones(200_000:-1:1) == 200_000 * 199_999 ÷ 2     # deprisa
+   ~~~~
+
+   ~~~~ Julia solucion
+   function ordenar_y_contar(l)
+       n = length(l)
+       n <= 1 && return l, 0
+       a, x = ordenar_y_contar(l[1:n÷2])
+       b, y = ordenar_y_contar(l[n÷2+1:n])
+       junta, total, i, j = similar(l, 0), x + y, 1, 1
+       while i <= length(a) && j <= length(b)
+           if b[j] < a[i]
+               push!(junta, b[j]); j += 1
+               total += length(a) - i + 1
+           else
+               push!(junta, a[i]); i += 1
+           end
+       end
+       return append!(junta, a[i:end], b[j:end]), total
+   end
+   inversiones(l) = ordenar_y_contar(collect(l))[2]
+   ~~~~
+
+!!!ejercicio:#ej-comunes Lo que tienen en común
+   Dos listas ordenadas y sin repetidos. Escribe una función que devuelva los elementos que están en las dos, en una sola pasada, a la manera de la mezcla.
+
+   ~~~~ Julia live ejercicio
+   function comunes(a, b)
+       return []   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   comunes([1, 3, 5, 7], [3, 4, 5, 6]) == [3, 5]
+   isempty(comunes([1, 2], [3, 4]))
+   comunes(2:2:10^5, 3:3:10^5) == 6:6:10^5     # una sola pasada
+   ~~~~
+
+   ~~~~ Julia solucion
+   function comunes(a, b)
+       r, i, j = [], 1, 1
+       while i <= length(a) && j <= length(b)
+           if a[i] == b[j]
+               push!(r, a[i]); i += 1; j += 1
+           elseif a[i] < b[j]
+               i += 1
+           else
+               j += 1
+           end
+       end
+       return r
+   end
+   ~~~~
+
+!!!ejercicio:#ej-limite El límite, calculado
+   Escribe una función que dé $\lceil \log_2 n! \rceil$ para cualquier $n$, también para $n = 10\,000$, donde el factorial no cabe en ningún número normal.
+
+   ~~~~ Julia live ejercicio
+   function limite(n)
+       return 0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   limite(3) == 3
+   limite(52) == 226
+   limite(12) == 29
+   limite(10_000) == 118_459
+   ~~~~
+
+   ~~~~ Julia solucion
+   limite(n) = ceil(Int, sum(log2, 1:n))
+   ~~~~
+
+!!!ejercicio:#ej-cinco Cinco cartas
+   La tabla dice que con cinco cartas el límite es $7$, y que la mezcla puede necesitar $8$. Encuentra una manera de ordenarlas siempre con $7$. (Pista: compara dos parejas, y luego las ganadoras.)
+
+!!!ejercicio:#ej-torneo Quien queda en segundo lugar
+   En un torneo por eliminatorias con $16$ participantes, en el que siempre gana el mejor, se juegan $15$ partidos para saber quién es el primero. Quien pierde la final, ¿es necesariamente el segundo mejor? ¿Cuántos partidos más hacen falta para saber quién lo es?
+
+!!!ejercicio:#ej-unir Mezclar, en el peor caso
+   Demuestra que para mezclar dos montones ordenados de $n$ cartas cada uno hacen falta, en el peor caso, $2n - 1$ comparaciones. (Pista: piensa en que las cartas vayan alternadas, $a_1 < b_1 < a_2 < b_2 < \cdots$, y en qué pasa si dos vecinas no se comparan.)
+
+## Referencias
+
+<div class="referencias" data-lecturas="cormen2022,sedgewick2011"></div>

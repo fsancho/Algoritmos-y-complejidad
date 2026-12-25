@@ -1,0 +1,228 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Contar y medir en Julia
+
+Para leer este libro no hace falta programar. Para **jugar** con él, un poco. Aquí está lo imprescindible para cambiar los bloques: cómo se escribe un algoritmo, cómo se cuentan sus pasos y cómo se mide su tiempo sin engañarse.
+
+## Antes de empezar
+
+Los bloques de las páginas enseñan un resultado guardado. Para cambiarlos y volver a ejecutarlos hay que [arrancar el servidor del libro](../../Julia/empieza.html) en tu ordenador, y luego basta con pulsar el botón del bloque. En una página, los bloques comparten lo que definen: lo que se crea en uno se puede usar en los siguientes.
+
+Cada capítulo tiene además una **práctica**: un fichero con ejemplos que van más allá del texto, preparado para ejecutarse por trozos en un editor.
+
+## Lo justo de Julia
+
+!!!code: Pruébalo: listas, bucles y funciones
+   ~~~~ Julia live
+   lista = [7, 2, 9, 4]
+   println(lista[1], "  ", lista[end], "  ", lista[2:3])   # empieza en 1
+   push!(lista, 5)                         # añade; la ! avisa de que cambia
+   println(length(lista), "  ", sort(lista), "  ", lista)
+
+   function el_mayor(l)
+       mejor = l[1]
+       for x in l
+           if x > mejor
+               mejor = x
+           end
+       end
+       return mejor
+   end
+   println(el_mayor(lista))
+
+   doble(x) = 2x                           # una función en una línea
+   println(doble.(lista))                  # el punto: a cada elemento
+   println([x^2 for x in lista if isodd(x)])
+   ~~~~
+
+Algunas cosas que se ven mucho en el libro:
+
+| Se escribe | Quiere decir |
+|---|---|
+| `a, b = b, a` | intercambiar |
+| `n ÷ 2`, `n % 2` | la mitad, sin decimales; el resto |
+| `c && algo`, `c \|\| algo` | haz `algo` si `c` se cumple; si no se cumple |
+| `x -> x + 1` | una función sin nombre |
+| `10_000` | $10000$, más legible |
+| `Set()`, `Dict()` | un conjunto; una tabla de clave a valor |
+| `any(…)`, `all(…)`, `count(…)` | ¿alguno?, ¿todos?, ¿cuántos? |
+| `println("n = $n")` | escribir, con el valor de `n` dentro |
+
+## Funciones que reciben funciones
+
+Muchos algoritmos del libro reciben **como argumento** la operación que nos interesa. `por_insercion(cartas; menor = <)` ordena comparando con `<`, y si le damos otra comparación, ordena de otra manera.
+
+!!!code: Pruébalo: el mismo algoritmo, otro orden
+   ~~~~ Julia live
+   include("Ordenar.jl")
+   palabras = ["pera", "kiwi", "uva", "melocotón", "higo"]
+   println(por_insercion(palabras))
+   println(por_insercion(palabras; menor = (a, b) -> length(a) < length(b)))
+   ~~~~
+
+## Contar
+
+Esa costumbre tiene premio. Si el algoritmo recibe la operación, podemos darle una que además **lleve la cuenta**. Es lo que hace `veces`, de `Contar.jl`.
+
+!!!code: Pruébalo: contar comparaciones
+   ~~~~ Julia live
+   include("Contar.jl")
+   using Random
+   Random.seed!(1)
+   for n in (100, 200, 400)
+       cartas = randperm(n)
+       println(n, " cartas:  inserción, ",
+               veces(m -> por_insercion(cartas; menor = m), <),
+               "   mezcla, ", veces(m -> por_mezcla(cartas; menor = m), <))
+   end
+   ~~~~
+
+Una cuenta tiene tres virtudes que un cronómetro no tiene. Sale **igual** cada vez. No depende del ordenador. Y se puede comparar con una fórmula.
+
+También tiene un peligro: contar la operación equivocada. Un método que compara poco puede mover muchísimo. Se cuenta la operación que más se repite.
+
+## Medir el tiempo
+
+A veces lo que importa es el tiempo. `@elapsed` da los segundos que tarda una orden, y hay maneras de engañarse con él.
+
+!!!code: Pruébalo: la primera vez no vale
+   ~~~~ Julia live
+   using Printf
+   suma_cuadrados(n) = sum(k -> k^2 % 7, 1:n)
+   for intento in 1:4
+       t = @elapsed Base.invokelatest(suma_cuadrados, 10^5)
+       @printf("intento %d: %.6f s\n", intento, t)
+   end
+   ~~~~
+
+La primera vez, Julia **traduce** la función al lenguaje de la máquina, y ese tiempo no es del algoritmo. (`invokelatest` está para que se vea: impide que la traducción se haga antes de poner el reloj en marcha.) Hay otros estorbos: otros programas, la limpieza de la memoria. Todos **suman** tiempo, y ninguno resta. Por eso lo más fiable es repetir unas cuantas veces y quedarse con el **menor**.
+
+!!!code: Pruébalo: medir bien, y doblar
+   Con el doble de datos, ¿por cuánto se multiplica el tiempo?
+
+   ~~~~ Julia live
+   cronometrar(f; veces = 5) = minimum(@elapsed(f()) for _ in 1:veces)
+
+   function parejas_iguales(l)
+       return count(l[i] == l[j] for i in eachindex(l) for j in 1:i-1)
+   end
+   anterior = NaN
+   for n in (2000, 4000, 8000, 16_000)
+       l = rand(1:10^6, n)
+       t = cronometrar(() -> parejas_iguales(l))
+       @printf("%5d datos: %8.2f ms   × %.1f\n", n, 1000t, t / anterior)
+       global anterior = t
+   end
+   ~~~~
+
+La última columna ronda el $4 = 2^2$: el coste es $n^2$. (La primera fila no tiene con qué compararse, y por eso dice `NaN`.) Si se acercara a $2$, sería $n$ o $n \log n$, y si fuera $8$, $n^3$. Es la prueba de [El doble de datos](../El_Doble_de_Datos/index.html), y la más útil de este apéndice. Con tamaños pequeños engaña, porque los detalles pesan más que el crecimiento. Y con los grandes puede salir algo más de la cuenta, cuando los datos dejan de caber en la memoria más rápida.
+
+## Dibujar
+
+!!!code: Pruébalo: ejes con intención
+   En ejes logarítmicos, $n^k$ es una **recta** de pendiente $k$.
+
+   ~~~~ Julia live
+   using Plots
+   ns = 2 .^ (3:12)
+   comparaciones(f) = [veces(m -> f(randperm(n); menor = m), <) for n in ns]
+   plot(ns, comparaciones(por_insercion); marker = :circle,
+        xscale = :log10, yscale = :log10, label = "inserción",
+        xlabel = "cartas", ylabel = "comparaciones", legend = :topleft)
+   plot!(ns, comparaciones(por_mezcla); marker = :square, label = "mezcla")
+   ~~~~
+
+## Probar que funciona
+
+Medir algo que da un resultado equivocado no sirve de nada. La mejor manera de probar un algoritmo rápido es compararlo con uno **lento y evidente**, muchas veces, con datos pequeños y al azar.
+
+!!!code: Pruébalo: el lento vigila al rápido
+   ¿Cuánto suma, como mucho, un trozo seguido de la lista? El primero prueba todos los trozos. El segundo da una sola pasada.
+
+   ~~~~ Julia live
+   mejor_trozo_lento(l) =
+       maximum(sum(l[i:j]) for i in eachindex(l) for j in i:length(l))
+   function mejor_trozo(l)
+       mejor = hasta_aqui = l[1]
+       for x in l[2:end]
+           hasta_aqui = max(x, hasta_aqui + x)
+           mejor = max(mejor, hasta_aqui)
+       end
+       return mejor
+   end
+   fallos = 0
+   for _ in 1:10_000
+       l = rand(-9:9, rand(1:8))
+       global fallos += mejor_trozo(l) != mejor_trozo_lento(l)
+   end
+   println("fallos: ", fallos, " de 10000")
+   ~~~~
+
+Los datos pequeños encuentran más errores que los grandes: con ocho números es fácil que aparezcan los casos raros, y si algo falla, se puede seguir a mano. Cero fallos no es una demostración. Es una buena razón para sentarse a buscarla.
+
+## Errores corrientes
+
+| Síntoma | Causa |
+|---|---|
+| Números negativos o absurdos al multiplicar | un `Int` no pasa de $2^{63} - 1$, unos $9.2 \cdot 10^{18}$, y al pasarse da la vuelta: usa `big(n)` o `2.0^n` |
+| `BoundsError` | se ha pedido un elemento que no existe; las listas empiezan en $1$ |
+| `UndefVarError` | falta un `include`, un `using`, o ejecutar un bloque anterior |
+| La lista original ha cambiado | las funciones con `!` la modifican: dales `copy(l)` |
+| Va lentísimo sin motivo | hay cuentas fuera de una función, o se crea una lista nueva en cada vuelta |
+| El tiempo sale cero | el dato es muy pequeño, o el resultado no se usa: aumenta $n$, y haz que la función devuelva el resultado |
+| No termina nunca | un `while` que no avanza, o un algoritmo exponencial: empieza con $n$ pequeño |
+
+## Las librerías del libro
+
+Cada capítulo tiene la suya, corta y comentada, y se carga con `include("Nombre.jl")`. Leerla es buena idea: las funciones siguen, paso a paso, lo que cuenta el texto. Al pasar el ratón por el nombre de una función en un bloque aparece su explicación.
+
+## Ejercicios
+
+!!!ejercicio:#ej-segundo El segundo
+   Escribe una función que devuelva el **segundo** mayor de una lista con números distintos, en una sola pasada.
+
+   ~~~~ Julia live ejercicio
+   function segundo_mayor(l)
+       return l[1]   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   segundo_mayor([3, 1, 2]) == 2
+   segundo_mayor([1, 2]) == 1
+   segundo_mayor([9, 1, 5, 8]) == 8
+   (l = randperm(1000); segundo_mayor(l) == 999)
+   ~~~~
+
+   ~~~~ Julia solucion
+   function segundo_mayor(l)
+       primero, segundo = minmax(l[1], l[2])[2], minmax(l[1], l[2])[1]
+       for x in l[3:end]
+           if x > primero
+               primero, segundo = x, primero
+           elseif x > segundo
+               segundo = x
+           end
+       end
+       return segundo
+   end
+   ~~~~
+
+!!!ejercicio:#ej-exponente ¿Qué exponente?
+   Se ha contado el trabajo de un algoritmo con $n$ y con $2n$ datos: `antes` y `despues`. Si el coste es como $n^k$, ¿cuánto vale $k$?
+
+   ~~~~ Julia live ejercicio
+   function exponente(antes, despues)
+       return 1.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   exponente(100, 200) ≈ 1
+   exponente(100, 400) ≈ 2
+   exponente(5, 40) ≈ 3
+   round(exponente(100, 300); digits = 3) == 1.585
+   ~~~~
+
+   ~~~~ Julia solucion
+   exponente(antes, despues) = log2(despues / antes)
+   ~~~~

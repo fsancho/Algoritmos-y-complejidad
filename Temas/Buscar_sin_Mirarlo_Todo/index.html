@@ -1,0 +1,359 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Buscar sin mirarlo todo
+
+En [Casi lo mejor](../Casi_lo_Mejor/index.html) cedimos en la calidad para no ceder en el tiempo. A veces no se puede ceder: se quiere **la mejor** solución, y punto. Entonces hay que buscar. Pero buscar no es mirarlo todo. En este capítulo vemos cinco maneras de descartar millones de posibilidades **sin verlas**, y de estar seguros de que entre ellas no estaba la buena.
+
+## El problema
+
+!!!note: La excursión
+   En la mochila caben $20$ kilos. Hay $40$ objetos que se podrían llevar. De cada uno se sabe el peso y lo útil que sería, del $1$ al $100$. **¿Cuáles hay que meter para que la utilidad total sea la mayor posible?**
+
+Son $2^{40}$ mochilas, más de un billón. A un millón por segundo, trece días. Queremos la respuesta antes de salir, y queremos que sea la mejor.
+
+## La idea
+
+Decidimos objeto a objeto: este sí, este no. Las decisiones forman un árbol. En la pieza hay seis objetos, y cada camino desde arriba hasta abajo es una mochila.
+
+:::pieza poda
+
+Empieza por «Sin podar» y ve pasando a las otras dos. Lo gris es lo que **no** se ha mirado.
+
+La primera poda es evidente: si ya no cabe, no hay que seguir metiendo. La segunda es la buena. Supón que ya tenemos una mochila que vale $30$. En un punto del árbol llevamos $18$, y en el mejor de los casos podríamos añadir $11$. Con $29$ no mejora: esa rama se corta **entera**, con todo lo que tenga debajo.
+
+!!!observacion: La idea
+   Para descartar un camino no hace falta recorrerlo. Basta con un cálculo rápido y **optimista** de lo mejor que podría haber al final. Si ni siendo optimistas se supera lo que ya se tiene, no hay nada que buscar ahí.
+
+## Experimentar
+
+!!!code: Pruébalo: podar una mochila
+   Cuántos casos se miran con cada poda, según el número de objetos.
+
+   ~~~~ Julia live
+   include("Exacto.jl")
+   using Random, Statistics, Plots, Printf
+
+   Random.seed!(1)
+   println("objetos   sin podar    lo que no cabe     con cota")
+   for n in (10, 15, 20, 40, 100)
+       p, v = rand(1:100, n), rand(1:100, n)
+       cabe = sum(p) ÷ 3
+       cuenta(modo) = n > 20 && modo != :cota ? "—" :
+                      string(mochila(p, v, cabe; podar = modo).nodos)
+       @printf("%7d %12s %14s %12s\n", n, cuenta(:nada), cuenta(:peso),
+               cuenta(:cota))
+   end
+   ~~~~
+
+Con cien objetos hay $2^{100}$ mochilas posibles, un número de treinta y una cifras. Se miran unos cientos o unos miles, y la respuesta es la mejor **con seguridad**.
+
+¿Hemos vencido a un problema NP-completo? Guarda esa pregunta para dentro de un rato.
+
+## La teoría
+
+### Podar
+
+!!!alg:#poda Ramificar y acotar
+   Se recorre el árbol de decisiones recordando la mejor solución encontrada. En cada punto:
+
+   1. Si lo decidido ya incumple alguna condición, se abandona.
+   2. Se calcula una **cota**: un número que ninguna solución de esa rama puede superar.
+   3. Si la cota no supera a la mejor solución encontrada, se abandona.
+   4. Si no, se prueba cada opción de la siguiente decisión.
+
+!!!teorema:#poda-bien Podar no pierde nada
+   Al terminar, la solución recordada es la mejor de todas.
+
+!!!demo: Demostración
+   Una solución que no se ha visto estaba en una rama abandonada. Si lo fue en el paso 1, no era válida. Si lo fue en el paso 3, no superaba la cota, y la cota no superaba a la mejor encontrada hasta entonces. La recordada al final es al menos igual de buena.
+
+Para la mochila, la cota sale de **permitir cortar** los objetos. Si se pueden cortar, lo mejor es ir cogiendo los más valiosos por kilo, y un trozo del último. Es un problema más fácil, y su solución vale al menos tanto como la del nuestro, porque tiene más libertad. El truco es general: quitar una condición molesta da una cota optimista.
+
+### Partir en dos mitades
+
+Volvamos a la [herencia](../Facil_de_Comprobar/index.html): ¿hay unos cuantos números que sumen exactamente $s$? Con $40$ números hay un billón de sumas. Los partimos en dos grupos de $20$. Cada grupo tiene un millón de sumas. Si las del primero están en una [tabla de dispersión](../Encontrar_sin_Buscar/index.html), por cada suma $x$ del segundo basta con preguntar si está $s - x$.
+
+!!!teorema:#mitades La raíz cuadrada del trabajo
+   Se puede decidir si unos cuantos de $n$ números suman $s$ con $O(2^{n/2})$ operaciones, de media.
+
+!!!demo: Demostración
+   Cualquier elección es una parte del primer grupo y una parte del segundo. La suma es $s$ si las dos partes suman $x$ y $s - x$. Hay $2^{n/2}$ sumas en cada grupo, y cada pregunta a la tabla cuesta $O(1)$ de media.
+
+Es de {@horowitz1974}. Sigue siendo exponencial, pero $2^{n/2} = (\sqrt{2})^n$: con el mismo tiempo se resuelven problemas **el doble** de grandes. A cambio, hace falta memoria.
+
+### Recordar conjuntos
+
+Para la [vuelta](../Casi_lo_Mejor/index.html) por $n$ ciudades hay $(n-1)!$ órdenes. {@held1962} vieron que se repiten preguntas. Si ya he pasado por A, B y C y estoy en C, para lo que queda **da igual** en qué orden las visité.
+
+!!!teorema:#held-karp Held y Karp
+   La mejor vuelta por $n$ ciudades se encuentra con $O(n^2\, 2^n)$ operaciones.
+
+!!!demo: Demostración
+   Es programación dinámica. La pregunta: ¿cuál es el camino más corto que sale de la primera ciudad, pasa por todas las del conjunto $S$ y acaba en $c$? El penúltimo lugar es alguna $b$ de $S$, y lo anterior es la misma pregunta con $S$ sin $c$, acabando en $b$. Hay menos de $n\,2^n$ preguntas, y cada una compara menos de $n$ opciones.
+
+Para $20$ ciudades, $19!$ son ciento veinte mil billones. $n^2 2^n$ son cuatrocientos millones.
+
+### Deducir lo obligado
+
+En un sudoku nadie prueba números a lo loco. Se rellenan primero las casillas en las que **solo cabe uno**. Eso obliga a otras, y así. Solo cuando no hay nada obligado se supone algo. Con las fórmulas de [SAT](../El_Mismo_Problema_Disfrazado/index.html) se hace igual [@davis1962].
+
+!!!alg:#dpll Suponer y deducir
+   1. Si en alguna condición queda **una sola** posibilidad, es obligada: se anota y se simplifica la fórmula. Se repite mientras se pueda.
+   2. Si alguna condición se queda sin posibilidades, hay contradicción: se vuelve atrás.
+   3. Si no queda ninguna condición, ya está.
+   4. Si no, se toma una variable, se supone verdadera y se sigue. Si acaba en contradicción, se supone falsa.
+
+Los programas que resuelven fórmulas con millones de variables son descendientes directos de este. Añaden una idea más: de cada contradicción **aprenden** una condición nueva, para no tropezar dos veces con lo mismo.
+
+### Un número pequeño
+
+Por último, los [vigilantes](../Casi_lo_Mejor/index.html). El museo tiene mil salas, pero solo hay dinero para diez vigilantes. ¿Bastan?
+
+!!!teorema:#parametro Lo exponencial, solo en lo pequeño
+   Saber si bastan $k$ vigilantes para una red con $m$ pasillos cuesta $O(2^k\, m)$.
+
+!!!demo: Demostración
+   Se toma un pasillo sin vigilar. Alguno de sus dos extremos tiene que tener vigilante. Se prueba uno, y si no sale, el otro. Cada vez queda un vigilante menos, así que hay como mucho $2^k$ caminos. En cada paso se repasan los pasillos.
+
+El museo puede ser enorme. La explosión está encerrada en $k$. Con $k = 10$ son mil casos, para diez salas o para un millón.
+
+## Verificar
+
+### Lo que los teoremas predicen
+
+!!!code: Pruébalo: tres ahorros
+   ~~~~ Julia live
+   include("Aproximar.jl")
+   Random.seed!(2)
+   numeros = rand(10^8:10^9, 36)
+   suma_en_dos_mitades([1, 2], 3)
+   t = @elapsed r = suma_en_dos_mitades(numeros, sum(numeros[1:3:36]))
+   @printf("36 números, 2^36 sumas:      %s en %.2f s\n", r, t)
+
+   D = distancias([(rand(), rand()) for _ in 1:17])
+   mejor_vuelta(D[1:4, 1:4])
+   t = @elapsed mide, _ = mejor_vuelta(D)
+   @printf("17 ciudades, 16! órdenes:    %.3f en %.2f s\n", mide, t)
+
+   # un museo con 5000 salas y 12 salas muy bien comunicadas
+   buenas = randperm(5000)[1:12]
+   pasillos = unique([(b, rand(1:5000)) for b in buenas for _ in 1:400])
+   filter!(((a, b),) -> a != b, pasillos)
+   t = @elapsed v = pocos_vigilantes(pasillos, 12)
+   @printf("%d pasillos, 12 vigilantes: %s en %.2f s\n",
+           length(pasillos), v === nothing ? "no bastan" : "bastan", t)
+   ~~~~
+
+!!!code: Pruébalo: deducir o probar
+   Fórmulas al azar, con $20$, $50$ y $100$ variables. Cuántas combinaciones hay, y cuántas veces hay que **suponer** algo, de media.
+
+   ~~~~ Julia live
+   Random.seed!(3)
+   al_azar(n, m) = [randperm(n)[1:3] .* rand([-1, 1], 3) for _ in 1:m]
+   for (n, m) in ((20, 60), (20, 85), (50, 150), (100, 300))
+       p = [resolver(al_azar(n, m), n)[2] for _ in 1:20]
+       @printf("%3d variables, %3d condiciones: 2^%d casos, ", n, m, n)
+       @printf("%.1f suposiciones\n", mean(p))
+   end
+   ~~~~
+
+### Romper una hipótesis: que la cota sirva
+
+Las mochilas del principio eran al azar. Vamos a preparar una con mala idea: todos los objetos pesan un número **par**, valen lo mismo que pesan, y la capacidad es **impar**. No se puede llenar del todo. Pero la cota, que permite cortar, siempre dice que sí.
+
+!!!code: Pruébalo: una mochila que no se deja podar
+   ~~~~ Julia live
+   Random.seed!(4)
+   println("objetos   corriente   preparada")
+   for n in (10, 14, 18, 22)
+       p, v = rand(1:100, n), rand(1:100, n)
+       pares = 2 .* rand(500:1000, n)
+       a = mochila(p, v, sum(p) ÷ 2).nodos
+       b = mochila(pares, pares, 2 * (sum(pares) ÷ 4) + 1).nodos
+       @printf("%7d %11d %11d\n", n, a, b)
+   end
+   ~~~~
+
+Cuatro objetos más, y el trabajo se multiplica por más de diez. La exponencial estaba ahí, esperando. Podar no cambia la clase del problema. Hace que muchos de los casos que aparecen **de verdad** sean fáciles, y no promete nada de los demás. Es la respuesta a la pregunta de antes.
+
+### Romper otra: ni pocas ni muchas condiciones
+
+¿Qué fórmulas son las difíciles? Con pocas condiciones hay soluciones por todas partes. Con muchísimas, la contradicción salta enseguida. ¿Y en medio?
+
+!!!code: Pruébalo: dónde está lo difícil
+   Fórmulas de tres variables por condición, con $40$ variables y cada vez más condiciones.
+
+   ~~~~ Julia live
+   Random.seed!(5)
+   n, razones = 40, 2:0.5:8
+   trabajo, posibles = Float64[], Float64[]
+   for r in razones
+       casos = [resolver(al_azar(n, round(Int, r * n)), n) for _ in 1:40]
+       push!(trabajo, mean(last.(casos)))
+       push!(posibles, mean(c -> c[1] !== nothing, casos))
+   end
+   plot(razones, trabajo ./ maximum(trabajo); marker = :circle,
+        label = "trabajo (el mayor = 1)",
+        xlabel = "condiciones por variable", legend = :outertop)
+   plot!(razones, posibles; marker = :square,
+         label = "proporción que se puede cumplir")
+   ~~~~
+
+Lo difícil está en una franja estrecha, entre $4$ y $5$ condiciones por variable. (Con muchas más variables, se cierra en torno a $4.27$.) Es donde las fórmulas pasan de poder cumplirse casi siempre a no poder casi nunca. Se parece al cambio de fase de un líquido que se congela, y se estudia con las mismas herramientas.
+
+## Resultados
+
+| Idea | Probarlo todo | Con la idea | Hasta dónde se llega |
+|---|:---:|:---:|---|
+| Podar con una cota | $2^n$ | depende del caso | cientos, si hay suerte |
+| Dos mitades | $2^n$ | $2^{n/2}$ | unos $50$ números |
+| Recordar conjuntos | $(n-1)!$ | $n^2\,2^n$ | unas $25$ ciudades |
+| Suponer y deducir | $2^n$ | depende del caso | millones de variables, a veces |
+| Un parámetro pequeño | $\binom{n}{k}$ | $2^k\,m$ | $k$ hasta $30$ o $40$ |
+
+## De vuelta a la excursión
+
+Con $40$ objetos y una buena cota, se miran unos cientos de mochilas en vez de un billón, y la mejor sale en milésimas de segundo. Si alguien pregunta «¿seguro que es la mejor?», hay respuesta. No las hemos mirado todas, pero de cada grupo que no hemos mirado sabemos **por qué** no hacía falta.
+
+## Más allá de la mochila
+
+### Ocho reinas
+
+¿De cuántas maneras se pueden poner ocho reinas en un tablero sin que se amenacen? Si se colocan fila a fila, y se vuelve atrás en cuanto dos se amenazan, casi todo el árbol desaparece. Es la forma más sencilla de esta idea, sin cota: la **vuelta atrás**.
+
+!!!code: Pruébalo: las reinas
+   ~~~~ Julia live
+   for n in 4:9
+       println(n, " reinas: ", length(reinas(n)), " maneras, entre ",
+               binomial(n^2, n), " colocaciones")
+   end
+   primera = reinas(8)[1]
+   foreach(c -> println(join(k == c ? "♛ " : "· " for k in 1:8)), primera)
+   ~~~~
+
+### Qué hacer con un problema difícil
+
+Estos tres últimos capítulos caben en unas pocas preguntas. Cuando un problema resulte ser NP-completo:
+
+1. ¿Son **pequeños** los números, o hay algo pequeño en él? Una tabla, o un parámetro.
+2. ¿Es de los casos que se **podan** bien? Ramificar y acotar, o traducirlo a SAT y usar un buen programa.
+3. ¿Hace falta **la mejor**, o vale una buena? Aproximar, con garantía o sin ella.
+4. ¿De verdad es ese el problema? A veces se ha pedido más de lo necesario, y quitando una condición ya no es difícil.
+
+Queda una quinta, que es la del [capítulo siguiente](../Dudar_un_Poco/index.html): ¿se puede admitir una pizca de **duda**?
+
+## Qué ganamos
+
+!!!note: Lo que dio el experimento
+   Mochilas de cien objetos resueltas a la primera, y otras de veintidós que se resisten. Dónde está la frontera depende del caso, y la frontera de las fórmulas se ve en una gráfica.
+
+!!!note: Lo que dio la teoría
+   - **Una seguridad.** Podar bien no pierde la mejor solución.
+   - **Tres ahorros medibles.** De $2^n$ a $2^{n/2}$; de $(n-1)!$ a $n^2\,2^n$; de $\binom{n}{k}$ a $2^k\,m$.
+   - **Una fuente de cotas.** Quitar una condición molesta y resolver el problema fácil que queda.
+   - **Un límite.** Siguen siendo exponenciales en el peor caso.
+
+Si de este capítulo recuerdas una sola cosa, que sea esta: **para descartar algo no hace falta mirarlo; hace falta saber lo mejor que podría ser**.
+
+## Ejercicios
+
+!!!ejercicio:#ej-reparto El menor desequilibrio
+   Reparte unos números en dos grupos de modo que la diferencia de sus sumas sea la menor posible, y devuelve esa diferencia. Hazlo con dos mitades, o podando, para que con $30$ números no tarde.
+
+   ~~~~ Julia live ejercicio
+   function menor_diferencia(l)
+       return sum(l)   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   menor_diferencia([3, 5, 2, 4]) == 0
+   menor_diferencia([10, 1, 1]) == 8
+   menor_diferencia([7]) == 7
+   menor_diferencia([k^3 for k in 1:30]) == 1
+   ~~~~
+
+   ~~~~ Julia solucion
+   function menor_diferencia(l)
+       total, medio = sum(l), length(l) ÷ 2
+       A = sort(todas_las_sumas(l[1:medio]))
+       mejor = total
+       for x in todas_las_sumas(l[medio+1:end])
+           # la suma de A que más acerca x a la mitad del total
+           i = searchsortedfirst(A, total / 2 - x)
+           for k in (i - 1, i)
+               1 <= k <= length(A) || continue
+               mejor = min(mejor, abs(total - 2 * (A[k] + x)))
+           end
+       end
+       return mejor
+   end
+   ~~~~
+
+!!!ejercicio:#ej-cota Una cota para la vuelta
+   Escribe una cota **optimista** para la vuelta por todas las ciudades: de cada una hay que salir y a cada una hay que llegar, así que la vuelta mide al menos la mitad de la suma de los **dos tramos más cortos** de cada ciudad.
+
+   ~~~~ Julia live ejercicio
+   function cota_vuelta(D)
+       return 0.0   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   cota_vuelta([0 1 2; 1 0 3; 2 3 0]) == 6
+   cota_vuelta([0 1 9 1; 1 0 1 9; 9 1 0 1; 1 9 1 0]) == 4
+   (D = distancias([(rand(), rand()) for _ in 1:8]); cota_vuelta(D) <= mejor_vuelta(D)[1] + 1e-9)
+   ~~~~
+
+   ~~~~ Julia solucion
+   function cota_vuelta(D)
+       n = size(D, 1)
+       return sum(sum(sort(D[c, setdiff(1:n, c)])[1:2]) for c in 1:n) / 2
+   end
+   ~~~~
+
+!!!ejercicio:#ej-colorear Pintar, volviendo atrás
+   Pinta los lugares de una red con `k` colores sin que dos unidos coincidan, lugar a lugar y volviendo atrás. Devuelve los colores, o `nothing`.
+
+   ~~~~ Julia live ejercicio
+   function pintar(n, parejas, k)
+       return nothing   # tu código
+   end
+   ~~~~
+
+   ~~~~ Julia pruebas
+   pintar(3, [(1, 2), (2, 3), (1, 3)], 2) === nothing
+   sort(pintar(3, [(1, 2), (2, 3), (1, 3)], 3)) == [1, 2, 3]
+   pintar(5, [(1, 2), (2, 3), (3, 4), (4, 5), (5, 1)], 2) === nothing
+   (r = [(a, a + 1) for a in 1:59]; c = pintar(60, r, 2); all(c[a] != c[b] for (a, b) in r))
+   ~~~~
+
+   ~~~~ Julia solucion
+   function pintar(n, parejas, k)
+       function seguir(color)
+           v = length(color) + 1
+           v > n && return color
+           for c in 1:k
+               choca = any(((a, b),) -> (b == v && a < v && color[a] == c) ||
+                                        (a == v && b < v && color[b] == c), parejas)
+               choca && continue
+               r = seguir([color; c])
+               r === nothing || return r
+           end
+           return nothing
+       end
+       return seguir(Int[])
+   end
+   ~~~~
+
+!!!ejercicio:#ej-orden El orden importa
+   En la pieza, cambia el orden de los objetos y compara los casos que se miran. ¿Por qué conviene empezar por los más valiosos por kilo, y probar antes «sí» que «no»? ¿Cambia el resultado final?
+
+!!!ejercicio:#ej-tres-mitades ¿Y en tres?
+   Si partir en dos mitades deja $2^{n/2}$, ¿por qué no partir en tres tercios y quedarse con $2^{n/3}$? Explica qué falla al juntar. ¿Cuánto costaría?
+
+!!!ejercicio:#ej-cinco-ideas ¿Cuál usarías?
+   Para cada encargo, di qué idea del capítulo probarías primero: (a) un horario con $300$ clases y muchas incompatibilidades; (b) la mejor vuelta por $18$ clientes; (c) $45$ facturas de las que unas cuantas suman exactamente lo que falta en la caja; (d) elegir $8$ personas de contacto entre $5000$ de modo que haya una en cada pareja que tiene un conflicto.
+
+## Referencias
+
+<div class="referencias" data-lecturas="erickson2019,arora2009"></div>
