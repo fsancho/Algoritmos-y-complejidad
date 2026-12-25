@@ -3,6 +3,24 @@
  "portal": "https://codicarium.eu/",
  "nota": "",
  "conceptos": {
+  "adivinar_un_numero.busqueda_binaria": [
+   {
+    "tipo": "relacionado",
+    "libro": "Sistemas dinámicos y caos",
+    "nombre": "Horizonte de predicción",
+    "capitulo": "Un decimal de menos",
+    "url": "https://fsancho.github.io/Sistemas-dinamicos-y-caos/Temas/Un_Decimal_de_Menos/index.html#la_teor%C3%ADa/el_horizonte"
+   }
+  ],
+  "adivinar_un_numero.busqueda_en_respuesta": [
+   {
+    "tipo": "relacionado",
+    "libro": "Sistemas dinámicos y caos",
+    "nombre": "El método de Newton, como regla que atrae mucho",
+    "capitulo": "La tecla del coseno",
+    "url": "https://fsancho.github.io/Sistemas-dinamicos-y-caos/Temas/La_Tecla_del_Coseno/index.html#m%C3%A1s_all%C3%A1_de_la_tecla/fabricar_una_regla_que_atraiga_mucho"
+   }
+  ],
   "buscar_sin_mirarlo_todo.dpll": [
    {
     "tipo": "mismo",
@@ -460,6 +478,13 @@
     "nombre": "Dimensión de semejanza y ecuación de Moran",
     "capitulo": "Dimensión de atractores: el teorema de Moran",
     "url": "https://fsancho.github.io/Fractales-y-Procesos-Iterados/Temas/P3Dimension_de_Atractores_el_Teorema_de_Moran/index.html#la_dimensi%C3%B3n_de_semejanza"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Sistemas dinámicos y caos",
+    "nombre": "Dimensión de cajas",
+    "capitulo": "Estirar y doblar",
+    "url": "https://fsancho.github.io/Sistemas-dinamicos-y-caos/Temas/Estirar_y_Doblar/index.html#la_teor%C3%ADa/el_hojaldre"
    }
   ],
   "no_calcular_dos_veces.programacion_dinamica": [
