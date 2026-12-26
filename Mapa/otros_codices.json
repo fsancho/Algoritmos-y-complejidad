@@ -6,6 +6,13 @@
   "adivinar_un_numero.busqueda_binaria": [
    {
     "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Preguntar reparte la entropía",
+    "capitulo": "Veinte preguntas",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Veinte_Preguntas/index.html#la_teor%C3%ADa/por_qu%C3%A9_hay_que_partir_por_el_peso"
+   },
+   {
+    "tipo": "relacionado",
     "libro": "Sistemas dinámicos y caos",
     "nombre": "Horizonte de predicción",
     "capitulo": "Un decimal de menos",
@@ -19,6 +26,15 @@
     "nombre": "El método de Newton, como regla que atrae mucho",
     "capitulo": "La tecla del coseno",
     "url": "https://fsancho.github.io/Sistemas-dinamicos-y-caos/Temas/La_Tecla_del_Coseno/index.html#m%C3%A1s_all%C3%A1_de_la_tecla/fabricar_una_regla_que_atraiga_mucho"
+   }
+  ],
+  "adivinar_un_numero.cota_inferior": [
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "El mínimo de preguntas",
+    "capitulo": "Veinte preguntas",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Veinte_Preguntas/index.html#la_teor%C3%ADa/nadie_puede_preguntar_menos"
    }
   ],
   "buscar_sin_mirarlo_todo.dpll": [
@@ -38,6 +54,13 @@
    }
   ],
   "buscar_sin_mirarlo_todo.encuentro_medio": [
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Pasos pequeños, saltos grandes",
+    "capitulo": "Ponerse de acuerdo a gritos",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Ponerse_de_Acuerdo_a_Gritos/index.html#la_teor%C3%ADa/el_mejor_atajo_que_cabe_en_unas_l%C3%ADneas"
+   },
    {
     "tipo": "relacionado",
     "libro": "Inteligencia Artificial en Julia",
@@ -181,6 +204,13 @@
   ],
   "coger_lo_mejor_ahora.codigo_huffman": [
    {
+    "tipo": "mismo",
+    "libro": "Información y criptografía",
+    "nombre": "Código de Huffman",
+    "capitulo": "Escribir con menos",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Escribir_con_Menos/index.html#la_teor%C3%ADa/el_mejor_de_todos"
+   },
+   {
     "tipo": "relacionado",
     "libro": "Inteligencia Artificial en Julia",
     "nombre": "Entropía de Shannon",
@@ -188,13 +218,47 @@
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Arboles_de_Decision/index.html#el_algoritmo_id3/entrop%C3%ADa_de_shannon"
    }
   ],
+  "coger_lo_mejor_ahora.intercambio": [
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Código de Huffman",
+    "capitulo": "Escribir con menos",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Escribir_con_Menos/index.html#la_teor%C3%ADa/el_mejor_de_todos"
+   }
+  ],
   "dudar_un_poco.amplificacion": [
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Convencer preguntando",
+    "capitulo": "Demostrar que se sabe",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Demostrar_que_se_Sabe/index.html#la_idea"
+   },
    {
     "tipo": "relacionado",
     "libro": "Probabilidad con simulación",
     "nombre": "Al menos una vez",
     "capitulo": "La apuesta del caballero de Méré",
     "url": "https://fsancho.github.io/Probabilidad-con-simulacion/Temas/La_Apuesta_de_Mere/index.html#la_teor%C3%ADa/contar_lo_contrario"
+   }
+  ],
+  "dudar_un_poco.miller_rabin": [
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Separar un producto de primos",
+    "capitulo": "Un candado abierto",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Un_Candado_Abierto/index.html#la_teor%C3%ADa/lo_que_guarda_la_llave"
+   }
+  ],
+  "dudar_un_poco.prueba_fermat": [
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Pequeño teorema de Fermat",
+    "capitulo": "Ponerse de acuerdo a gritos",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Ponerse_de_Acuerdo_a_Gritos/index.html#la_teor%C3%ADa/dar_vueltas"
    }
   ],
   "el_camino_mas_corto.busqueda_con_brujula": [
@@ -309,7 +373,23 @@
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/deducci%C3%B3n"
    }
   ],
+  "el_mismo_problema_disfrazado.np_intermedios": [
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Separar un producto de primos",
+    "capitulo": "Un candado abierto",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Un_Candado_Abierto/index.html#la_teor%C3%ADa/lo_que_guarda_la_llave"
+   }
+  ],
   "el_mismo_problema_disfrazado.reduccion": [
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Romper esto sería romper aquello",
+    "capitulo": "Una máquina de fabricar claves",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Una_Maquina_de_Fabricar_Claves/index.html#la_teor%C3%ADa/qu%C3%A9_deber%C3%ADa_querer_decir_parecer_sorteado"
+   },
    {
     "tipo": "relacionado",
     "libro": "Lógica Informática",
@@ -367,6 +447,13 @@
   "encontrar_sin_buscar.tabla_dispersion": [
    {
     "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Función resumen",
+    "capitulo": "La huella de un fichero",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/La_Huella_de_un_Fichero/index.html#la_teor%C3%ADa/tres_cosas_que_se_le_piden"
+   },
+   {
+    "tipo": "relacionado",
     "libro": "NetLogo",
     "nombre": "Tabla (diccionario clave-valor)",
     "capitulo": "Extendiendo el lenguaje: Profiler, Sonido, SIG, Arrays y Tablas,...",
@@ -374,6 +461,13 @@
    }
   ],
   "facil_de_comprobar.certificado": [
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Conocimiento cero",
+    "capitulo": "Demostrar que se sabe",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Demostrar_que_se_Sabe/index.html#la_teor%C3%ADa/la_cueva_con_potencias"
+   },
    {
     "tipo": "relacionado",
     "libro": "Inteligencia Artificial en Julia",
@@ -414,6 +508,13 @@
     "nombre": "Problema P = NP",
     "capitulo": "Lógica Proposicional",
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/deducci%C3%B3n"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Información y criptografía",
+    "nombre": "Generador pseudoaleatorio",
+    "capitulo": "Una máquina de fabricar claves",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Una_Maquina_de_Fabricar_Claves/index.html#la_teor%C3%ADa/qu%C3%A9_deber%C3%ADa_querer_decir_parecer_sorteado"
    },
    {
     "tipo": "relacionado",
@@ -485,6 +586,15 @@
     "nombre": "Dimensión de cajas",
     "capitulo": "Estirar y doblar",
     "url": "https://fsancho.github.io/Sistemas-dinamicos-y-caos/Temas/Estirar_y_Doblar/index.html#la_teor%C3%ADa/el_hojaldre"
+   }
+  ],
+  "multiplicar_con_menos.potencia_rapida": [
+   {
+    "tipo": "mismo",
+    "libro": "Información y criptografía",
+    "nombre": "Elevar al cuadrado una y otra vez",
+    "capitulo": "Ponerse de acuerdo a gritos",
+    "url": "https://fsancho.github.io/Informacion-y-criptografia/Temas/Ponerse_de_Acuerdo_a_Gritos/index.html#la_teor%C3%ADa/el_acuerdo"
    }
   ],
   "no_calcular_dos_veces.programacion_dinamica": [
